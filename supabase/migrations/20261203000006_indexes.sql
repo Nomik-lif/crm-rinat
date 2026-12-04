@@ -61,7 +61,7 @@ CREATE INDEX idx_audit_log_user
 -- ── questionnaire_tokens ─────────────────────────────────────
 CREATE INDEX idx_qtoken_client
   ON questionnaire_tokens (client_id)
-  WHERE used_at IS NULL AND expires_at > now();
+  WHERE used_at IS NULL;
 
 -- ── package_sessions ─────────────────────────────────────────
 CREATE INDEX idx_pkg_sessions_package
