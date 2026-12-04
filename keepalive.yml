@@ -1,0 +1,45 @@
+# .github/workflows/keepalive.yml
+# ============================================================
+# מונע השהיית פרויקטי Supabase Free tier (מושהים אחרי 7 ימים)
+# שולח ping קל כל 3 ימים לשני הפרויקטים (Dev + Prod)
+# ============================================================
+
+name: Supabase Keepalive
+
+on:
+  schedule:
+    - cron: '0 6 */3 * *'   # כל 3 ימים ב-06:00 UTC
+  workflow_dispatch:         # הפעלה ידנית מה-GitHub Actions UI
+
+jobs:
+  keepalive:
+    name: Ping Supabase projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Ping Dev project
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.SUPABASE_DEV_URL }}/rest/v1/" \
+            -H "apikey: ${{ secrets.SUPABASE_DEV_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_DEV_ANON_KEY }}")
+          echo "Dev ping status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "⚠️ Dev ping returned $STATUS"
+          else
+            echo "✅ Dev project is active"
+          fi
+
+      - name: Ping Prod project
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${{ secrets.SUPABASE_PROD_URL }}/rest/v1/" \
+            -H "apikey: ${{ secrets.SUPABASE_PROD_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_PROD_ANON_KEY }}")
+          echo "Prod ping status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "⚠️ Prod ping returned $STATUS"
+          else
+            echo "✅ Prod project is active"
+          fi
