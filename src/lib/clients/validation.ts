@@ -52,7 +52,7 @@ export function parseClientForm(
 
   if (!v.first_name.trim()) errors.first_name = 'נא למלא שם פרטי'
   if (!v.last_name.trim()) errors.last_name = 'נא למלא שם משפחה'
-  if (!['female', 'male', 'other'].includes(v.gender)) errors.gender = 'נא לבחור מגדר'
+  if (!['female', 'male'].includes(v.gender)) errors.gender = 'נא לבחור מגדר'
 
   const email = text(v.email)
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'כתובת הדוא״ל אינה תקינה'

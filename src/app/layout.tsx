@@ -8,7 +8,7 @@ const heebo = Heebo({
 })
 
 export const metadata: Metadata = {
-  title: 'ריינט — ניהול קליניקה',
+  title: 'רינת — ניהול קליניקה',
   description: 'מערכת ניהול קליניקה לשיאצו ועיסוי',
 }
 

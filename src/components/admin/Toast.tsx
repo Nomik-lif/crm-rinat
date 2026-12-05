@@ -32,7 +32,7 @@ export default function Toast() {
 
   if (!message) return null
   return (
-    <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm text-white shadow-lg">
+    <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-green-700 px-5 py-3 text-sm text-white shadow-lg">
       {message}
     </div>
   )

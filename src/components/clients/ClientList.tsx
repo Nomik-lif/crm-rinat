@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import ComingSoon from '@/components/admin/ComingSoon'
 import { inactiveLabel } from '@/lib/clients/labels'
 import { filterClients, type ClientSummary } from '@/lib/clients/search'
 
@@ -32,6 +33,7 @@ export default function ClientList({ clients }: { clients: ClientSummary[] }) {
           <input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} />
           כולל ארכיון
         </label>
+        <ComingSoon label="מיון: שם פרטי" className="py-1" />
       </div>
 
       {shown.length === 0 ? (

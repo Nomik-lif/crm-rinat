@@ -184,6 +184,8 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 | v2.0 | Self-booking, packages UI, questionnaire OCR |
 | v2.1 | Instinct + WhatsApp bridge, voice input |
 
+**Client search (post-MVP):** sort by first name (default) or last name; later, if possible, by last update or last treatment (neither is shown in the list).
+
 ---
 
 ## 10. Open Issues

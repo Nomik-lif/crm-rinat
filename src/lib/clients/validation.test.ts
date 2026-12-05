@@ -19,6 +19,7 @@ describe('parseClientForm', () => {
     expect(e.first_name).toBeTruthy()
     expect(e.last_name).toBeTruthy()
   })
+  it('offers only female and male', () => expect(errorsOf({ gender: 'other' }).gender).toBeTruthy())
   it('pads birthday', () => expect(data({ birth_daymonth: '3/5' }).birth_daymonth).toBe('03/05'))
   it('leap day', () => {
     expect(data({ birth_daymonth: '29/02' }).birth_daymonth).toBe('29/02')
