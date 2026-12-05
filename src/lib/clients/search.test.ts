@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { filterClients, findSimilar, normalizePhone, type ClientSummary } from './search'
+
+let n = 0
+const c = (first_name: string, last_name: string, over: Partial<ClientSummary> = {}): ClientSummary => ({
+  id: String(++n), client_number: n, first_name, last_name, phone: null,
+  gender: 'female', is_active: true, deleted_at: null, ...over,
+})
+const dana = c('דנה', 'לוי', { phone: '050-123 4567' })
+const idle = c('נועה', 'כהן', { is_active: false })
+const gone = c('מאיה', 'ברק', { deleted_at: '2026-01-01' })
+const goneIdle = c('רות', 'אלון', { is_active: false, deleted_at: '2026-01-01' })
+const all = [dana, idle, gone, goneIdle]
+const ids = (q: string, includeInactive = false, includeArchived = false) =>
+  filterClients(all, { q, includeInactive, includeArchived }).map((x) => x.id).sort()
+
+describe('filterClients', () => {
+  it('hides inactive and archived by default; flags add them', () => {
+    expect(ids('')).toEqual([dana.id])
+    expect(ids('', true)).toEqual([dana.id, idle.id].sort())
+    expect(ids('', false, true)).toEqual([dana.id, gone.id, goneIdle.id].sort())
+  })
+  it('matches name, full name, number and partial phone', () => {
+    for (const q of ['דנה', 'לוי', 'דנה לוי', 'לוי דנה', String(dana.client_number), '1234'])
+      expect(ids(q), q).toEqual([dana.id])
+  })
+  it('matches the same phone typed differently', () => {
+    for (const q of ['050-123 4567', '0501234567', '+972501234567'])
+      expect(ids(q), q).toEqual([dana.id])
+    expect(normalizePhone('+972-50-1234567')).toBe('0501234567')
+  })
+  it('treats punctuation as text', () => expect(ids('%,()')).toEqual([]))
+})
+
+describe('findSimilar', () => {
+  const input = (first_name: string, last_name: string, phone = '') => ({ first_name, last_name, phone })
+  it('matches names in both orders and equal phones', () => {
+    expect(findSimilar(all, input('דנה', 'לוי'))).toEqual([dana])
+    expect(findSimilar(all, input('לוי', 'דנה'))).toEqual([dana])
+    expect(findSimilar(all, input('אחרת', 'לגמרי', '+972501234567'))).toEqual([dana])
+  })
+  it('does not match empty phones', () => expect(findSimilar(all, input('שירה', 'מזרחי'))).toEqual([]))
+  it('includes archived', () => expect(findSimilar(all, input('מאיה', 'ברק'))).toEqual([gone]))
+})
