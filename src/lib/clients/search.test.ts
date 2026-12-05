@@ -40,5 +40,7 @@ describe('findSimilar', () => {
     expect(findSimilar(all, input('אחרת', 'לגמרי', '+972501234567'))).toEqual([dana])
   })
   it('does not match empty phones', () => expect(findSimilar(all, input('שירה', 'מזרחי'))).toEqual([]))
+  it('leaves out the client being edited', () =>
+    expect(findSimilar(all, input('דנה', 'לוי', '0501234567'), dana.id)).toEqual([]))
   it('includes archived', () => expect(findSimilar(all, input('מאיה', 'ברק'))).toEqual([gone]))
 })

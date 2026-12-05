@@ -1,6 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import { listClients } from '@/lib/clients/queries'
 import { findSimilar, type ClientSummary } from '@/lib/clients/search'
 import { consentDates, parseClientForm, type ClientFormValues } from '@/lib/clients/validation'
@@ -19,11 +18,9 @@ async function session() {
   return { supabase, user }
 }
 
-/** Every successful write refreshes the list and the card. */
-function done(id: string): ActionResult {
-  revalidatePath('/admin/clients', 'layout')
-  return { ok: true, id }
-}
+// No revalidatePath here: on Cloudflare the re-render it triggers fails with a 500 after the write
+// has succeeded. The browser calls router.refresh() instead.
+const done = (id: string): ActionResult => ({ ok: true, id })
 
 export async function createClientRecord(values: ClientFormValues): Promise<ActionResult> {
   const parsed = parseClientForm(values)
@@ -63,13 +60,12 @@ export async function updateClientRecord(id: string, values: ClientFormValues): 
   return error || !data.length ? failed : done(id)
 }
 
-export async function findSimilarClients(input: {
-  first_name: string
-  last_name: string
-  phone: string
-}): Promise<ClientSummary[]> {
+export async function findSimilarClients(
+  input: { first_name: string; last_name: string; phone: string },
+  excludeId?: string
+): Promise<ClientSummary[]> {
   const { user } = await session()
-  return user ? findSimilar(await listClients(), input) : []
+  return user ? findSimilar(await listClients(), input, excludeId) : []
 }
 
 /** Soft delete only: the row stays and records who archived it and why. */

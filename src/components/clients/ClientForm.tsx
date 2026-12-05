@@ -29,11 +29,10 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     setValues((v) => ({ ...v, [key]: value }))
 
   async function checkDuplicates() {
-    if (id) return
     const { first_name, last_name, phone } = values
     if (!phone.trim() && !(first_name.trim() && last_name.trim())) return setSimilar([])
     // A failed lookup only means no suggestion; it must not get in the way of saving
-    setSimilar(await findSimilarClients({ first_name, last_name, phone }).catch(() => []))
+    setSimilar(await findSimilarClients({ first_name, last_name, phone }, id).catch(() => []))
   }
 
   function submit(event: React.FormEvent) {
@@ -46,11 +45,13 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         if (result.ok) {
           setSaved(true)
           router.push(`/admin/clients/${result.id}?toast=${id ? 'updated' : 'created'}`)
+          router.refresh()
         } else {
           setMessage(result.message)
           setErrors(result.errors ?? {})
         }
-      } catch {
+      } catch (error) {
+        console.error(error)
         setMessage('אין תקשורת עם השרת. הפרטים שהקלדת נשמרו בטופס, נסי שוב.')
       }
     })
@@ -76,7 +77,6 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
           <select value={values.gender} onChange={(e) => set('gender', e.target.value)} className={inputClass}>
             <option value="female">אישה</option>
             <option value="male">גבר</option>
-            <option value="other">אחר</option>
           </select>
         </label>
         {field('phone', 'טלפון', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates })}
@@ -109,7 +109,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
 
       {similar.length > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <p className="mb-1 font-medium">אולי הלקוחה כבר קיימת:</p>
+          <p className="mb-1 font-medium">{id ? 'לקוחות עם פרטים דומים:' : 'אולי הלקוחה כבר קיימת:'}</p>
           <ul className="space-y-1">
             {similar.map((c) => (
               <li key={c.id}>

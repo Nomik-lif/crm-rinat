@@ -68,13 +68,15 @@ function similarity(a: string, b: string): number {
 /** Possible duplicates of a new client, across every state. Suggestions only. */
 export function findSimilar(
   all: ClientSummary[],
-  input: { first_name: string; last_name: string; phone: string }
+  input: { first_name: string; last_name: string; phone: string },
+  excludeId?: string
 ): ClientSummary[] {
   const phone = normalizePhone(input.phone)
   const first = fold(input.first_name)
   const last = fold(input.last_name)
   return all
     .filter((c) => {
+      if (c.id === excludeId) return false
       if (phone && normalizePhone(c.phone) === phone) return true
       if (!first || !last) return false
       const name = fold(`${c.first_name} ${c.last_name}`)
