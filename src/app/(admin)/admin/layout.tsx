@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { Suspense } from 'react'
 import AdminSidebar from '@/components/admin/AdminSidebar'
+import Toast from '@/components/admin/Toast'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -9,11 +11,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect('/login')
 
   return (
-    <div className="min-h-screen bg-gray-50 flex" dir="rtl">
+    <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row" dir="rtl">
       <AdminSidebar />
-      <main className="flex-1 p-6 overflow-auto">
-        {children}
-      </main>
+      <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+      <Suspense>
+        <Toast />
+      </Suspense>
     </div>
   )
 }

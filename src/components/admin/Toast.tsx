@@ -1,0 +1,39 @@
+'use client'
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+const messages: Record<string, string> = {
+  created: 'הלקוחה נוספה',
+  updated: 'השינויים נשמרו',
+  archived: 'הלקוחה הועברה לארכיון',
+  restored: 'הלקוחה שוחזרה',
+}
+
+/** Shows the confirmation named in ?toast=, then removes it from the address. */
+export default function Toast() {
+  const params = useSearchParams()
+  const pathname = usePathname()
+  const router = useRouter()
+  const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    const next = messages[params.get('toast') ?? '']
+    if (!next) return
+    setMessage(next)
+    router.replace(pathname, { scroll: false })
+  }, [params, pathname, router])
+
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(null), 3500)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  if (!message) return null
+  return (
+    <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm text-white shadow-lg">
+      {message}
+    </div>
+  )
+}
