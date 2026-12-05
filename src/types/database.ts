@@ -1,8 +1,3 @@
-// ============================================================
-// CRM-4-Rinat — Database Types
-// נוצר ידנית מ-schema-draft.md v0.6
-// ============================================================
-
 export type Json =
   | string
   | number
@@ -11,330 +6,1055 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export type Gender            = 'female' | 'male' | 'other'
-export type AppointmentStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show'
-export type VoucherStatus     = 'active' | 'used' | 'expired' | 'cancelled'
-export type PaymentMethod     = 'cash' | 'bit' | 'transfer' | 'credit' | 'voucher' | 'package'
-export type TreatmentPayment  = PaymentMethod | 'pending'
-export type AuditOperation    = 'INSERT' | 'UPDATE' | 'DELETE'
-export type AuditMedium       = 'admin_ui' | 'app_text' | 'app_voice' | 'chatbot' | 'system'
-export type AgentMedium       = 'app_text' | 'app_voice' | 'chatbot'
-export type AgentType         = 'query' | 'data_entry' | 'voucher'
-export type AgentActionResult = 'confirmed' | 'rejected' | 'pending' | 'error'
-export type UserRole          = 'owner' | 'admin'
-
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
-
-      clients: {
-        Row: {
-          id:                 string
-          created_at:         string
-          updated_at:         string | null
-          first_name:         string
-          last_name:          string
-          phone:              string | null
-          email:              string | null
-          gender:             Gender
-          birth_daymonth:     string | null
-          birth_year:         number | null
-          address:            string | null
-          referral_source:    string | null
-          notes:              string | null
-          special_price:      number | null
-          related_client_ids: string[] | null
-          is_active:          boolean
-          is_deleted:         boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['clients']['Row'], 'id' | 'created_at'>> & {
-          first_name: string
-          last_name:  string
-        }
-        Update: Partial<Database['public']['Tables']['clients']['Row']>
-      }
-
-      treatment_types: {
-        Row: {
-          id:               string
-          created_at:       string
-          updated_at:       string | null
-          name:             string
-          description:      string | null
-          default_price:    number | null
-          duration_minutes: number | null
-          is_active:        boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['treatment_types']['Row'], 'id' | 'created_at'>> & {
-          name: string
-        }
-        Update: Partial<Database['public']['Tables']['treatment_types']['Row']>
-      }
-
-      treatments: {
-        Row: {
-          id:                string
-          treatment_date:    string
-          created_at:        string
-          updated_at:        string | null
-          client_id:         string
-          treatment_type_id: string | null
-          duration_minutes:  number | null
-          price:             number | null
-          payer_client_id:   string | null
-          payer_name:        string | null
-          payment_method:    TreatmentPayment | null
-          voucher_id:        string | null
-          package_id:        string | null
-          receipt_id:        string | null
-          summary:           string | null
-          notes:             string | null
-          is_deleted:        boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['treatments']['Row'], 'id' | 'created_at'>> & {
-          treatment_date: string
-          client_id:      string
-        }
-        Update: Partial<Database['public']['Tables']['treatments']['Row']>
-      }
-
-      appointments: {
-        Row: {
-          id:                string
-          created_at:        string
-          updated_at:        string | null
-          client_id:         string
-          treatment_type_id: string | null
-          appointment_date:  string
-          duration_minutes:  number | null
-          status:            AppointmentStatus
-          notes:             string | null
-          is_deleted:        boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['appointments']['Row'], 'id' | 'created_at'>> & {
-          client_id:        string
-          appointment_date: string
-        }
-        Update: Partial<Database['public']['Tables']['appointments']['Row']>
-      }
-
-      vouchers: {
-        Row: {
-          id:              string
-          created_at:      string
-          updated_at:      string | null
-          client_id:       string | null
-          paidby_name:     string | null
-          paidby_phone:    string | null
-          amount_paid:     number | null
-          valid_until:     string | null
-          status:          VoucherStatus
-          used_at:         string | null
-          treatment_id:    string | null
-          is_compensation: boolean
-          notes:           string | null
-          is_deleted:      boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['vouchers']['Row'], 'id' | 'created_at'>>
-        Update: Partial<Database['public']['Tables']['vouchers']['Row']>
-      }
-
-      packages: {
-        Row: {
-          id:                string
-          created_at:        string
-          updated_at:        string | null
-          client_id:         string
-          treatment_type_id: string | null
-          sessions_total:    number
-          sessions_used:     number
-          amount_paid:       number | null
-          valid_until:       string | null
-          notes:             string | null
-          is_deleted:        boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['packages']['Row'], 'id' | 'created_at'>> & {
-          client_id:      string
-          sessions_total: number
-        }
-        Update: Partial<Database['public']['Tables']['packages']['Row']>
-      }
-
-      receipts: {
-        Row: {
-          id:             string
-          created_at:     string
-          updated_at:     string | null
-          client_id:      string
-          receipt_number: string
-          receipt_date:   string
-          amount:         number
-          payment_method: PaymentMethod | null
-          treatment_id:   string | null
-          notes:          string | null
-          file_url:       string | null
-          is_deleted:     boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['receipts']['Row'], 'id' | 'created_at'>> & {
-          client_id:      string
-          receipt_number: string
-          receipt_date:   string
-          amount:         number
-        }
-        Update: Partial<Database['public']['Tables']['receipts']['Row']>
-      }
-
-      invoices: {
-        Row: {
-          id:             string
-          created_at:     string
-          updated_at:     string | null
-          client_id:      string
-          invoice_number: string
-          invoice_date:   string
-          amount:         number
-          vat_amount:     number | null
-          total_amount:   number | null
-          notes:          string | null
-          file_url:       string | null
-          is_deleted:     boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['invoices']['Row'], 'id' | 'created_at'>> & {
-          client_id:      string
-          invoice_number: string
-          invoice_date:   string
-          amount:         number
-        }
-        Update: Partial<Database['public']['Tables']['invoices']['Row']>
-      }
-
-      expenses: {
-        Row: {
-          id:           string
-          created_at:   string
-          updated_at:   string | null
-          expense_date: string
-          amount:       number
-          category:     string | null
-          vendor:       string | null
-          receipt_num:  string | null
-          description:  string | null
-          file_url:     string | null
-          is_deleted:   boolean
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['expenses']['Row'], 'id' | 'created_at'>> & {
-          expense_date: string
-          amount:       number
-        }
-        Update: Partial<Database['public']['Tables']['expenses']['Row']>
-      }
-
-      medical_questionnaire: {
-        Row: {
-          id:                  string
-          created_at:          string
-          updated_at:          string | null
-          client_id:           string
-          general_health:      string | null
-          current_medications: string | null
-          surgeries_history:   string | null
-          chronic_conditions:  string | null
-          is_pregnant:         boolean | null
-          pain_areas:          string | null
-          allergies:           string | null
-          treatment_reason:    string | null
-          previous_treatments: string | null
-          contraindications:   string | null
-          signature_date:      string | null
-          notes:               string | null
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['medical_questionnaire']['Row'], 'id' | 'created_at'>> & {
-          client_id: string
-        }
-        Update: Partial<Database['public']['Tables']['medical_questionnaire']['Row']>
-      }
-
-      users: {
-        Row: {
-          id:         string
-          created_at: string
-          updated_at: string | null
-          first_name: string | null
-          last_name:  string | null
-          phone:      string | null
-          role:       UserRole
-        }
-        Insert: { id: string; role?: UserRole; first_name?: string; last_name?: string; phone?: string }
-        Update: Partial<Database['public']['Tables']['users']['Row']>
-      }
-
-      contact_form_submissions: {
-        Row: {
-          id:         string
-          created_at: string
-          first_name: string
-          last_name:  string
-          phone:      string | null
-          email:      string | null
-          message:    string
-          is_read:    boolean
-          replied_at: string | null
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['contact_form_submissions']['Row'], 'id' | 'created_at'>> & {
-          first_name: string
-          last_name:  string
-          message:    string
-        }
-        Update: Partial<Database['public']['Tables']['contact_form_submissions']['Row']>
-      }
-
-      audit_log: {
-        Row: {
-          id:             string
-          created_at:     string
-          performed_by:   string | null
-          medium:         AuditMedium | null
-          is_agent:       boolean
-          change_summary: string
-          table_name:     string
-          record_id:      string
-          operation:      AuditOperation
-          data_before:    Json | null
-          data_after:     Json | null
-        }
-        Insert: Partial<Omit<Database['public']['Tables']['audit_log']['Row'], 'id' | 'created_at'>> & {
-          change_summary: string
-          table_name:     string
-          record_id:      string
-          operation:      AuditOperation
-        }
-        Update: never
-      }
-
       agent_conversations: {
         Row: {
-          id:            string
-          created_at:    string
-          user_id:       string | null
-          medium:        AgentMedium
-          agent_type:    AgentType
-          input_text:    string | null
-          response_text: string | null
-          action_taken:  string | null
           action_params: Json | null
-          action_result: AgentActionResult | null
+          action_result: string | null
+          action_taken: string | null
+          agent_type: string
+          created_at: string
           error_message: string | null
+          id: string
+          input_text: string | null
+          medium: string
+          response_text: string | null
+          user_id: string | null
         }
-        Insert: Partial<Omit<Database['public']['Tables']['agent_conversations']['Row'], 'id' | 'created_at'>> & {
-          medium:     AgentMedium
-          agent_type: AgentType
+        ComputedFields: never
+        Insert: {
+          action_params?: Json | null
+          action_result?: string | null
+          action_taken?: string | null
+          agent_type: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_text?: string | null
+          medium: string
+          response_text?: string | null
+          user_id?: string | null
         }
-        Update: never
+        Update: {
+          action_params?: Json | null
+          action_result?: string | null
+          action_taken?: string | null
+          agent_type?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_text?: string | null
+          medium?: string
+          response_text?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
-
+      appointments: {
+        Row: {
+          appointment_date: string
+          client_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          duration_minutes: number | null
+          id: string
+          notes: string | null
+          status: string
+          treatment_type_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_date: string
+          client_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          status?: string
+          treatment_type_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          appointment_date?: string
+          client_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          status?: string
+          treatment_type_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_treatment_type_id_fkey"
+            columns: ["treatment_type_id"]
+            isOneToOne: false
+            referencedRelation: "treatment_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          change_summary: string
+          created_at: string
+          data_after: Json | null
+          data_before: Json | null
+          id: string
+          is_agent: boolean
+          medium: string | null
+          operation: string
+          performed_by: string | null
+          record_id: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          change_summary: string
+          created_at?: string
+          data_after?: Json | null
+          data_before?: Json | null
+          id?: string
+          is_agent?: boolean
+          medium?: string | null
+          operation: string
+          performed_by?: string | null
+          record_id: string
+          table_name: string
+        }
+        Update: {
+          change_summary?: string
+          created_at?: string
+          data_after?: Json | null
+          data_before?: Json | null
+          id?: string
+          is_agent?: boolean
+          medium?: string | null
+          operation?: string
+          performed_by?: string | null
+          record_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      clients: {
+        Row: {
+          address: string | null
+          allow_marketing: boolean
+          birth_daymonth: string | null
+          birth_year: number | null
+          client_number: number
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          email: string | null
+          first_name: string
+          gender: string
+          id: string
+          is_active: boolean
+          last_name: string
+          marketing_consent_at: string | null
+          marketing_revoked_at: string | null
+          notes: string | null
+          phone: string | null
+          referral_source: string | null
+          related_client_ids: string[] | null
+          special_price: number | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          allow_marketing?: boolean
+          birth_daymonth?: string | null
+          birth_year?: number | null
+          client_number?: never
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          email?: string | null
+          first_name: string
+          gender?: string
+          id?: string
+          is_active?: boolean
+          last_name: string
+          marketing_consent_at?: string | null
+          marketing_revoked_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          referral_source?: string | null
+          related_client_ids?: string[] | null
+          special_price?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          allow_marketing?: boolean
+          birth_daymonth?: string | null
+          birth_year?: number | null
+          client_number?: never
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          email?: string | null
+          first_name?: string
+          gender?: string
+          id?: string
+          is_active?: boolean
+          last_name?: string
+          marketing_consent_at?: string | null
+          marketing_revoked_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          referral_source?: string | null
+          related_client_ids?: string[] | null
+          special_price?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      contact_form_submissions: {
+        Row: {
+          created_at: string
+          email: string | null
+          first_name: string
+          id: string
+          is_read: boolean
+          last_name: string
+          message: string
+          phone: string | null
+          replied_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          first_name: string
+          id?: string
+          is_read?: boolean
+          last_name: string
+          message: string
+          phone?: string | null
+          replied_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          first_name?: string
+          id?: string
+          is_read?: boolean
+          last_name?: string
+          message?: string
+          phone?: string | null
+          replied_at?: string | null
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: string | null
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          description: string | null
+          expense_date: string
+          file_url: string | null
+          id: string
+          receipt_num: string | null
+          updated_at: string | null
+          vendor: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          description?: string | null
+          expense_date: string
+          file_url?: string | null
+          id?: string
+          receipt_num?: string | null
+          updated_at?: string | null
+          vendor?: string | null
+        }
+        Update: {
+          amount?: number
+          category?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          description?: string | null
+          expense_date?: string
+          file_url?: string | null
+          id?: string
+          receipt_num?: string | null
+          updated_at?: string | null
+          vendor?: string | null
+        }
+        Relationships: []
+      }
+      invoices: {
+        Row: {
+          amount: number
+          client_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          file_url: string | null
+          id: string
+          invoice_date: string
+          invoice_number: string
+          notes: string | null
+          total_amount: number | null
+          updated_at: string | null
+          vat_amount: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          file_url?: string | null
+          id?: string
+          invoice_date: string
+          invoice_number: string
+          notes?: string | null
+          total_amount?: number | null
+          updated_at?: string | null
+          vat_amount?: number | null
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          file_url?: string | null
+          id?: string
+          invoice_date?: string
+          invoice_number?: string
+          notes?: string | null
+          total_amount?: number | null
+          updated_at?: string | null
+          vat_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medical_questionnaire: {
+        Row: {
+          allergies: string | null
+          chronic_conditions: string | null
+          client_id: string
+          contraindications: string | null
+          created_at: string
+          current_medications: string | null
+          general_health: string | null
+          id: string
+          is_pregnant: boolean | null
+          notes: string | null
+          pain_areas: string | null
+          previous_treatments: string | null
+          signature_date: string | null
+          surgeries_history: string | null
+          treatment_reason: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allergies?: string | null
+          chronic_conditions?: string | null
+          client_id: string
+          contraindications?: string | null
+          created_at?: string
+          current_medications?: string | null
+          general_health?: string | null
+          id?: string
+          is_pregnant?: boolean | null
+          notes?: string | null
+          pain_areas?: string | null
+          previous_treatments?: string | null
+          signature_date?: string | null
+          surgeries_history?: string | null
+          treatment_reason?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          allergies?: string | null
+          chronic_conditions?: string | null
+          client_id?: string
+          contraindications?: string | null
+          created_at?: string
+          current_medications?: string | null
+          general_health?: string | null
+          id?: string
+          is_pregnant?: boolean | null
+          notes?: string | null
+          pain_areas?: string | null
+          previous_treatments?: string | null
+          signature_date?: string | null
+          surgeries_history?: string | null
+          treatment_reason?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_questionnaire_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: true
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          package_id: string
+          performed_by: string | null
+          session_number: number
+          treatment_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          package_id: string
+          performed_by?: string | null
+          session_number: number
+          treatment_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          package_id?: string
+          performed_by?: string | null
+          session_number?: number
+          treatment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_sessions_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_sessions_treatment_id_fkey"
+            columns: ["treatment_id"]
+            isOneToOne: false
+            referencedRelation: "treatments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          amount_paid: number | null
+          client_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          id: string
+          notes: string | null
+          sessions_total: number
+          sessions_used: number
+          treatment_type_id: string | null
+          updated_at: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paid?: number | null
+          client_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          id?: string
+          notes?: string | null
+          sessions_total: number
+          sessions_used?: number
+          treatment_type_id?: string | null
+          updated_at?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          amount_paid?: number | null
+          client_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          id?: string
+          notes?: string | null
+          sessions_total?: number
+          sessions_used?: number
+          treatment_type_id?: string | null
+          updated_at?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packages_treatment_type_id_fkey"
+            columns: ["treatment_type_id"]
+            isOneToOne: false
+            referencedRelation: "treatment_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questionnaire_tokens: {
+        Row: {
+          client_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          token: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          token?: string
+          used_at?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questionnaire_tokens_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipts: {
+        Row: {
+          amount: number
+          client_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          file_url: string | null
+          id: string
+          notes: string | null
+          payment_method: string | null
+          receipt_date: string
+          receipt_number: string
+          treatment_id: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          receipt_date: string
+          receipt_number: string
+          treatment_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          receipt_date?: string
+          receipt_number?: string
+          treatment_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_receipts_treatment"
+            columns: ["treatment_id"]
+            isOneToOne: false
+            referencedRelation: "treatments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      treatment_types: {
+        Row: {
+          created_at: string
+          default_price: number | null
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          default_price?: number | null
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          default_price?: number | null
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      treatments: {
+        Row: {
+          client_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          duration_minutes: number | null
+          id: string
+          is_locked: boolean
+          notes: string | null
+          package_id: string | null
+          payer_client_id: string | null
+          payer_name: string | null
+          payment_method: string | null
+          price: number | null
+          receipt_id: string | null
+          summary: string | null
+          treatment_date: string
+          treatment_type_id: string | null
+          updated_at: string | null
+          voucher_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_locked?: boolean
+          notes?: string | null
+          package_id?: string | null
+          payer_client_id?: string | null
+          payer_name?: string | null
+          payment_method?: string | null
+          price?: number | null
+          receipt_id?: string | null
+          summary?: string | null
+          treatment_date: string
+          treatment_type_id?: string | null
+          updated_at?: string | null
+          voucher_id?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_locked?: boolean
+          notes?: string | null
+          package_id?: string | null
+          payer_client_id?: string | null
+          payer_name?: string | null
+          payment_method?: string | null
+          price?: number | null
+          receipt_id?: string | null
+          summary?: string | null
+          treatment_date?: string
+          treatment_type_id?: string | null
+          updated_at?: string | null
+          voucher_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treatments_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatments_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatments_payer_client_id_fkey"
+            columns: ["payer_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatments_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatments_treatment_type_id_fkey"
+            columns: ["treatment_type_id"]
+            isOneToOne: false
+            referencedRelation: "treatment_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatments_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      users: {
+        Row: {
+          created_at: string
+          first_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          role: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name?: string | null
+          id: string
+          last_name?: string | null
+          phone?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      vouchers: {
+        Row: {
+          amount_paid: number | null
+          client_id: string | null
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          id: string
+          is_compensation: boolean
+          notes: string | null
+          paidby_name: string | null
+          paidby_phone: string | null
+          status: string
+          treatment_id: string | null
+          updated_at: string | null
+          used_at: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paid?: number | null
+          client_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          id?: string
+          is_compensation?: boolean
+          notes?: string | null
+          paidby_name?: string | null
+          paidby_phone?: string | null
+          status?: string
+          treatment_id?: string | null
+          updated_at?: string | null
+          used_at?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          amount_paid?: number | null
+          client_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          id?: string
+          is_compensation?: boolean
+          notes?: string | null
+          paidby_name?: string | null
+          paidby_phone?: string | null
+          status?: string
+          treatment_id?: string | null
+          updated_at?: string | null
+          used_at?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_vouchers_treatment"
+            columns: ["treatment_id"]
+            isOneToOne: false
+            referencedRelation: "treatments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vouchers_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
-    Views:     { [_ in never]: never }
-    Functions: { [_ in never]: never }
-    Enums:     { [_ in never]: never }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
+      is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
