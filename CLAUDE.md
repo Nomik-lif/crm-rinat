@@ -1,233 +1,164 @@
 # CLAUDE.md — CRM-4-Rinat
 
-> קובץ זה מנחה את Claude Code בעבודה על הפרויקט.
-> קרא אותו לפני כל פעולה משמעותית.
+This file is read automatically by Claude Code at the start of every session.
+It replaces re-explaining the project each time. Keep it up to date.
 
 ---
 
-## מה הפרויקט הזה
+## 1. Project Overview
 
-מערכת ניהול עסק מותאמת אישית לקליניקת שיאצו ועיסוי קטנה (רינת, בנימינה).
-אפליקציית Next.js אחת עם שתי Route Groups: אתר ציבורי + Admin panel.
-המערכת מיועדת לאישה אחת (רינת) + מפתח אחד (נועם). **לא SaaS. לא multi-tenant.**
-
----
-
-## Tech Stack
-
-| שכבה | טכנולוגיה |
-|------|-----------|
-| Framework | Next.js 14 App Router |
-| Language | TypeScript (strict) |
-| Database | Supabase (PostgreSQL) — Free tier ×2 (Dev + Prod) |
-| Auth | Supabase Auth |
-| Hosting | Cloudflare Pages (`@cloudflare/next-on-pages`) |
-| Storage | Supabase Storage (שוברים PDF/PNG) |
-| Vouchers | Google Slides API → PDF + PNG |
-| AI | Claude API (Query Chatbot + Data Entry Agent — Roadmap v1.1) |
-| Fuzzy Search | pg_trgm (server) + Fuse.js (client) |
-| Styling | Tailwind CSS |
-| RTL | כל ה-UI בעברית, `dir="rtl"` |
+A custom CRM for Rinat's private shiatsu clinic in Binyamina.
+- **Stack:** Next.js 14 App Router + Supabase + Cloudflare Pages
+- **Repo:** `Nomik-lif/crm-rinat` on GitHub
+- **Full PRD:** `docs/PRD.md` in this repo (also at `claude/PRD-v0.2.md` in the Claude project CRM-4-Rinat)
+- **Full schema:** `claude/schema-draft.md` in the Claude project
+- **UI language:** Hebrew (RTL) — all user-facing text in Hebrew, code/comments in English
 
 ---
 
-## ארכיטקטורת Routes
+## 2. Hard Security Rules — NEVER violate these
 
-```
-app/
-├── (public)/              # אתר לקוחות — ללא auth
-│   ├── page.tsx           # דף בית
-│   ├── about/page.tsx
-│   ├── services/page.tsx
-│   └── contact/page.tsx
-└── (admin)/
-    └── admin/             # מערכת ניהול — Supabase Auth מגן
-        ├── layout.tsx     # בדיקת session
-        ├── page.tsx       # Dashboard
-        ├── clients/
-        ├── treatments/
-        ├── vouchers/
-        ├── packages/
-        ├── appointments/
-        ├── finance/
-        └── settings/
-```
+- **Secrets go in `.env.local` — NEVER committed to git.** `.env.local` is in `.gitignore`.
+- **`SUPABASE_SERVICE_ROLE_KEY` is server-side only** — never `NEXT_PUBLIC_`, never in client code.
+- **All client data: Soft Delete only.** No physical deletion of client records. Ever.
+  - Pattern: `deleted_at TIMESTAMPTZ`, `deleted_by UUID`, `deletion_reason TEXT`
+  - All reads: `WHERE deleted_at IS NULL`
+- **Send instructions in English only** to avoid RTL/LTR display issues in this file and code comments.
+- **Schema changes via CLI migrations only** (`supabase/migrations/*.sql`). Never change schema via Supabase Dashboard UI.
 
 ---
 
-## כללי קוד — חובה לקיים
+## 3. Cloudflare / Next.js — Critical Constraint
 
-### 🔴 אבטחה — קווים אדומים
+This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migrate to vinext.**
 
-- **סודות ב-`.env.local` בלבד — לעולם לא ב-git**
-- **`SUPABASE_SERVICE_ROLE_KEY` — Server Side בלבד. לעולם לא `NEXT_PUBLIC_`**
-- כל קריאה ל-`supabaseAdmin` (service role) רק מ-Server Components / Route Handlers / Edge Functions
-- Client components משתמשים רק ב-`supabaseClient` (anon key + RLS)
-
-```typescript
-// ✅ נכון — Server Component / Route Handler
-import { createClient } from '@/lib/supabase/server'
-
-// ✅ נכון — Client Component  
-import { createClient } from '@/lib/supabase/client'
-
-// ❌ אסור
-const supabase = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY) // Client Side!
-```
-
-### 🔴 מסד נתונים — Soft Delete בלבד
-
-**לעולם אין `DELETE` על נתוני לקוחות.** תמיד Soft Delete:
-
-```typescript
-// ✅ נכון
-await supabase
-  .from('clients')
-  .update({
-    deleted_at: new Date().toISOString(),
-    deleted_by: userId,
-    deletion_reason: reason,
-  })
-  .eq('id', clientId)
-
-// ❌ אסור לחלוטין
-await supabase.from('clients').delete().eq('id', clientId)
-```
-
-כל קריאה לנתונים חייבת לסנן: `.is('deleted_at', null)`
-
-### 🔴 is_locked — שדות פיננסיים
-
-שדות `price` ו-`payment_method` בטבלת `treatments` נעולים לאחר הפקת קבלה.
-לפני עדכון — בדוק `is_locked`:
-
-```typescript
-if (treatment.is_locked) {
-  throw new Error('לא ניתן לשנות פרטים פיננסיים לאחר הפקת קבלה')
-}
-```
+- The Cloudflare skill recommends vinext for NEW projects, but explicitly says:
+  _"Preserve existing OpenNext setups during unrelated maintenance."_
+- Our setup works. Do not touch it unless the user explicitly asks to migrate.
+- Build output: `.vercel/output/static` → deployed via Cloudflare Pages from GitHub.
+- Config: `wrangler.toml` at repo root.
 
 ---
 
-## כללי DB — קונבנציות
+## 4. Environments
 
-- **timestamps** — מאוחסן UTC, מוצג `Asia/Jerusalem`
-- **מחירים** — `INTEGER` בלבד (ש"ח שלם). אין `DECIMAL`, אין `FLOAT`
-- **payment_method** — ערכים בעברית: `מזומן | אשראי | ביט | פייבוקס | העברה | שובר | חבילה`
-- **IDs** — `UUID` תמיד. לעולם לא מספרים סדרתיים חשופים ב-URL
-- **voucher_number** — format `VOC-YYYY-NNNN` (יוצר ב-Server Side)
-- אין `UNIQUE` constraint על phone — אמא ובת יכולות לשתף מספר
+| | Production | Development |
+|---|---|---|
+| URL | `rinat.lifshits.cc` | `dev.rinat.lifshits.cc` |
+| Supabase project ID | `qzyyofvgxiliuonutrao` | `ggtdotmxseqoptnvwfpk` |
+| Cloudflare deploy from | branch `main` | branch `develop` |
+| Data | Real client data | Test data only |
+| Env vars | Cloudflare Pages Production vars | Cloudflare Pages Preview vars |
 
-### Audit Log — SET LOCAL לפני כל פעולה
+---
 
-```typescript
-// כל Server Action / Route Handler שמבצע שינוי DB:
-await supabase.rpc('set_audit_context', {
-  p_user_id: session.user.id,
-  p_medium: 'admin_ui',      // 'admin_ui' | 'chatbot' | 'system'
-  p_is_agent: false,
-})
-// ואז — הפעולה עצמה
+## 5. Git Branching
+
+- `main` — Production only. Never commit directly.
+- `develop` — All ongoing work. Base for all feature branches.
+- `feature/XXX` — Specific feature branch.
+- `hotfix/XXX` — Urgent Production fix.
+- PR required for every merge to `develop` and `main`.
+
+---
+
+## 6. MVP Scope (what to build now)
+
+### ✅ BUILD — active UI + DB
+- `clients` table + full client card UI
+- `treatment_types` table + management
+- `treatments` table + treatment entry form with inline warnings
+- `vouchers` table — **manual entry only** (no PDF generation, no email from CRM)
+- Public website — **basic static pages only** (about, services, contact)
+- Dashboard — KPIs + 4 alerts only:
+  1. Expired/expiring vouchers (7 and 30 days)
+  2. Birthdays this week
+  3. Missing medical questionnaire
+  4. Incomplete client card (mandatory fields missing)
+- Query Chatbot — **minimal**: 4 pre-defined query types against pre-defined Views only
+- Basic reports: income by month, treatments by type, active vouchers count
+
+### 🔲 DB ONLY — tables in Supabase, no UI in MVP
+`packages`, `package_sessions`, `appointments`, `medical_questionnaires`,
+`questionnaire_tokens`, `clinic_settings`, `receipts`, `audit_log`, `agent_conversations`
+
+### ❌ NOT in MVP
+- Automated voucher PDF generation (v1.1)
+- Digital medical questionnaire UI (v1.1)
+- Online appointment booking (v1.1)
+- Action agents / write agents (v1.1)
+- WhatsApp / Instinct bridge (v2.1)
+- Tax invoices (2027)
+
+---
+
+## 7. Key Design Decisions
+
+- **Payment methods** (TEXT field): `cash | credit | bit | paybox | transfer | voucher | package`
+- **`treatments.is_locked`** = financial lock only. Price/payment fields immutable when true; therapist notes remain editable.
+- **Tax status**: currently `osek_patur`. System must support both `osek_patur` and `osek_murshe`. See `clinic_settings.tax_status`.
+- **Timestamps**: always `TIMESTAMPTZ` stored UTC, displayed in `Asia/Jerusalem`.
+- **Fuzzy name matching**: use `pg_trgm` (Postgres) or `Fuse.js` (client). Show suggestions, never block.
+- **All validations on treatment entry** are warnings only (not blocking). User can override.
+- **`medical_questionnaires`**: one record per client (`UNIQUE(client_id)`), updated in-place.
+- **`questionnaire_tokens`**: time-limited signed tokens for public questionnaire submission — allows unauthenticated client to fill form without RLS bypass. Partial index: `WHERE used_at IS NULL`.
+
+---
+
+## 8. File Structure Conventions
+
+```
+/
+├── CLAUDE.md                  <- this file
+├── docs/
+│   └── PRD.md                 <- full PRD for Claude Code + GitHub
+├── supabase/
+│   └── migrations/            <- all schema changes as .sql files
+├── src/
+│   └── app/
+│       ├── (public)/          <- client website (no auth)
+│       └── (admin)/admin/     <- management system (protected)
+├── .env.local                 <- secrets (NEVER commit)
+├── wrangler.toml              <- Cloudflare Pages config
+└── .gitignore                 <- must include .env.local
 ```
 
 ---
 
-## Supabase CLI — Migrations
+## 9. Code Conventions
 
-**לעולם לא לשנות סכמה דרך Supabase Dashboard.** רק דרך migration files:
-
-```bash
-# יצירת migration חדש
-supabase migration new <שם_השינוי>
-
-# הפעלה על Dev
-supabase db push --db-url "$DEV_DB_URL"
-
-# הפעלה על Production (רק אחרי בדיקה על Dev)
-supabase db push --db-url "$PROD_DB_URL"
-```
-
-Migration files: `supabase/migrations/YYYYMMDDHHMMSS_description.sql`
+- TypeScript strict mode — no `any`
+- Tailwind CSS — mobile-first, RTL-aware
+- Server Components by default; `'use client'` only when necessary
+- Error messages shown to Rinat — in Hebrew, friendly (not "Error 500")
+- Every non-trivial function — comment in English explaining what and why
+- Toast notifications for action confirmations
+- Skeleton loaders (not generic spinners)
+- Modal before delete / irreversible actions
 
 ---
 
-## AI Agents — כללי אבטחה (Roadmap v1.1)
+## 10. AI Agent Rules (for when agents are built)
 
-### Query Chatbot
-- גישה ל-**Views בלבד** — לא לטבלאות ישירות
-- Views מוגדרים מראש: `v_client_summary`, `v_monthly_income`, `v_active_vouchers`
-- **אין גישה ל-`medical_questionnaire`**
-- Row limit מוגדר בכל View
-
-### Data Entry Agent
-- **State Machine קשיח — שני שלבים תמיד:**
-  1. Agent מחזיר JSON preview card
-  2. רק לחיצת כפתור פיזית → ביצוע
-- `idempotency_key` חובה על כל בקשה
-- Agent לא פועל ללא אישור מפורש
+- Query Chatbot (MVP): reads pre-defined Views only — `v_client_summary`, `v_monthly_income`, `v_active_vouchers`, `v_birthdays_this_week`. No free SQL, no direct table access.
+- Data entry agents: always two-stage — preview card → physical button click. Never act on conversational "yes".
+- Idempotency key on every agent write request.
+- `agent_conversations` table: written async after conversation ends. Failure does not block agent actions.
+- `audit_log`: written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 
 ---
 
-## Cloudflare Pages — הגדרות
+## 11. Supabase Keepalive
 
-```toml
-# wrangler.toml
-name = "crm-4-rinat"
-compatibility_date = "2024-09-23"
-compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
-```
-
-```json
-// package.json scripts
-"build:cf": "npx @cloudflare/next-on-pages",
-"preview": "npx wrangler pages dev .vercel/output/static"
-```
-
-Branches:
-- `main` → `rinat.lifshits.cc` (Production)
-- `develop` → `dev.rinat.lifshits.cc` (Development)
+GitHub Actions Cron runs every 2 days to prevent free-tier auto-pause.
+Do not remove or disable this workflow.
 
 ---
 
-## GitHub Actions — Keepalive
+## 12. Test Client Convention
 
-Supabase Free tier מושהה לאחר 7 ימי חוסר פעילות.
-קובץ `.github/workflows/keepalive.yml` שולח ping כל 3 ימים.
-**לא למחוק את הקובץ הזה.**
+Test clients: names starting with `XXX_` — excluded from reports, alerts, and statistics.
 
 ---
 
-## סביבות
-
-| משתנה | Dev | Prod |
-|-------|-----|------|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL של פרויקט Dev | URL של פרויקט Prod |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key Dev | anon key Prod |
-| `SUPABASE_SERVICE_ROLE_KEY` | service role Dev | service role Prod |
-| `GOOGLE_CLIENT_ID` | ← משותף → | ← משותף → |
-| `GOOGLE_CLIENT_SECRET` | ← משותף → | ← משותף → |
-| `ANTHROPIC_API_KEY` | ← משותף → | ← משותף → |
-
-כל המשתנים ב-`.env.local` (Dev) ו-Cloudflare Pages Environment Variables (Prod).
-`.env.local` לא נמצא ב-git (`.gitignore`).
-
----
-
-## חוק הגנת הפרטיות (תיקון 13)
-
-- Privacy Notice בטופס צור קשר ובשאלון רפואי
-- בקשת "מחיקה" = Soft Delete + מכתב אישור בלבד
-- Log גישה ל-`medical_questionnaire` בנפרד ב-`audit_log`
-- נועם — ללא גישה ברירת מחדל ל-`medical_questionnaire`
-
----
-
-## מה לא לגעת בו
-
-| קובץ/תיקייה | סיבה |
-|-------------|------|
-| `supabase/migrations/` | רק להוסיף, לעולם לא לשנות migrations קיימים |
-| `.env.local` | סודות — לעולם לא ב-git |
-| `audit_log` table | append-only — אין UPDATE, אין DELETE |
-| `medical_questionnaire` | גישה מוגבלת — לא לחשוף ב-API ציבורי |
+*Last updated: December 2026*
