@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from '@/components/brand/Logo'
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       >
         כניסה למערכת ניהול
       </Link>
+      <Logo className="mb-4 h-24 w-24 text-[#1c2340]" />
       <h1 className="text-3xl font-bold" style={{ color: '#1c2340' }}>
         רינת — ניהול קליניקה
       </h1>

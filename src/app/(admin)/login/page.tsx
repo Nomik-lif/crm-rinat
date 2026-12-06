@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Logo from '@/components/brand/Logo'
 import { signIn } from '@/lib/actions/auth'
 
 export default function LoginPage() {
@@ -21,9 +22,13 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 w-full max-w-sm p-8">
         {/* Logo / Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">קליניקת רינת</h1>
-          <p className="text-gray-500 text-sm mt-1">כניסה למערכת הניהול</p>
+        {/* In RTL the first child sits on the right: the logo is right of the title */}
+        <div className="mb-8 flex items-center justify-center gap-3">
+          <Logo className="h-14 w-14 shrink-0 text-gray-800" />
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">קליניקת רינת</h1>
+            <p className="text-gray-500 text-sm mt-1">כניסה למערכת הניהול</p>
+          </div>
         </div>
 
         {/* Form */}
