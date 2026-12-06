@@ -1,0 +1,79 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ComingSoon from '@/components/admin/ComingSoon'
+import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
+import { getClient } from '@/lib/clients/queries'
+import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
+import { paymentLabel } from '@/lib/treatments/rules'
+
+const when = (iso: string) =>
+  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+
+/** Read-only treatment card; edit and archive buttons appear only while the client is not archived. */
+export default async function TreatmentCardPage({ params }: { params: { id: string; treatmentId: string } }) {
+  const [client, treatment] = await Promise.all([getClient(params.id), getTreatment(params.id, params.treatmentId)])
+  if (!client || !treatment) notFound()
+
+  const types = await listTreatmentTypes()
+  const typeName = types.find((t) => t.id === treatment.treatment_type_id)?.name ?? '—'
+  const archived = treatment.deleted_at !== null
+  const clientArchived = client.deleted_at !== null
+
+  const details: [string, string][] = [
+    ['סוג טיפול', typeName],
+    ['תאריך ושעה', when(treatment.treatment_date)],
+    ['אורך (דקות)', treatment.duration_minutes?.toString() ?? '—'],
+    ['מחיר (₪)', treatment.price?.toString() ?? '—'],
+    ['אמצעי תשלום', paymentLabel(treatment.payment_method)],
+    ['שילם/ה מישהו אחר', treatment.payer_name ?? '—'],
+    ['הערות', treatment.notes ?? '—'],
+    ['נוצר', when(treatment.created_at)],
+    ['עודכן', treatment.updated_at ? when(treatment.updated_at) : '—'],
+    ...(archived
+      ? ([
+          ['הועבר לארכיון', when(treatment.deleted_at as string)],
+          ['סיבת ההעברה', treatment.deletion_reason ?? '—'],
+        ] as [string, string][])
+      : []),
+  ]
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <div className="flex flex-wrap gap-4 text-sm">
+        <Link href={`/admin/clients/${client.id}`} className="text-blue-600">→ חזרה לכרטיס הלקוחה</Link>
+        <Link href="/admin/treatments" className="text-blue-600">לכל הטיפולים</Link>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-gray-900">
+          טיפול: {client.first_name} {client.last_name}
+          {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
+        </h1>
+        {!clientArchived && (
+          <div className="flex gap-2">
+            {!archived && (
+              <Link href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+                עריכה
+              </Link>
+            )}
+            <ArchiveTreatmentButtons clientId={client.id} id={treatment.id} archived={archived} />
+          </div>
+        )}
+      </div>
+
+      <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
+        {details.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-gray-500">{label}</dt>
+            <dd className="whitespace-pre-wrap text-sm text-gray-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <ComingSoon label="חבילת טיפולים" />
+        <ComingSoon label="שובר" />
+        <ComingSoon label="תשלום וקבלה" />
+      </div>
+    </div>
+  )
+}

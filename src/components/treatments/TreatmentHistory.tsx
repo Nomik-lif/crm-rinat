@@ -40,7 +40,7 @@ export default function TreatmentHistory({ treatments, readOnly }: { treatments:
             return (
               <li key={t.id}>
                 {readOnly ? row : (
-                  <Link href={`/admin/clients/${t.client_id}/treatments/${t.id}/edit`} className="block hover:bg-gray-50">
+                  <Link href={`/admin/clients/${t.client_id}/treatments/${t.id}`} className="block hover:bg-gray-50">
                     {row}
                   </Link>
                 )}
