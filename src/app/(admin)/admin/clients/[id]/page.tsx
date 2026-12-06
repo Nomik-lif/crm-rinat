@@ -75,7 +75,16 @@ export default async function ClientCardPage({ params }: { params: { id: string 
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Printing the card is a later-version feature */}
-          <ComingSoon label="הדפסה" className="gap-3" />
+          <span
+            title="הדפסה — בקרוב"
+            aria-label="הדפסה (בקרוב)"
+            aria-disabled="true"
+            className="flex h-10 w-10 cursor-not-allowed select-none items-center justify-center rounded-lg border border-dashed border-gray-300 text-gray-300"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+              <path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z" />
+            </svg>
+          </span>
           {!archived && (
             <Link href={`/admin/clients/${client.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
               עריכה
