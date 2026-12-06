@@ -45,7 +45,9 @@ export default async function ClientCardPage({ params }: { params: { id: string 
           {archived && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
           {!client.phone && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {/* Printing the card is a later-version feature */}
+          <ComingSoon label="הדפסה" className="gap-3" />
           {!archived && (
             <Link href={`/admin/clients/${client.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
               עריכה
