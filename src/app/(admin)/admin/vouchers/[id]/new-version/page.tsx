@@ -37,7 +37,7 @@ export default async function NewVoucherVersionPage({ params }: { params: { id: 
         </h1>
         <Link href={`/admin/vouchers/${voucher.id}`} className="text-sm text-gray-600 hover:text-gray-900">חזרה לשובר</Link>
       </div>
-      <VoucherForm voucherId={voucher.id} initial={initial} clients={clients} typeNames={types.map((t) => t.name)} />
+      <VoucherForm voucherId={voucher.id} initial={initial} clients={clients} types={types.filter((t) => t.is_active).map((t) => ({ name: t.name, default_price: t.default_price }))} />
     </div>
   )
 }

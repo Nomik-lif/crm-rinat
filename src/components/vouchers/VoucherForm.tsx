@@ -6,6 +6,8 @@ import { useState, useTransition } from 'react'
 import PartyField from '@/components/vouchers/PartyField'
 import { createVoucher, createVoucherVersion } from '@/lib/actions/vouchers'
 import type { ClientSummary } from '@/lib/clients/search'
+import TypeField from '@/components/vouchers/TypeField'
+import { defaultAmountForType, type VoucherTypeOption } from '@/lib/vouchers/type-price'
 import { emptyVoucherForm, type VoucherFormValues } from '@/lib/vouchers/validation'
 import { voucherWarnings } from '@/lib/vouchers/warnings'
 
@@ -16,7 +18,7 @@ type Props = {
   voucherId?: string
   initial?: VoucherFormValues
   clients: ClientSummary[]
-  typeNames: string[]
+  types: VoucherTypeOption[]
 }
 
 function Labelled({ label, error, warning, children }: { label: string; error?: string; warning?: string | null; children: React.ReactNode }) {
@@ -31,7 +33,7 @@ function Labelled({ label, error, warning, children }: { label: string; error?: 
 }
 
 /** New voucher (no voucherId) or a new version of one. Warnings are shown under the fields and never disable saving. */
-export default function VoucherForm({ voucherId, initial = emptyVoucherForm, clients, typeNames }: Props) {
+export default function VoucherForm({ voucherId, initial = emptyVoucherForm, clients, types }: Props) {
   const router = useRouter()
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -93,10 +95,15 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
           onChange={(name, id) => setValues((v) => ({ ...v, payer_name: name, payer_client_id: id }))}
         />
         <Labelled label="סוג שובר">
-          <input list="voucher-type-names" value={values.voucher_type} onChange={(e) => set('voucher_type', e.target.value)} className={inputClass} />
-          <datalist id="voucher-type-names">
-            {typeNames.map((n) => <option key={n} value={n} />)}
-          </datalist>
+          <TypeField
+            value={values.voucher_type}
+            names={types.map((t) => t.name)}
+            onChange={(v) => set('voucher_type', v)}
+            // Choosing a known type fills its default price, like the treatment form
+            onPick={(name) =>
+              setValues((v) => ({ ...v, voucher_type: name, amount: defaultAmountForType(types, name) ?? v.amount }))
+            }
+          />
         </Labelled>
         <Labelled label="סכום (₪)" error={errors.amount} warning={warn.amount}>
           <input inputMode="decimal" dir="ltr" value={values.amount} onChange={(e) => set('amount', e.target.value)} className={inputClass} />
