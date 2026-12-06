@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import ComingSoon from '@/components/admin/ComingSoon'
 import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
 import VoucherVersions from '@/components/vouchers/VoucherVersions'
 import { getClient } from '@/lib/clients/queries'
@@ -78,6 +79,12 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           )}
           <VoucherStatusButtons id={voucher.id} status={voucher.status as VoucherStatus} archived={archived} />
         </div>
+      </div>
+
+      {/* Sharing is a later-version feature; the placeholders show where it will live */}
+      <div className="flex flex-wrap gap-2">
+        <ComingSoon label="שיתוף בדוא״ל" className="gap-3" />
+        <ComingSoon label="שיתוף בוואטסאפ" className="gap-3" />
       </div>
 
       <VoucherVersions voucherId={voucher.id} versions={versions} selected={shown.version} />

@@ -202,6 +202,9 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 - Exclude `XXX_` test clients from reports, alerts and statistics.
 
 **Next versions**
+- **Share a voucher:** the voucher card gets share buttons (email and WhatsApp) that send the voucher PDF or image. The MVP shows greyed-out placeholders only.
+- **Print a client card:** a print button on the client card with a clean printable layout. The MVP shows a greyed-out placeholder only.
+- **Long notes, expanded view:** see the MVP item in `docs/TODO.md` (client card, treatment card and summary).
 - **Purge old treatments:** treatments older than 8 years (target) are removed or anonymized. Needs a policy first: what is deleted, whether a backup is kept, and how this fits the rule that client data is never physically deleted (PRD open issue 1).
 - **Archiving a client also offers to archive their treatments:** when a client is archived, the confirmation window asks whether to archive her treatments too, and restoring the client offers to restore them.
 - **Login by email or username:** the login page accepts either. Supabase Auth only knows email, so this needs a username on each staff row and a server-side lookup that turns the username into the email before signing in, without revealing whether a username exists.
