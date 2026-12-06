@@ -13,7 +13,8 @@ export type ClientFilter = { q: string; includeInactive: boolean; includeArchive
 
 /** Digits only, with the Israeli country code folded to a leading 0. */
 export function normalizePhone(phone: string | null): string {
-  return (phone ?? '').replace(/\D/g, '').replace(/^972/, '0')
+  // Also accepts the 00972 form and a redundant 0 after the country code
+  return (phone ?? '').replace(/\D/g, '').replace(/^(00)?9720?/, '0')
 }
 
 const fold = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ')

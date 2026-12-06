@@ -29,6 +29,8 @@ describe('filterClients', () => {
       expect(ids(q), q).toEqual([dana.id])
     expect(normalizePhone('+972-50-1234567')).toBe('0501234567')
   })
+  it.each([' +972-54-6722 509', '054-67225 09', '054,672,2509', '+972-054-6722509', '00972546722509'])(
+    'reads %s as 0546722509', (p) => expect(normalizePhone(p)).toBe('0546722509'))
   it('treats punctuation as text', () => expect(ids('%,()')).toEqual([]))
 })
 
