@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { normalizeVoucherNumber } from '@/lib/vouchers/id'
 import { getVoucher } from '@/lib/vouchers/queries'
 import { parseVoucherForm, type VoucherData, type VoucherFormValues } from '@/lib/vouchers/validation'
 
@@ -102,4 +103,83 @@ export async function createVoucherVersion(voucherId: string, values: VoucherFor
     if (error.code !== UNIQUE_VIOLATION) return failed
   }
   return failed
+}
+
+const gone: VoucherActionResult = { ok: false, message: 'השובר לא נמצא או שהמצב שלו השתנה. רענני את הדף.' }
+
+/** Reads the voucher a status action works on; null when it is missing, archived or the id is malformed. */
+async function liveVoucher(id: string) {
+  const found = await getVoucher(id)
+  return found && !found.voucher.deleted_at ? found.voucher : null
+}
+
+/**
+ * Cancels a new voucher ('cancelled'), or returns a used, cancelled or duplicate one to new ('new').
+ * Leaving "used" clears the redemption and the treatment's link to the voucher, so the voucher can be
+ * used again and the treatment can pick a voucher again. Who did it and when is kept by the audit log.
+ * The update only applies while the status is still what was read, so two people cannot cross over.
+ */
+export async function setVoucherStatus(id: string, status: 'cancelled' | 'new'): Promise<VoucherActionResult> {
+  const { supabase, user } = await session()
+  if (!user) return failed
+  const voucher = await liveVoucher(id)
+  if (!voucher) return gone
+
+  if (status === 'cancelled') {
+    if (voucher.status !== 'new') return { ok: false, message: 'אפשר לבטל רק שובר חדש. אם השובר נוצל, החזירי אותו קודם לחדש.' }
+  } else if (voucher.status === 'new') {
+    return { ok: false, message: 'השובר כבר חדש' }
+  }
+
+  const patch = status === 'cancelled'
+    ? { status: 'cancelled' as const }
+    : { status: 'new' as const, used_at: null, treatment_id: null, redeemed_client_id: null, duplicate_of: null }
+  const { data, error } = await supabase
+    .from('vouchers').update(patch).eq('id', id).eq('status', voucher.status).is('deleted_at', null).select('id')
+  if (error || !data.length) return gone
+
+  if (voucher.status === 'used') {
+    await supabase.from('treatments').update({ voucher_id: null }).eq('voucher_id', id)
+  }
+  return { ok: true, id }
+}
+
+/** Marks a voucher as a duplicate of another one, found by its number. */
+export async function markDuplicate(id: string, keptNumber: string): Promise<VoucherActionResult> {
+  const { supabase, user } = await session()
+  if (!user) return failed
+  const voucher = await liveVoucher(id)
+  if (!voucher) return gone
+  if (voucher.status !== 'new' && voucher.status !== 'cancelled') {
+    return { ok: false, message: 'אפשר לסמן ככפול רק שובר חדש או מבוטל' }
+  }
+  const wanted = normalizeVoucherNumber(keptNumber)
+  const { data: kept } = await supabase.from('vouchers').select('id').eq('voucher_number', wanted).is('deleted_at', null).maybeSingle()
+  if (!kept) return { ok: false, message: `לא נמצא שובר עם המספר ${wanted || '(ריק)'}` }
+  if (kept.id === id) return { ok: false, message: 'שובר לא יכול להיות כפול של עצמו' }
+
+  const { data, error } = await supabase
+    .from('vouchers').update({ status: 'duplicate', duplicate_of: kept.id }).eq('id', id).eq('status', voucher.status).is('deleted_at', null).select('id')
+  return error || !data.length ? gone : { ok: true, id }
+}
+
+/** Soft delete only: the voucher and all its versions stay. */
+export async function archiveVoucher(id: string, reason: string): Promise<VoucherActionResult> {
+  const { supabase, user } = await session()
+  if (!user) return failed
+  const { data, error } = await supabase
+    .from('vouchers')
+    .update({ deleted_at: new Date().toISOString(), deleted_by: user.id, deletion_reason: reason.trim() || null })
+    .eq('id', id).is('deleted_at', null).select('id')
+  return error || !data.length ? gone : { ok: true, id }
+}
+
+export async function restoreVoucher(id: string): Promise<VoucherActionResult> {
+  const { supabase, user } = await session()
+  if (!user) return failed
+  const { data, error } = await supabase
+    .from('vouchers')
+    .update({ deleted_at: null, deleted_by: null, deletion_reason: null })
+    .eq('id', id).not('deleted_at', 'is', null).select('id')
+  return error || !data.length ? gone : { ok: true, id }
 }

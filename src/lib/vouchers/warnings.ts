@@ -10,7 +10,8 @@ export type VoucherDraft = {
   jpg_url: string
 }
 
-const isHttpUrl = (value: string): boolean => {
+/** True for an absolute http or https address; also used to decide whether a stored link is shown as a link. */
+export const isHttpUrl = (value: string): boolean => {
   try {
     const url = new URL(value)
     return url.protocol === 'http:' || url.protocol === 'https:'

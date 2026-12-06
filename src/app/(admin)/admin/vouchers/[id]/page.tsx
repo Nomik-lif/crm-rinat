@@ -1,0 +1,119 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
+import VoucherVersions from '@/components/vouchers/VoucherVersions'
+import { getClient } from '@/lib/clients/queries'
+import { getVoucher } from '@/lib/vouchers/queries'
+import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
+import { isHttpUrl } from '@/lib/vouchers/warnings'
+
+const when = (iso: string) =>
+  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+const day = (iso: string | null) =>
+  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
+
+const sourceLabels: Record<string, string> = { crm: 'נוצר במערכת', legacy_import: 'יובא מהגיליון הישן', legacy_sync: 'סונכרן מהגיליון' }
+
+function Link2({ href, children }: { href: string; children: React.ReactNode }) {
+  return <Link href={href} className="text-blue-600 underline">{children}</Link>
+}
+
+/** A stored link is shown as a link only when it is a valid web address; anything else is shown as plain text. */
+function Linked({ url }: { url: string | null }) {
+  if (!url) return <>—</>
+  return isHttpUrl(url) ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline" dir="ltr">פתיחה</a> : <span dir="ltr">{url}</span>
+}
+
+export default async function VoucherCardPage({ params, searchParams }: { params: { id: string }; searchParams: { v?: string } }) {
+  const found = await getVoucher(params.id)
+  if (!found) notFound()
+  const { voucher, versions } = found
+  const latest = versions[0]
+  const shown = versions.find((v) => String(v.version) === searchParams.v) ?? latest
+  if (!shown) notFound()
+
+  const archived = voucher.deleted_at !== null
+  const status = effectiveStatus(voucher.status as VoucherStatus, latest.expiry_date, new Date())
+  const [redeemedClient, kept] = await Promise.all([
+    voucher.redeemed_client_id ? getClient(voucher.redeemed_client_id) : null,
+    voucher.duplicate_of ? getVoucher(voucher.duplicate_of) : null,
+  ])
+
+  const party = (name: string | null, clientId: string | null) =>
+    name ? (clientId ? <Link2 href={`/admin/clients/${clientId}`}>{name}</Link2> : name) : '—'
+
+  const details: [string, React.ReactNode, boolean?][] = [
+    ['למי (מקבל/ת)', party(shown.receiver_name, shown.receiver_client_id)],
+    ['ממי (משלם/ת)', party(shown.payer_name, shown.payer_client_id)],
+    ['סוג שובר', shown.voucher_type ?? '—'],
+    ['סכום (₪)', shown.amount?.toString() ?? '—'],
+    ['תאריך הזמנה', day(voucher.date_ordered)],
+    ['תוקף עד', day(shown.expiry_date)],
+    ['תוכן השובר (הקדשה וברכה)', shown.content ?? '—', true],
+    ['הערות', shown.notes ?? '—', true],
+    ['PDF', <Linked key="pdf" url={shown.pdf_url} />],
+    ['תמונה (JPG)', <Linked key="jpg" url={shown.jpg_url} />],
+    ['מקור', sourceLabels[voucher.source] ?? voucher.source],
+    ['נוצר', when(voucher.created_at)],
+    ...(archived
+      ? ([['הועבר לארכיון', when(voucher.deleted_at as string)], ['סיבת ההעברה', voucher.deletion_reason ?? '—']] as [string, React.ReactNode][])
+      : []),
+  ]
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link href="/admin/vouchers" className="text-sm text-blue-600">→ חזרה לרשימת השוברים</Link>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-gray-900">
+          שובר <span dir="ltr">{voucher.voucher_number}</span>
+          <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-normal ${statusColors[status]}`}>{statusLabels[status]}</span>
+          {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
+        </h1>
+        <div className="flex flex-wrap gap-2">
+          {!archived && (
+            <Link href={`/admin/vouchers/${voucher.id}/new-version`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+              גרסה חדשה
+            </Link>
+          )}
+          <VoucherStatusButtons id={voucher.id} status={voucher.status as VoucherStatus} archived={archived} />
+        </div>
+      </div>
+
+      <VoucherVersions voucherId={voucher.id} versions={versions} selected={shown.version} />
+      {shown.version !== latest.version && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          זו גרסה קודמת (לקריאה בלבד). <Link2 href={`/admin/vouchers/${voucher.id}`}>לגרסה האחרונה</Link2>
+        </p>
+      )}
+
+      <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
+        {details.map(([label, value, wide]) => (
+          <div key={label} className={wide ? 'sm:col-span-2' : undefined}>
+            <dt className="text-xs text-gray-500">{label}</dt>
+            <dd className="whitespace-pre-wrap text-sm text-gray-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {voucher.status === 'used' && (
+        <section className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
+          <h2 className="mb-2 font-medium">מימוש</h2>
+          <p>נוצל ב-{voucher.used_at ? when(voucher.used_at) : '—'}</p>
+          {redeemedClient && voucher.treatment_id && (
+            <p>
+              <Link2 href={`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`}>לטיפול</Link2>
+              {' · '}
+              <Link2 href={`/admin/clients/${redeemedClient.id}`}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
+            </p>
+          )}
+        </section>
+      )}
+      {voucher.status === 'duplicate' && kept && (
+        <p className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
+          כפול של <Link2 href={`/admin/vouchers/${kept.voucher.id}`}>{kept.voucher.voucher_number}</Link2>
+        </p>
+      )}
+    </div>
+  )
+}
