@@ -65,6 +65,12 @@ function similarity(a: string, b: string): number {
   return (2 * shared) / total
 }
 
+/** True when one of these clients has this phone; an empty phone never counts. */
+export function samePhone(clients: ClientSummary[], phone: string): boolean {
+  const wanted = normalizePhone(phone)
+  return wanted !== '' && clients.some((c) => normalizePhone(c.phone) === wanted)
+}
+
 /** Possible duplicates of a new client, across every state. Suggestions only. */
 export function findSimilar(
   all: ClientSummary[],
@@ -82,5 +88,7 @@ export function findSimilar(
       const name = fold(`${c.first_name} ${c.last_name}`)
       return Math.max(similarity(name, `${first} ${last}`), similarity(name, `${last} ${first}`)) >= 0.7
     })
+    // Phone matches first, so the limit never drops them
+    .sort((a, b) => Number(samePhone([b], input.phone)) - Number(samePhone([a], input.phone)))
     .slice(0, 5)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterClients, findSimilar, normalizePhone, type ClientSummary } from './search'
+import { filterClients, findSimilar, normalizePhone, samePhone, type ClientSummary } from './search'
 
 let n = 0
 const c = (first_name: string, last_name: string, over: Partial<ClientSummary> = {}): ClientSummary => ({
@@ -42,5 +42,15 @@ describe('findSimilar', () => {
   it('does not match empty phones', () => expect(findSimilar(all, input('שירה', 'מזרחי'))).toEqual([]))
   it('leaves out the client being edited', () =>
     expect(findSimilar(all, input('דנה', 'לוי', '0501234567'), dana.id)).toEqual([]))
+  it('flags only a non-empty phone that another client has', () => {
+    expect(samePhone(all, '+972501234567')).toBe(true)
+    expect(samePhone(all, '0500000000')).toBe(false)
+    expect(samePhone(all, '')).toBe(false)
+  })
+  it('keeps a phone match ahead of the five-result limit', () => {
+    const namesakes = Array.from({ length: 5 }, () => c('טל', 'שחר'))
+    const owner = c('אחרת', 'לגמרי', { phone: '0521111111' })
+    expect(findSimilar([...namesakes, owner], input('טל', 'שחר', '0521111111'))[0]).toEqual(owner)
+  })
   it('includes archived', () => expect(findSimilar(all, input('מאיה', 'ברק'))).toEqual([gone]))
 })
