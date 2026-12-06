@@ -5,6 +5,7 @@ import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentBut
 import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
+import { getVoucherRow } from '@/lib/vouchers/queries'
 
 const notesLabel = 'סיכום והערות:'
 
@@ -16,7 +17,10 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
   const [client, treatment] = await Promise.all([getClient(params.id), getTreatment(params.id, params.treatmentId)])
   if (!client || !treatment) notFound()
 
-  const types = await listTreatmentTypes()
+  const [types, voucher] = await Promise.all([
+    listTreatmentTypes(),
+    treatment.voucher_id ? getVoucherRow(treatment.voucher_id) : null,
+  ])
   const typeName = types.find((t) => t.id === treatment.treatment_type_id)?.name ?? '—'
   const archived = treatment.deleted_at !== null
   const clientArchived = client.deleted_at !== null
@@ -72,9 +76,14 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
         ))}
       </dl>
 
-      <div className="grid gap-2 sm:grid-cols-3">
+      {voucher && (
+        <p className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
+          שולם בשובר <Link href={`/admin/vouchers/${voucher.id}`} dir="ltr" className="text-blue-600 underline">{voucher.voucher_number}</Link>
+        </p>
+      )}
+
+      <div className="grid gap-2 sm:grid-cols-2">
         <ComingSoon label="חבילת טיפולים" />
-        <ComingSoon label="שובר" />
         <ComingSoon label="תשלום וקבלה" />
       </div>
     </div>

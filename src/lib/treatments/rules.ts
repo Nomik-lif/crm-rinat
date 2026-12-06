@@ -48,9 +48,6 @@ export function dateWarning(local: string, now: Date): string | null {
     : null
 }
 
-export const voucherNote = (method: string) =>
-  method === 'voucher' ? 'עדיין אי אפשר לקשר שובר מסוים' : null
-
 /** Why a new treatment may not be added for this client, or null when it may. */
 export function addBlockReason(client: { is_active: boolean; deleted_at: string | null }): string | null {
   if (client.deleted_at) return 'הלקוחה בארכיון'

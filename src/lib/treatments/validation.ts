@@ -9,6 +9,8 @@ export type TreatmentFormValues = {
   payment_method: string
   payer_name: string
   notes: string
+  /** The voucher chosen to pay for this treatment ('' for none). Not saved with the treatment: the voucher is claimed after it. */
+  voucher_id: string
 }
 
 export type TreatmentData = {

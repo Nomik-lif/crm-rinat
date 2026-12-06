@@ -66,3 +66,36 @@ export async function nextVoucherNumber(): Promise<string> {
   if (error || !data) throw new Error(error?.message ?? 'no number')
   return data
 }
+
+/** The latest version of one voucher, as a list row. Used for the voucher a treatment is linked to. */
+export async function getVoucherRow(id: string): Promise<VoucherListRow | null> {
+  const found = await getVoucher(id)
+  if (!found || !found.versions[0]) return null
+  return toListRow(found.voucher, found.versions[0], found.versions.length)
+}
+
+/**
+ * Vouchers a client is connected to: receiver or payer of any version, or the client who redeemed it.
+ * Latest version of each, archived ones left out.
+ */
+export async function listVouchersForClient(clientId: string): Promise<VoucherListRow[]> {
+  if (!UUID.test(clientId)) return []
+  const supabase = await createClient()
+  const [byVersion, byRedeem] = await Promise.all([
+    supabase.from('voucher_versions').select('voucher_id').or(`receiver_client_id.eq.${clientId},payer_client_id.eq.${clientId}`),
+    supabase.from('vouchers').select('id').eq('redeemed_client_id', clientId),
+  ])
+  if (byVersion.error) throw new Error(byVersion.error.message)
+  if (byRedeem.error) throw new Error(byRedeem.error.message)
+  const ids = Array.from(new Set([...byVersion.data.map((r) => r.voucher_id), ...byRedeem.data.map((r) => r.id)]))
+  if (!ids.length) return []
+
+  const { data, error } = await supabase.from('vouchers').select('*, voucher_versions(*)').in('id', ids).is('deleted_at', null)
+  if (error) throw new Error(error.message)
+  const rows: VoucherListRow[] = []
+  for (const v of data as VoucherWithVersions[]) {
+    const latest = [...v.voucher_versions].sort((a, b) => b.version - a.version)[0]
+    if (latest) rows.push(toListRow(v, latest, v.voucher_versions.length))
+  }
+  return rows.sort((a, b) => (b.date_ordered ?? '').localeCompare(a.date_ordered ?? ''))
+}

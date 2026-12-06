@@ -4,12 +4,14 @@ import { getClient } from '@/lib/clients/queries'
 import { listTreatmentTypes } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
 import { toLocalInput } from '@/lib/treatments/time'
+import { listVoucherRows } from '@/lib/vouchers/queries'
 
 export default async function NewTreatmentPage({ params }: { params: { id: string } }) {
   const client = await getClient(params.id)
   if (!client) notFound()
   if (addBlockReason(client)) redirect(`/admin/clients/${client.id}`)
-  const types = (await listTreatmentTypes()).filter((t) => t.is_active)
+  const [allTypes, vouchers] = await Promise.all([listTreatmentTypes(), listVoucherRows()])
+  const types = allTypes.filter((t) => t.is_active)
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -18,6 +20,7 @@ export default async function NewTreatmentPage({ params }: { params: { id: strin
         clientId={client.id}
         types={types}
         specialPrice={client.special_price}
+        vouchers={vouchers}
         initial={{
           treatment_type_id: '',
           date: toLocalInput(new Date()),
@@ -26,6 +29,7 @@ export default async function NewTreatmentPage({ params }: { params: { id: strin
           payment_method: 'pending',
           payer_name: '',
           notes: '',
+          voucher_id: '',
         }}
       />
     </div>

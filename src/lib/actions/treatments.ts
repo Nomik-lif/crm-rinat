@@ -21,12 +21,31 @@ async function session() {
   return { supabase, user }
 }
 
-async function isActiveType(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+type Supabase = Awaited<ReturnType<typeof createClient>>
+
+/** Like ActionResult; `notice` is set when the treatment was saved but its voucher could not be marked used. */
+export type TreatmentActionResult = ActionResult | { ok: true; id: string; notice: 'voucher_not_claimed' }
+
+async function isActiveType(supabase: Supabase, id: string) {
   const { data } = await supabase.from('treatment_types').select('is_active').eq('id', id).maybeSingle()
   return data?.is_active === true
 }
 
-export async function createTreatment(clientId: string, values: TreatmentFormValues): Promise<ActionResult> {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Marks the chosen voucher as used by a treatment that is already saved. The database function locks the
+ * voucher and only succeeds while it is still new, so two treatments can never use the same voucher.
+ * Returns false when the voucher was not claimed; the treatment is never undone because of it.
+ */
+async function claimVoucher(supabase: Supabase, voucherId: string, treatmentId: string, clientId: string, usedAt: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('claim_voucher', {
+    p_voucher_id: voucherId, p_treatment_id: treatmentId, p_client_id: clientId, p_used_at: usedAt,
+  })
+  return !error && data === true
+}
+
+export async function createTreatment(clientId: string, values: TreatmentFormValues): Promise<TreatmentActionResult> {
   const parsed = parseTreatmentForm(values)
   if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   const { supabase, user } = await session()
@@ -39,11 +58,19 @@ export async function createTreatment(clientId: string, values: TreatmentFormVal
   if (blocked) return { ok: false, message: blocked }
   if (!(await isActiveType(supabase, parsed.data.treatment_type_id))) return inactiveType
 
-  const { error } = await supabase.from('treatments').insert({ ...parsed.data, client_id: client.id })
-  return error ? failed : { ok: true, id: client.id }
+  const { data: created, error } = await supabase
+    .from('treatments').insert({ ...parsed.data, client_id: client.id }).select('id').single()
+  if (error) return failed
+
+  // The treatment is saved first; the voucher is claimed second and never rolls the treatment back
+  if (parsed.data.payment_method === 'voucher' && UUID.test(values.voucher_id)) {
+    const claimed = await claimVoucher(supabase, values.voucher_id, created.id, client.id, parsed.data.treatment_date)
+    if (!claimed) return { ok: true, id: client.id, notice: 'voucher_not_claimed' }
+  }
+  return { ok: true, id: client.id }
 }
 
-export async function updateTreatment(clientId: string, id: string, values: TreatmentFormValues): Promise<ActionResult> {
+export async function updateTreatment(clientId: string, id: string, values: TreatmentFormValues): Promise<TreatmentActionResult> {
   const parsed = parseTreatmentForm(values)
   if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   const { supabase, user } = await session()
@@ -63,7 +90,15 @@ export async function updateTreatment(clientId: string, id: string, values: Trea
     .eq('client_id', clientId)
     .is('deleted_at', null)
     .select('id')
-  return error || !data.length ? failed : { ok: true, id: clientId }
+  if (error || !data.length) return failed
+
+  // A voucher can be chosen once, while the treatment has none; later changes of payment leave it alone
+  const payment = current.is_locked ? current.payment_method : parsed.data.payment_method
+  if (!current.voucher_id && payment === 'voucher' && UUID.test(values.voucher_id)) {
+    const claimed = await claimVoucher(supabase, values.voucher_id, id, clientId, parsed.data.treatment_date)
+    if (!claimed) return { ok: true, id: clientId, notice: 'voucher_not_claimed' }
+  }
+  return { ok: true, id: clientId }
 }
 
 /** Soft delete only: the row stays and records who archived it and why. */
