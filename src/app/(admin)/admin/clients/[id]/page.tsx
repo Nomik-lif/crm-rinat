@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
-import { ExpandableText } from '@/components/ui/ExpandableText'
+import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderLabels, inactiveLabel } from '@/lib/clients/labels'
@@ -91,7 +91,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
           label="דוא״ל"
           value={
             mailHref(client.email) ? (
-              <a href={mailHref(client.email) as string} dir="ltr" className="text-blue-600 hover:underline">{client.email}</a>
+              <a href={mailHref(client.email) as string} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-blue-600 hover:underline">{client.email}</a>
             ) : null
           }
         />
@@ -100,7 +100,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
         <Field label="כתובת" value={client.address} />
         <Field label="מחיר אישי (₪)" value={client.special_price} />
         <Field label="דיוור שיווקי" value={consent} />
-        <Field label="הערות" value={<ExpandableText title="הערות" text={client.notes} />} />
+        <ExpandableField label="הערות" text={client.notes} />
         <Field label="נוצר" value={formatDate(client.created_at)} />
         <Field label="עודכן" value={client.updated_at ? formatDate(client.updated_at) : null} />
         {client.deleted_at && <Field label="הועברה לארכיון" value={formatDate(client.deleted_at)} />}

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
-import { ExpandableText } from '@/components/ui/ExpandableText'
+import { ExpandableField } from '@/components/ui/ExpandableText'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
 import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
@@ -68,15 +68,17 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
       </div>
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
-        {details.map(([label, value]) => (
+        {details.map(([label, value]) =>
           // The long-text summary takes the full width so paragraphs stay readable
-          <div key={label} className={label === notesLabel ? 'sm:col-span-2' : undefined}>
-            <dt className="text-xs text-gray-500">{label}</dt>
-            <dd className="whitespace-pre-wrap text-sm text-gray-900">
-              {label === notesLabel ? <ExpandableText title="סיכום והערות" text={treatment.notes} /> : value}
-            </dd>
-          </div>
-        ))}
+          label === notesLabel ? (
+            <ExpandableField key={label} label={label} text={treatment.notes} className="sm:col-span-2" />
+          ) : (
+            <div key={label}>
+              <dt className="text-xs text-gray-500">{label}</dt>
+              <dd className="whitespace-pre-wrap text-sm text-gray-900">{value}</dd>
+            </div>
+          ),
+        )}
       </dl>
 
       {voucher && (
