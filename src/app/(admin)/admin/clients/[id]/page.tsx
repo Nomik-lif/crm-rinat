@@ -96,7 +96,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
       <ClientVouchers rows={vouchers} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
+        {['ביקור צפוי הבא (תחזית)', 'מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
           <ComingSoon key={label} label={label} className="bg-white py-4" />
         ))}
       </div>

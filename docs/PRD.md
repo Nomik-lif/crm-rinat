@@ -203,6 +203,7 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 
 **Next versions**
 - **Share a voucher:** the voucher card gets share buttons (email and WhatsApp) that send the voucher PDF or image. The MVP shows greyed-out placeholders only.
+- **Next expected visit (forecast):** show the forecast date on the client card (grey placeholder in the MVP). Rule: at least 3 visits; last visit + median of the up to 6 most recent gaps; the dashboard reminds when a client is later than 7 days or 10% of the median gap (the larger).
 - **Print a client card:** a print button on the client card with a clean printable layout. The MVP shows a greyed-out placeholder only.
 - **Long notes, expanded view:** see the MVP item in `docs/TODO.md` (client card, treatment card and summary).
 - **Purge old treatments:** treatments older than 8 years (target) are removed or anonymized. Needs a policy first: what is deleted, whether a backup is kept, and how this fits the rule that client data is never physically deleted (PRD open issue 1).

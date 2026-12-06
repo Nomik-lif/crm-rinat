@@ -1,38 +1,56 @@
 import Link from 'next/link'
+import ComingSoon from '@/components/admin/ComingSoon'
 import AlertCard, { type AlertItem } from '@/components/dashboard/AlertCard'
 import BarList from '@/components/dashboard/BarList'
 import { loadDashClients, loadDashTreatments } from '@/lib/dashboard/queries'
 import {
+  averagePrice, busiestTimes, lapsedClients, missingNotesThisWeek, newClientCounts, newVsReturning, overdueClients,
+  paymentSplit, recentTreatments, voucherStats,
+} from '@/lib/dashboard/insights'
+import {
   birthdaysThisWeek, expiringVouchers, incomeByMonth, isTestClient, missingPhone, missingQuestionnaire, treatmentsByType,
 } from '@/lib/dashboard/summary'
 import { listTreatmentTypes } from '@/lib/treatments/queries'
-import { effectiveStatus } from '@/lib/vouchers/status'
+import { paymentLabel } from '@/lib/treatments/rules'
 import { listVoucherRows } from '@/lib/vouchers/queries'
 
 const SHOWN = 5
+const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
 const money = (n: number) => `₪${n.toLocaleString('en-US')}`
 const monthName = (key: string) =>
   new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', month: 'long' }).format(new Date(`${key}-01T00:00:00Z`))
 const day = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
 
-function Kpi({ label, value, href }: { label: string; value: string; href?: string }) {
+function Kpi({ label, value, href, note }: { label: string; value: string; href?: string; note?: string }) {
   const body = (
     <div className="rounded-xl border border-gray-100 bg-white p-4">
       <p className="text-xs text-gray-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+      {note && <p className="mt-0.5 text-xs text-gray-400">{note}</p>}
     </div>
   )
   return href ? <Link href={href} className="block hover:opacity-80">{body}</Link> : body
 }
 
-const actionClass = 'rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-gray-100 bg-white p-4">
+      <h3 className="mb-3 text-sm font-bold text-gray-900">{title}</h3>
+      {children}
+    </section>
+  )
+}
 
-/** The home screen: quick actions, key numbers, reminders with links, and simple analytics. */
+const actionClass = 'rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+const change = (now: number | null, before: number | null) =>
+  now === null || before === null ? 'אין נתון להשוואה' : `בחודש שעבר: ${before}`
+
+/** The home screen: quick actions, key numbers, reminders with links, and analytics. */
 export default async function DashboardPage() {
   const now = new Date()
   const [clients, vouchers, types] = await Promise.all([loadDashClients(), listVoucherRows(), listTreatmentTypes()])
-  const treatments = await loadDashTreatments(clients, now)
+  const treatments = await loadDashTreatments(clients)
 
   const live = clients.filter((c) => !c.deleted_at && c.is_active && !isTestClient(c))
   const income = incomeByMonth(treatments, now, 6)
@@ -41,21 +59,28 @@ export default async function DashboardPage() {
   const treatmentsThisMonth = byType.reduce((n, r) => n + r.count, 0)
 
   const exp = expiringVouchers(vouchers, now)
-  const latest = new Map<string, number>()
-  for (const v of vouchers) latest.set(v.id, Math.max(latest.get(v.id) ?? 0, v.version))
-  const activeVouchers = vouchers.filter(
-    (v) => v.version === latest.get(v.id) && !v.deleted_at && effectiveStatus(v.status, v.expiry_date, now) === 'new',
-  ).length
-
+  const vstats = voucherStats(vouchers, now)
   const birthdays = birthdaysThisWeek(clients, now)
   const noQuestionnaire = missingQuestionnaire(clients)
   const noPhone = missingPhone(clients)
+  const overdue = overdueClients(treatments, clients, now)
+  const lapsed = lapsedClients(treatments, clients, now)
+  const noNotes = missingNotesThisWeek(treatments, now)
+  const payments = paymentSplit(treatments, now)
+  const times = busiestTimes(treatments)
+  const avg = averagePrice(treatments, now)
+  const newClients = newClientCounts(clients, now)
+  const flow = newVsReturning(treatments, now)
+  const recent = recentTreatments(treatments, SHOWN)
 
   const clientItem = (c: { id: string; first_name: string; last_name: string }, detail?: string): AlertItem => ({
     key: c.id, href: `/admin/clients/${c.id}`, label: `${c.first_name} ${c.last_name}`, detail,
   })
   const voucherItem = (v: (typeof exp.within7)[number]): AlertItem => ({
     key: `${v.id}`, href: `/admin/vouchers/${v.id}`, label: `${v.voucher_number} · ${v.receiver_name ?? '—'}`, detail: `תוקף: ${day(v.expiry_date as string)}`,
+  })
+  const treatmentItem = (t: (typeof recent)[number]): AlertItem => ({
+    key: t.id, href: `/admin/clients/${t.client_id}/treatments/${t.id}`, label: t.client_name, detail: day(t.treatment_date),
   })
 
   return (
@@ -78,31 +103,53 @@ export default async function DashboardPage() {
         <Kpi label={`הכנסות ${monthName(income[income.length - 1].month)}`} value={money(income[income.length - 1].income)} />
         <Kpi label="טיפולים החודש" value={String(treatmentsThisMonth)} href="/admin/treatments" />
         <Kpi label="לקוחות פעילות" value={String(live.length)} href="/admin/clients" />
-        <Kpi label="שוברים פעילים" value={String(activeVouchers)} href="/admin/vouchers" />
+        <Kpi label="שוברים פעילים" value={String(vstats.activeCount)} href="/admin/vouchers" note={`שווי ${money(vstats.activeValue)}`} />
       </div>
 
       <div>
         <h2 className="mb-3 text-lg font-bold text-gray-900">תזכורות</h2>
         <div className="grid gap-3 md:grid-cols-2">
+          {/* Appointments need the calendar, which is a later version */}
+          <ComingSoon label="תורים להיום ולמחר" className="min-h-16 bg-white" />
           <AlertCard
-            title="שוברים שתוקפם מסתיים בשבוע הקרוב"
+            title="שוברים שתוקפם מסתיים בקרוב"
             tone="red"
-            count={exp.within7.length}
-            items={exp.within7.slice(0, SHOWN).map(voucherItem)}
+            count={exp.within30.length + exp.expired.length}
+            items={exp.within30.slice(0, SHOWN).map(voucherItem)}
             allHref="/admin/vouchers"
             allLabel="לכל השוברים"
             footer={
               <p className="mt-2 text-xs text-gray-500">
-                עוד {Math.max(0, exp.within30.length - exp.within7.length)} בחודש הקרוב · {exp.expired.length} שפג תוקפם
-                <Link href="/admin/vouchers" className="ms-2 text-blue-600">לרשימה ←</Link>
+                {exp.within7.length} בשבוע הקרוב · {exp.within30.length} בחודש הקרוב · {exp.expired.length} שפג תוקפם
               </p>
             }
+          />
+          <AlertCard
+            title="לקוחות שמאחרות לביקור הבא (לפי קצב הביקורים)"
+            count={overdue.length}
+            items={overdue.slice(0, SHOWN).map((o) => clientItem(o.client, `איחור ${o.daysLate} ימים`))}
+            allHref="/admin/clients"
+            allLabel="לכל הלקוחות"
           />
           <AlertCard
             title="ימי הולדת השבוע"
             tone="blue"
             count={birthdays.length}
             items={birthdays.slice(0, SHOWN).map((c) => clientItem(c, c.birth_daymonth ?? undefined))}
+            allHref="/admin/clients"
+            allLabel="לכל הלקוחות"
+          />
+          <AlertCard
+            title="טיפולים השבוע ללא סיכום והערות"
+            count={noNotes.length}
+            items={noNotes.slice(0, SHOWN).map(treatmentItem)}
+            allHref="/admin/treatments"
+            allLabel="לכל הטיפולים"
+          />
+          <AlertCard
+            title="לקוחות שלא ביקרו 3-6 חודשים"
+            count={lapsed.length}
+            items={lapsed.slice(0, SHOWN).map((l) => clientItem(l.client, `${Math.round(l.daysSince / 30)} חודשים`))}
             allHref="/admin/clients"
             allLabel="לכל הלקוחות"
           />
@@ -125,18 +172,53 @@ export default async function DashboardPage() {
 
       <div>
         <h2 className="mb-3 text-lg font-bold text-gray-900">נתונים</h2>
+        <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Kpi label="לקוחות חדשות החודש" value={String(newClients.thisMonth)} note={`בחודש שעבר: ${newClients.lastMonth}`} />
+          <Kpi label="מחיר ממוצע לטיפול" value={avg.thisMonth === null ? '—' : money(avg.thisMonth)} note={change(avg.thisMonth, avg.lastMonth === null ? null : avg.lastMonth)} />
+          <Kpi label="שוברים שהוזמנו החודש" value={String(vstats.issuedThisMonth)} href="/admin/vouchers" />
+          <Kpi label="לקוחות חוזרות / חדשות החודש" value={`${flow.returning} / ${flow.fresh}`} note="ביקור ראשון מול חוזרות" />
+        </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <section className="rounded-xl border border-gray-100 bg-white p-4">
-            <h3 className="mb-3 text-sm font-bold text-gray-900">הכנסות ב-6 החודשים האחרונים</h3>
+          <Panel title="טיפולים החודש לפי סוג">
+            <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
+          </Panel>
+          <Panel title="הכנסות ב-6 החודשים האחרונים">
             <BarList rows={income.map((r) => ({ label: monthName(r.month), value: r.income }))} format={money} />
             <p className="mt-3 text-xs text-gray-400">לא כולל טיפולים ששולמו בשובר או בחבילה (שולמו בעת הרכישה).</p>
-          </section>
-          <section className="rounded-xl border border-gray-100 bg-white p-4">
-            <h3 className="mb-3 text-sm font-bold text-gray-900">טיפולים החודש לפי סוג</h3>
-            <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
-          </section>
+          </Panel>
+          <Panel title="אמצעי תשלום החודש">
+            <BarList rows={payments.map((p) => ({ label: paymentLabel(p.method), value: p.count }))} empty="עדיין אין טיפולים החודש" />
+          </Panel>
+          <Panel title="הימים העמוסים ביותר">
+            <BarList rows={WEEKDAYS.map((label, i) => ({ label, value: times.weekdays[i] }))} />
+          </Panel>
+          <Panel title="השעות העמוסות ביותר">
+            <BarList rows={times.topHours.map((h) => ({ label: `${String(h.hour).padStart(2, '0')}:00`, value: h.count }))} />
+          </Panel>
+          <Panel title="טיפולים אחרונים">
+            {recent.length === 0 ? (
+              <p className="text-sm text-gray-400">עדיין אין טיפולים</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 text-sm">
+                {recent.map((t) => {
+                  const item = treatmentItem(t)
+                  return (
+                    <li key={item.key}>
+                      <Link href={item.href} className="flex justify-between gap-2 py-1.5 text-blue-700 hover:underline">
+                        <span>{item.label}</span>
+                        <span className="text-xs text-gray-500">{item.detail}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Panel>
         </div>
       </div>
+
+      {/* Receipts and invoices come with the finance version */}
+      <ComingSoon label="קבלות וחשבוניות להנפקה" className="bg-white py-4" />
     </div>
   )
 }
