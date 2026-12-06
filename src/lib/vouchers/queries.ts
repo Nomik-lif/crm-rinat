@@ -41,3 +41,28 @@ export async function listVoucherRows(): Promise<VoucherListRow[]> {
     if (data.length < PAGE) return all
   }
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** One voucher with its versions, newest first; null for a malformed or unknown id. Archived ones are readable by owners. */
+export async function getVoucher(id: string): Promise<{ voucher: VoucherRow; versions: VoucherVersionRow[] } | null> {
+  if (!UUID.test(id)) return null
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('vouchers')
+    .select('*, voucher_versions(*)')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  const { voucher_versions, ...voucher } = data as VoucherWithVersions
+  return { voucher, versions: [...voucher_versions].sort((a, b) => b.version - a.version) }
+}
+
+/** The number the next new voucher would get (N.401 or higher). Suggestion only: the save assigns it again. */
+export async function nextVoucherNumber(): Promise<string> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('next_voucher_number')
+  if (error || !data) throw new Error(error?.message ?? 'no number')
+  return data
+}
