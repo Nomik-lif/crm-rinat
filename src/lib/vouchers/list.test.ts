@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { emptyVoucherFilter, filterVouchers, type VoucherListRow } from './list'
+
+const now = new Date('2026-12-06T10:00:00Z')
+
+function row(over: Partial<VoucherListRow>): VoucherListRow {
+  return {
+    id: 'v1', voucher_number: 'N.303', status: 'new', version: 1, version_count: 1,
+    receiver_name: 'דנה כהן', payer_name: 'יוסי לוי', voucher_type: 'עיסוי זוגי', amount: 280,
+    expiry_date: '2027-01-01', date_ordered: '2026-11-01', notes: null, deleted_at: null, used_at: null,
+    ...over,
+  }
+}
+
+const f = (over: Partial<typeof emptyVoucherFilter>) => ({ ...emptyVoucherFilter, ...over })
+
+describe('filterVouchers versions and archive', () => {
+  const rows = [row({ version: 1, version_count: 2 }), row({ version: 2, version_count: 2 })]
+
+  it('shows only the latest version by default', () => {
+    expect(filterVouchers(rows, emptyVoucherFilter, now).map((r) => r.version)).toEqual([2])
+  })
+  it('shows every version when asked', () => {
+    expect(filterVouchers(rows, f({ includeOldVersions: true }), now)).toHaveLength(2)
+  })
+  it('hides archived vouchers unless asked', () => {
+    const archived = [row({ id: 'v2', deleted_at: '2026-12-01T00:00:00Z' })]
+    expect(filterVouchers(archived, emptyVoucherFilter, now)).toHaveLength(0)
+    expect(filterVouchers(archived, f({ includeArchived: true }), now)).toHaveLength(1)
+  })
+})
+
+describe('filterVouchers search', () => {
+  const rows = [
+    row({ id: 'a', voucher_number: 'N.303', receiver_name: 'דנה כהן', payer_name: 'יוסי לוי', voucher_type: 'עיסוי זוגי', notes: 'מתנה ליום הולדת' }),
+    row({ id: 'b', voucher_number: 'N.410', receiver_name: 'רונית', payer_name: null, voucher_type: 'שיאצו', notes: null }),
+  ]
+  const ids = (q: string) => filterVouchers(rows, f({ q }), now).map((r) => r.id)
+
+  it('matches the number in any spelling', () => {
+    expect(ids('n.303')).toEqual(['a'])
+    expect(ids('303')).toEqual(['a'])
+    expect(ids('N303')).toEqual(['a'])
+  })
+  it('matches receiver, payer, type and notes, ignoring case', () => {
+    expect(ids('דנה')).toEqual(['a'])
+    expect(ids('יוסי')).toEqual(['a'])
+    expect(ids('שיאצו')).toEqual(['b'])
+    expect(ids('הולדת')).toEqual(['a'])
+  })
+  it('requires every word to match', () => {
+    expect(ids('דנה עיסוי')).toEqual(['a'])
+    expect(ids('דנה שיאצו')).toEqual([])
+  })
+  it('does not throw on special characters and treats blank search as no search', () => {
+    expect(() => ids('(*\\')).not.toThrow()
+    expect(ids('   ')).toHaveLength(2)
+  })
+  it('does not match every voucher for a bare "N."', () => {
+    expect(ids('N.')).toEqual([])
+  })
+})
+
+describe('filterVouchers status filter', () => {
+  const rows = [
+    row({ id: 'old', status: 'new', expiry_date: '2026-01-01' }),
+    row({ id: 'fresh', status: 'new', expiry_date: '2027-01-01' }),
+  ]
+  it('uses the effective status', () => {
+    expect(filterVouchers(rows, f({ status: 'outdated' }), now).map((r) => r.id)).toEqual(['old'])
+    expect(filterVouchers(rows, f({ status: 'new' }), now).map((r) => r.id)).toEqual(['fresh'])
+  })
+})
+
+describe('filterVouchers order', () => {
+  it('puts the newest order date first', () => {
+    const rows = [
+      row({ id: 'a', date_ordered: '2026-01-01' }),
+      row({ id: 'b', date_ordered: '2026-06-01' }),
+      row({ id: 'c', date_ordered: null }),
+    ]
+    expect(filterVouchers(rows, emptyVoucherFilter, now).map((r) => r.id)).toEqual(['b', 'a', 'c'])
+  })
+})
