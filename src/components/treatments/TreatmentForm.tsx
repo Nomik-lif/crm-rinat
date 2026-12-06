@@ -115,7 +115,7 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
         </Labelled>
       </div>
 
-      <Labelled label="הערות">
+      <Labelled label="סיכום והערות:">
         <textarea value={values.notes} onChange={(e) => set('notes', e.target.value)} rows={4} className={inputClass} />
       </Labelled>
 

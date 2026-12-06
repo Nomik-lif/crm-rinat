@@ -9,7 +9,7 @@ import { signOut } from '@/lib/actions/auth'
 const navItems = [
   { href: '/admin', label: 'לוח בקרה', icon: '📊' },
   { href: '/admin/clients', label: 'לקוחות', icon: '👥' },
-  { href: '/admin/treatments', label: 'טיפולים', icon: '💆' },
+  { href: '/admin/treatments', label: 'היסטוריית טיפולים', icon: '💆' },
   { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
 ]
 

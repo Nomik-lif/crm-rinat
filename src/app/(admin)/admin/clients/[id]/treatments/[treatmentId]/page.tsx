@@ -6,7 +6,9 @@ import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
 
-const when = (iso: string) =>
+const notesLabel = 'סיכום והערות:'
+
+const when =(iso: string) =>
   new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** Read-only treatment card; edit and archive buttons appear only while the client is not archived. */
@@ -26,7 +28,7 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
     ['מחיר (₪)', treatment.price?.toString() ?? '—'],
     ['אמצעי תשלום', paymentLabel(treatment.payment_method)],
     ['שילם/ה מישהו אחר', treatment.payer_name ?? '—'],
-    ['הערות', treatment.notes ?? '—'],
+    [notesLabel, treatment.notes ?? '—'],
     ['נוצר', when(treatment.created_at)],
     ['עודכן', treatment.updated_at ? when(treatment.updated_at) : '—'],
     ...(archived
@@ -62,7 +64,8 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
         {details.map(([label, value]) => (
-          <div key={label}>
+          // The long-text summary takes the full width so paragraphs stay readable
+          <div key={label} className={label === notesLabel ? 'sm:col-span-2' : undefined}>
             <dt className="text-xs text-gray-500">{label}</dt>
             <dd className="whitespace-pre-wrap text-sm text-gray-900">{value}</dd>
           </div>
