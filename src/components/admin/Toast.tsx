@@ -8,6 +8,10 @@ const messages: Record<string, string> = {
   updated: 'השינויים נשמרו',
   archived: 'הלקוחה הועברה לארכיון',
   restored: 'הלקוחה שוחזרה',
+  treatment_created: 'הטיפול נשמר',
+  treatment_updated: 'השינויים נשמרו',
+  treatment_archived: 'הטיפול הועבר לארכיון',
+  treatment_restored: 'הטיפול שוחזר',
 }
 
 /** Shows the confirmation named in ?toast=, then removes it from the address. */
