@@ -6,13 +6,15 @@ import { useState, useTransition } from 'react'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { createClientRecord, findSimilarClients, updateClientRecord } from '@/lib/actions/clients'
 import { inactiveLabel } from '@/lib/clients/labels'
-import type { ClientSummary } from '@/lib/clients/search'
+import { samePhone, type ClientSummary } from '@/lib/clients/search'
 import type { ClientFormValues } from '@/lib/clients/validation'
 
 type TextKey = Exclude<keyof ClientFormValues, 'allow_marketing' | 'is_active'>
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
+const baseInput = 'w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
+const inputClass = `${baseInput} border-gray-300 bg-white`
+// Same colours as the duplicate warning box
+const warnClass = `${baseInput} border-amber-200 bg-amber-50`
 
 /** Used for both new clients (no id) and editing (with id). */
 export default function ClientForm({ id, initial }: { id?: string; initial: ClientFormValues }) {
@@ -34,6 +36,9 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     // A failed lookup only means no suggestion; it must not get in the way of saving
     setSimilar(await findSimilarClients({ first_name, last_name, phone }, id).catch(() => []))
   }
+
+  // Derived from what is typed now, so it clears as soon as the number changes
+  const duplicatePhone = samePhone(similar, values.phone)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -61,7 +66,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     return (
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
-        <input value={values[key]} onChange={(e) => set(key, e.target.value)} className={inputClass} {...extra} />
+        <input value={values[key]} onChange={(e) => set(key, e.target.value)} className={key === 'phone' && duplicatePhone ? warnClass : inputClass} {...extra} />
         {errors[key] && <span className="mt-1 block text-xs text-red-600">{errors[key]}</span>}
       </label>
     )
