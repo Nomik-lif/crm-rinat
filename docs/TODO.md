@@ -1,0 +1,63 @@
+# Open gaps, issues and to-do items
+
+Last updated: 2026-12-06, with the treatments module (pull request 5).
+"Dev" is Supabase project `ggtdotmxseqoptnvwfpk`. Production was not inspected; what is said about it comes from earlier notes.
+
+## 1. Before production gets these features
+- [ ] Apply the clients migration (`20261206000001`) and the treatments migration (`20261206000002`).
+- [ ] Register staff in `public.users` with role `owner`.
+- [ ] Check whether production has treatment rows with Hebrew payment values; convert them first, or the new constraint fails.
+- [ ] Compare the production schema with the migration files (dev had drifted).
+
+## 2. Treatments module: finish checking
+- [ ] Merge pull request 5 into `develop`, then check the screens on `dev.rinat.lifshits.cc` (Cloudflare was not tested; the pull request had no CI checks).
+- [ ] Not walked through: an archived client's card (history read-only, no new treatment).
+- [ ] Not walked through: saving a form left open after the client or type was archived or switched off elsewhere.
+- [ ] Check date and time entry on an Android phone.
+- [ ] Dev test data left: one treatment on client #2 `XXX_בדיקה`, and a switched-off type `XXX_בדיקה`.
+
+## 3. Treatments module: known issues (all minor)
+- [ ] Archiving a treatment fails for a staff user with role `admin` (only owners can read archived rows). No such user exists today.
+- [ ] If the connection drops right after a save, pressing Save again can create a duplicate.
+- [ ] The archive button stays clickable for a moment after success; a second try shows a general error.
+- [ ] The new-treatment page may show a time up to 30 seconds old, or a type just switched off (the server still refuses it).
+- [ ] An old treatment shows a price warning after its type's price changes.
+- [ ] A locked treatment could show a price warning for a price that cannot be changed (nothing locks treatments yet).
+- [ ] A treatment address under the wrong client says "client not found" rather than "treatment not found".
+- [ ] The database lets an owner edit any field of an archived treatment if the app is bypassed.
+- [ ] `is_locked` is enforced by the app only, not by the database.
+- [ ] Dates formatted in the browser may differ slightly from the server's on first load.
+- [ ] A malformed direct call to a save action causes a server error instead of a clean refusal.
+
+## 4. Database drift and schema gaps
+- [ ] Dev `vouchers` lacks `voucher_number`, `treatment_type_id`, `redeemed_by`, `scheduled_send`. Fix before building vouchers.
+- [ ] Dev has no audit triggers except on `treatments`. Clients, vouchers, packages, receipts and others are not logged.
+- [ ] `receipts` payment values in the migration files are still Hebrew; align with the English values.
+- [ ] Other tables (receipts, packages, appointments and more) were not compared with the migration files.
+- [ ] A fresh database built from the files still has the other drift fixes to verify; the migrations were never replayed from zero.
+
+## 5. Documentation that disagrees with the code
+- [ ] `claude/schema-draft.md` lists Hebrew payment values; the app now stores English and includes `paybox`.
+- [ ] `CLAUDE.md` and the PRD say `medical_questionnaires`; the table is `medical_questionnaire`, with different columns from the PRD.
+- [ ] The PRD lists treatment, voucher and client fields (for example `payment_status`) that do not exist.
+- [ ] `CLAUDE.md` names `@cloudflare/next-on-pages` (and calls it OpenNext, a different adapter). It is not in `package.json`; confirm the Cloudflare build command.
+- [ ] The security migration's comment describes Noam as `admin`; both accounts are `owner`.
+
+## 6. Remaining MVP scope
+- [ ] Vouchers: manual entry, then redemption from the treatment form (PRD flow G), including expiry and type-mismatch warnings.
+- [ ] Dashboard: KPIs and the four alerts.
+- [ ] Basic reports: income by month, treatments by type, active vouchers.
+- [ ] Query chatbot (four fixed queries on views; the views do not exist yet in the migrations).
+- [ ] Public website: about, services, contact.
+- [ ] Exclude `XXX_` test clients from reports, alerts and statistics.
+- [ ] A list of all treatments (greyed "טיפולים" menu item).
+
+## 7. Later, noted so it is not lost
+- [ ] Client list: sort by first or last name; later by last update or last treatment.
+- [ ] Clients placeholders: referral source, second phone, profile photo, linked clients.
+- [ ] Open questions in PRD section 10 (data purging, questionnaire tokens, agent guardrails, prod/dev parity, break-glass access, invoice numbering).
+
+## 8. Housekeeping
+- [ ] `npm audit` reports 13 vulnerabilities (3 critical, 4 high). Review before launch; do not run `--force` blindly.
+- [ ] The main project folder holds untracked files (zip backups, old SQL copies, PRD exports). Decide what to keep.
+- [ ] Remove the `.claude/worktrees/treatments` working copy after the merge.
