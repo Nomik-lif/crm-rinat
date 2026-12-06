@@ -186,6 +186,26 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 
 **Client search (post-MVP):** sort by first name (default) or last name; later, if possible, by last update or last treatment (neither is shown in the list).
 
+### Roadmap backlog
+Items collected during the clients and treatments work. Bugs, gaps and checks are tracked in `docs/TODO.md`.
+
+**Remaining MVP (v1.0)**
+- Treatments search page and treatment card (designed: `docs/superpowers/specs/2026-12-06-treatments-search-and-card-design.md`).
+- Vouchers: manual entry, and redemption from the treatment form (flow G).
+- Dashboard: KPIs and four alerts.
+- Basic reports: income by month, treatments by type, active vouchers.
+- Query chatbot: four fixed queries on views.
+- Public website: about, services, contact; the login button on the home page moves into its header.
+- Exclude `XXX_` test clients from reports, alerts and statistics.
+
+**Next versions**
+- **Purge old treatments:** treatments older than 8 years (target) are removed or anonymized. Needs a policy first: what is deleted, whether a backup is kept, and how this fits the rule that client data is never physically deleted (PRD open issue 1).
+- **Archiving a client also offers to archive their treatments:** when a client is archived, the confirmation window asks whether to archive her treatments too, and restoring the client offers to restore them.
+- **Login by email or username:** the login page accepts either. Supabase Auth only knows email, so this needs a username on each staff row and a server-side lookup that turns the username into the email before signing in, without revealing whether a username exists.
+- Client placeholders: referral source, second phone, profile photo, linked clients.
+- Client list: sort by last update or last treatment.
+- Audit trail on clients, vouchers and the other main tables (only treatments have it on dev).
+
 ---
 
 ## 10. Open Issues

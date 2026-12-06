@@ -43,19 +43,12 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] `CLAUDE.md` names `@cloudflare/next-on-pages` (and calls it OpenNext, a different adapter). It is not in `package.json`; confirm the Cloudflare build command.
 - [ ] The security migration's comment describes Noam as `admin`; both accounts are `owner`.
 
-## 6. Remaining MVP scope
-- [ ] Vouchers: manual entry, then redemption from the treatment form (PRD flow G), including expiry and type-mismatch warnings.
-- [ ] Dashboard: KPIs and the four alerts.
-- [ ] Basic reports: income by month, treatments by type, active vouchers.
-- [ ] Query chatbot (four fixed queries on views; the views do not exist yet in the migrations).
-- [ ] Public website: about, services, contact.
-- [ ] Exclude `XXX_` test clients from reports, alerts and statistics.
-- [ ] A list of all treatments (greyed "טיפולים" menu item).
+## 6. Roadmap items
+Planned features moved to the roadmap backlog in `docs/PRD.md` (section 9): remaining MVP scope, purging old treatments (target 8 years), offering to archive a client's treatments together with the client, login by email or username, and the older "later" items.
 
-## 7. Later, noted so it is not lost
-- [ ] Client list: sort by first or last name; later by last update or last treatment.
-- [ ] Clients placeholders: referral source, second phone, profile photo, linked clients.
-- [ ] Open questions in PRD section 10 (data purging, questionnaire tokens, agent guardrails, prod/dev parity, break-glass access, invoice numbering).
+## 7. Open questions
+- [ ] PRD section 10 (data purging policy, questionnaire tokens, agent guardrails, prod/dev parity, break-glass access, invoice numbering).
+- [ ] Purge of treatments older than 8 years: what is deleted, and whether a backup is kept.
 
 ## 8. Housekeeping
 - [ ] `npm audit` reports 13 vulnerabilities (3 critical, 4 high). Review before launch; do not run `--force` blindly.
