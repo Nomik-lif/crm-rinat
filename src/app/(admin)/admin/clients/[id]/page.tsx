@@ -2,8 +2,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
+import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import { formatDate, genderLabels, inactiveLabel } from '@/lib/clients/labels'
 import { getClient } from '@/lib/clients/queries'
+import { listTreatments } from '@/lib/treatments/queries'
+import { addBlockReason } from '@/lib/treatments/rules'
 
 function Field({ label, value }: { label: string; value: string | number | null }) {
   return (
@@ -18,7 +21,9 @@ export default async function ClientCardPage({ params }: { params: { id: string 
   const client = await getClient(params.id)
   if (!client) notFound()
 
+  const treatments = await listTreatments(client.id)
   const archived = client.deleted_at !== null
+  const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
   const consent = client.allow_marketing
     ? `אישרה${client.marketing_consent_at ? ` בתאריך ${formatDate(client.marketing_consent_at)}` : ''}`
@@ -63,8 +68,29 @@ export default async function ClientCardPage({ params }: { params: { id: string 
         {archived && <Field label="סיבת ההעברה" value={client.deletion_reason} />}
       </dl>
 
+      <section className="space-y-3 rounded-xl border border-gray-100 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-gray-900">היסטוריית טיפולים</h2>
+          {!blocked && (
+            <Link href={`/admin/clients/${client.id}/treatments/new`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
+              טיפול חדש
+            </Link>
+          )}
+          {blocked && !archived && (
+            // The visible text covers phones, which have no hover
+            <span title={blocked} className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">{blocked}</span>
+              <button type="button" disabled className="cursor-not-allowed rounded-lg bg-gray-200 px-4 py-2 text-sm text-gray-500">
+                טיפול חדש
+              </button>
+            </span>
+          )}
+        </div>
+        <TreatmentHistory treatments={treatments} readOnly={archived} />
+      </section>
+
       <div className="grid gap-3 sm:grid-cols-2">
-        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'היסטוריית טיפולים', 'שוברים', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
+        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שוברים', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
           <ComingSoon key={label} label={label} className="bg-white py-4" />
         ))}
       </div>

@@ -18,6 +18,8 @@ export async function listTreatmentTypes(): Promise<TypeOption[]> {
   return data
 }
 
+// Archived rows are readable by owners only (see the migration's policies).
+
 /** A client's treatments, newest first. Includes archived ones: the history hides them unless asked. */
 export async function listTreatments(clientId: string): Promise<TreatmentWithType[]> {
   if (!UUID.test(clientId)) return []
