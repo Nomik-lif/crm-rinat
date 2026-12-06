@@ -9,6 +9,15 @@ export const statusLabels: Record<EffectiveStatus, string> = {
   outdated: 'פג תוקף',
 }
 
+/** Badge colours (Tailwind classes) per status, shared by the list, card and picker. */
+export const statusColors: Record<EffectiveStatus, string> = {
+  new: 'bg-green-100 text-green-800',
+  used: 'bg-gray-100 text-gray-700',
+  cancelled: 'bg-red-100 text-red-700',
+  duplicate: 'bg-purple-100 text-purple-700',
+  outdated: 'bg-amber-100 text-amber-800',
+}
+
 /** Today's date (YYYY-MM-DD) in the clinic's time zone. */
 function jerusalemToday(now: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now)
