@@ -4,10 +4,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { createTreatment, updateTreatment } from '@/lib/actions/treatments'
+import VoucherPicker from '@/components/vouchers/VoucherPicker'
 import {
-  dateWarning, paymentLabels, prefill, priceWarning, referencePrice, voucherNote, type TypeOption,
+  dateWarning, paymentLabels, prefill, priceWarning, referencePrice, type TypeOption,
 } from '@/lib/treatments/rules'
 import type { TreatmentFormValues } from '@/lib/treatments/validation'
+import type { VoucherListRow } from '@/lib/vouchers/list'
 
 const inputClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100'
 
@@ -18,6 +20,10 @@ type Props = {
   types: TypeOption[]
   specialPrice: number | null
   locked?: boolean
+  /** Every voucher (one row per version), for choosing the voucher that pays for this treatment. */
+  vouchers: VoucherListRow[]
+  /** The voucher this treatment already used, if any. It is shown but cannot be changed here. */
+  linkedVoucher?: { id: string; number: string } | null
 }
 
 function Labelled({ label, error, warning, children }: { label: string; error?: string; warning?: string | null; children: React.ReactNode }) {
@@ -32,7 +38,7 @@ function Labelled({ label, error, warning, children }: { label: string; error?: 
 }
 
 /** Used for both new treatments (no treatmentId) and editing. Warnings never disable saving. */
-export default function TreatmentForm({ clientId, treatmentId, initial, types, specialPrice, locked = false }: Props) {
+export default function TreatmentForm({ clientId, treatmentId, initial, types, specialPrice, locked = false, vouchers, linkedVoucher = null }: Props) {
   const router = useRouter()
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -70,7 +76,9 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
           : await createTreatment(clientId, values)
         if (result.ok) {
           setSaved(true)
-          router.push(`/admin/clients/${clientId}?toast=${treatmentId ? 'treatment_updated' : 'treatment_created'}`)
+          // A saved treatment whose voucher could not be used gets its own message instead of the normal one
+          const toast = 'notice' in result ? 'treatment_voucher_not_claimed' : treatmentId ? 'treatment_updated' : 'treatment_created'
+          router.push(`/admin/clients/${clientId}?toast=${toast}`)
           router.refresh()
         } else {
           setMessage(result.message)
@@ -103,7 +111,7 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
         <Labelled label="מחיר (₪) *" error={errors.price} warning={priceWarning(values.price, referencePrice(specialPrice, selected))}>
           <input inputMode="numeric" dir="ltr" disabled={locked} value={values.price} onChange={(e) => set('price', e.target.value)} className={inputClass} />
         </Labelled>
-        <Labelled label="אמצעי תשלום *" error={errors.payment_method} warning={voucherNote(values.payment_method)}>
+        <Labelled label="אמצעי תשלום *" error={errors.payment_method}>
           <select disabled={locked} value={values.payment_method} onChange={(e) => set('payment_method', e.target.value)} className={inputClass}>
             {Object.entries(paymentLabels).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
@@ -114,6 +122,19 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
           <input value={values.payer_name} onChange={(e) => set('payer_name', e.target.value)} className={inputClass} />
         </Labelled>
       </div>
+
+      {values.payment_method === 'voucher' && (
+        <div className="space-y-1">
+          <span className="block text-sm font-medium text-gray-700">שובר</span>
+          {linkedVoucher ? (
+            <p className="text-sm text-gray-900">
+              הטיפול שולם בשובר <Link href={`/admin/vouchers/${linkedVoucher.id}`} dir="ltr" className="text-blue-600 underline">{linkedVoucher.number}</Link>
+            </p>
+          ) : (
+            <VoucherPicker vouchers={vouchers} value={values.voucher_id} onChange={(id) => set('voucher_id', id)} />
+          )}
+        </div>
+      )}
 
       <Labelled label="סיכום והערות:">
         <textarea value={values.notes} onChange={(e) => set('notes', e.target.value)} rows={4} className={inputClass} />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseTreatmentForm, parseTypeForm, toUpdate } from './validation'
 
-const ok = { treatment_type_id: 't', date: '2026-12-01T10:00', duration_minutes: '', price: '0', payment_method: 'pending', payer_name: ' ', notes: '' }
+const ok = { treatment_type_id: 't', date: '2026-12-01T10:00', duration_minutes: '', price: '0', payment_method: 'pending', payer_name: ' ', notes: '', voucher_id: '' }
 
 describe('parseTreatmentForm', () => {
   it('accepts price 0 and blanks as null', () => {

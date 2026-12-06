@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
+import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderLabels, inactiveLabel } from '@/lib/clients/labels'
 import { getClient } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
+import { listVouchersForClient } from '@/lib/vouchers/queries'
 
 function Field({ label, value }: { label: string; value: string | number | null }) {
   return (
@@ -21,7 +23,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
   const client = await getClient(params.id)
   if (!client) notFound()
 
-  const treatments = await listTreatments(client.id)
+  const [treatments, vouchers] = await Promise.all([listTreatments(client.id), listVouchersForClient(client.id)])
   const archived = client.deleted_at !== null
   const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
@@ -89,8 +91,10 @@ export default async function ClientCardPage({ params }: { params: { id: string 
         <TreatmentHistory treatments={treatments} readOnly={archived} />
       </section>
 
+      <ClientVouchers rows={vouchers} />
+
       <div className="grid gap-3 sm:grid-cols-2">
-        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שוברים', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
+        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
           <ComingSoon key={label} label={label} className="bg-white py-4" />
         ))}
       </div>

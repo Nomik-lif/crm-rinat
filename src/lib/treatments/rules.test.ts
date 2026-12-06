@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addBlockReason, dateWarning, prefill, priceWarning, referencePrice, voucherNote } from './rules'
+import { addBlockReason, dateWarning, prefill, priceWarning, referencePrice } from './rules'
 
 const type = { id: 't', name: 'x', default_price: 280, duration_minutes: 60, is_active: true }
 
@@ -29,10 +29,6 @@ describe('treatment rules', () => {
     expect(dateWarning('2026-12-05T11:59', now)).toBeTruthy()
     expect(dateWarning('2026-12-07T12:01', now)).toBeTruthy()
     expect(dateWarning('', now)).toBeNull()
-  })
-  it('notes that a voucher cannot be linked yet', () => {
-    expect(voucherNote('voucher')).toBeTruthy()
-    expect(voucherNote('cash')).toBeNull()
   })
   it('blocks inactive and archived clients', () => {
     expect(addBlockReason({ is_active: true, deleted_at: null })).toBeNull()

@@ -12,6 +12,12 @@ const messages: Record<string, string> = {
   treatment_updated: 'השינויים נשמרו',
   treatment_archived: 'הטיפול הועבר לארכיון',
   treatment_restored: 'הטיפול שוחזר',
+  treatment_voucher_not_claimed: 'הטיפול נשמר, אבל השובר לא סומן כמנוצל כי הוא כבר לא חדש. בדקי את השובר.',
+  voucher_created: 'השובר נשמר',
+  voucher_version_created: 'הגרסה החדשה נשמרה',
+  voucher_updated: 'השובר עודכן',
+  voucher_archived: 'השובר הועבר לארכיון',
+  voucher_restored: 'השובר שוחזר',
 }
 
 /** Shows the confirmation named in ?toast=, then removes it from the address. */
