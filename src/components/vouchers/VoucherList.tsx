@@ -65,10 +65,12 @@ export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {
         <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white">
           {shown.map((v) => {
             const status = effectiveStatus(v.status, v.expiry_date, now)
+            // An older revision sits right under its latest version: indented and greyed out
+            const older = v.version < v.version_count
             return (
-              <li key={`${v.id}-${v.version}`}>
-                <Link href={`/admin/vouchers/${v.id}`} className="block px-4 py-3 hover:bg-gray-50">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
+              <li key={`${v.id}-${v.version}`} className={older ? 'bg-gray-50/60' : undefined}>
+                <Link href={`/admin/vouchers/${v.id}?v=${v.version}`} className={`block py-3 pe-4 hover:bg-gray-50 ${older ? 'ps-10 text-gray-400' : 'ps-4'}`}>
+                  <div className={`flex flex-wrap items-center justify-between gap-2 text-sm ${older ? 'text-gray-400' : 'text-gray-900'}`}>
                     <span className="font-medium">
                       <span dir="ltr">{v.voucher_number}</span>
                       <span className={`${badge} ms-2 ${statusColors[status]}`}>{statusLabels[status]}</span>
@@ -77,7 +79,7 @@ export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {
                     </span>
                     <span>{v.amount !== null ? `₪${v.amount}` : '—'}</span>
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className={`text-xs ${older ? 'text-gray-400' : 'text-gray-500'}`}>
                     {v.receiver_name ?? '—'}{v.payer_name ? ` · משלם/ת: ${v.payer_name}` : ''} · תוקף: {day(v.expiry_date)}
                   </p>
                 </Link>

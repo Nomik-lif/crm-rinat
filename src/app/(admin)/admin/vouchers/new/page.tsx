@@ -16,7 +16,7 @@ export default async function NewVoucherPage() {
       <VoucherForm
         initial={{ ...emptyVoucherForm, voucher_number: number }}
         clients={clients}
-        typeNames={types.map((t) => t.name)}
+        types={types.filter((t) => t.is_active).map((t) => ({ name: t.name, default_price: t.default_price }))}
       />
     </div>
   )

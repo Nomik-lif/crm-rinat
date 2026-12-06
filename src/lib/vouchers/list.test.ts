@@ -23,6 +23,14 @@ describe('filterVouchers versions and archive', () => {
   it('shows every version when asked', () => {
     expect(filterVouchers(rows, f({ includeOldVersions: true }), now)).toHaveLength(2)
   })
+  it('keeps old revisions directly under their latest version, newest first', () => {
+    const mixed = [
+      row({ id: 'a', voucher_number: 'N.303', version: 1, version_count: 2, date_ordered: '2026-11-01' }),
+      row({ id: 'b', voucher_number: 'N.410', version: 1, version_count: 1, date_ordered: '2026-11-01' }),
+      row({ id: 'a', voucher_number: 'N.303', version: 2, version_count: 2, date_ordered: '2026-11-01' }),
+    ]
+    expect(filterVouchers(mixed, f({ includeOldVersions: true }), now).map((r) => `${r.id}${r.version}`)).toEqual(['b1', 'a2', 'a1'])
+  })
   it('hides archived vouchers unless asked', () => {
     const archived = [row({ id: 'v2', deleted_at: '2026-12-01T00:00:00Z' })]
     expect(filterVouchers(archived, emptyVoucherFilter, now)).toHaveLength(0)
