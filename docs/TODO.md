@@ -30,6 +30,10 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] Voucher reports (income, active vouchers count).
 - [ ] Dev test vouchers N.330 and N.401 and the `XXX_` treatments can be deleted.
 
+## 2c. MVP items to build
+- [ ] Long notes on the client card and the treatment card (and the treatment summary): add an expanded view, either a popup dialog or a full-screen mode with maximize, minimize and restore arrows, so very long text is comfortable to read.
+- [ ] Dashboard (לוח בקרה): first version with highlights, alerts with links, quick actions and simple analytics; fine-tune after review.
+
 ## 3. Treatments module: known issues (all minor)
 - [ ] Archiving a treatment fails for a staff user with role `admin` (only owners can read archived rows). No such user exists today.
 - [ ] If the connection drops right after a save, pressing Save again can create a duplicate.
