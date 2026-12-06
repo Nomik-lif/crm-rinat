@@ -46,22 +46,30 @@ function Frame({ title, onClose, children }: { title: string; onClose: () => voi
 
 const expandButton = 'rounded px-1.5 text-base leading-none text-blue-600 hover:bg-blue-50'
 
-/** Read-only long text: a short preview on the card plus a button that opens it in a roomy dialog. */
-export function ExpandableText({ title, text }: { title: string; text: string | null }) {
+/**
+ * A card field with long text: the label row carries an expand button (when there is text),
+ * and the value shows a short preview. The button opens the full text in a roomy dialog.
+ */
+export function ExpandableField({ label, text, className }: { label: string; text: string | null; className?: string }) {
   const [open, setOpen] = useState(false)
-  if (!text || !text.trim()) return <span>—</span>
+  const hasText = !!text && text.trim() !== ''
   return (
-    <>
-      <div className="max-h-40 overflow-hidden whitespace-pre-wrap">{text}</div>
-      <button type="button" onClick={() => setOpen(true)} className="mt-1 text-xs text-blue-600 hover:underline">
-        ⤢ הרחבה
-      </button>
+    <div className={className}>
+      <dt className="flex items-center gap-2 text-xs text-gray-500">
+        {label}
+        {hasText && (
+          <button type="button" onClick={() => setOpen(true)} aria-label="הרחבה" title="הרחבה" className={expandButton}>
+            ⤢
+          </button>
+        )}
+      </dt>
+      <dd className="max-h-40 overflow-hidden whitespace-pre-wrap text-sm text-gray-900">{hasText ? text : '—'}</dd>
       {open && (
-        <Frame title={title} onClose={() => setOpen(false)}>
+        <Frame title={label.replace(/:$/, '')} onClose={() => setOpen(false)}>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-900">{text}</p>
         </Frame>
       )}
-    </>
+    </div>
   )
 }
 

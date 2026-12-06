@@ -112,20 +112,20 @@ export default async function DashboardPage() {
           {/* Appointments need the calendar, which is a later version */}
           <ComingSoon label="תורים להיום ולמחר" className="min-h-16 bg-white" />
           <AlertCard
-            title="שוברים שתוקפם מסתיים בקרוב"
+            title="שוברים לפני פקיעה"
             tone="red"
             count={exp.within30.length + exp.expired.length}
             items={exp.within30.slice(0, SHOWN).map(voucherItem)}
             allHref="/admin/vouchers"
             allLabel="לכל השוברים"
             footer={
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-[11px] text-gray-500 sm:text-xs">
                 {exp.within7.length} בשבוע הקרוב · {exp.within30.length} בחודש הקרוב · {exp.expired.length} שפג תוקפם
               </p>
             }
           />
           <AlertCard
-            title="לקוחות שמאחרות לביקור הבא (לפי קצב הביקורים)"
+            title="מאחרות לביקור הבא"
             count={overdue.length}
             items={overdue.slice(0, SHOWN).map((o) => clientItem(o.client, `איחור ${o.daysLate} ימים`))}
             allHref="/admin/clients"
@@ -140,14 +140,14 @@ export default async function DashboardPage() {
             allLabel="לכל הלקוחות"
           />
           <AlertCard
-            title="טיפולים השבוע ללא סיכום והערות"
+            title="טיפולים ללא סיכום (השבוע)"
             count={noNotes.length}
             items={noNotes.slice(0, SHOWN).map(treatmentItem)}
             allHref="/admin/treatments"
             allLabel="לכל הטיפולים"
           />
           <AlertCard
-            title="לקוחות שלא ביקרו 3-6 חודשים"
+            title="לא ביקרו 3-6 חודשים"
             count={lapsed.length}
             items={lapsed.slice(0, SHOWN).map((l) => clientItem(l.client, `${Math.round(l.daysSince / 30)} חודשים`))}
             allHref="/admin/clients"
@@ -161,7 +161,7 @@ export default async function DashboardPage() {
             allLabel="לכל הלקוחות"
           />
           <AlertCard
-            title="כרטיס לקוחה לא שלם (חסר טלפון)"
+            title="חסר טלפון בכרטיס"
             count={noPhone.length}
             items={noPhone.slice(0, SHOWN).map((c) => clientItem(c))}
             allHref="/admin/clients"
