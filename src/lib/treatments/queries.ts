@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
+import type { TreatmentListRow } from './list'
 import type { TypeOption } from './rules'
 
 export type TreatmentRow = Database['public']['Tables']['treatments']['Row']
@@ -16,6 +17,39 @@ export async function listTreatmentTypes(): Promise<TypeOption[]> {
     .order('name')
   if (error) throw new Error(error.message)
   return data
+}
+
+const PAGE = 1000
+
+type ListJoin = TreatmentRow & {
+  treatment_types: { name: string } | null
+  clients: { first_name: string; last_name: string; phone: string | null; client_number: number; deleted_at: string | null } | null
+}
+
+/** Every treatment of every client with client and type names, read in pages because the API caps one response. */
+export async function listAllTreatments(): Promise<TreatmentListRow[]> {
+  const supabase = await createClient()
+  const all: TreatmentListRow[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('treatments')
+      .select('*, treatment_types(name), clients!treatments_client_id_fkey(first_name, last_name, phone, client_number, deleted_at)')
+      .order('treatment_date', { ascending: false })
+      .order('id')
+      .range(from, from + PAGE - 1)
+    if (error) throw new Error(error.message)
+    for (const t of data as ListJoin[]) {
+      all.push({
+        id: t.id, client_id: t.client_id, treatment_date: t.treatment_date, price: t.price,
+        payment_method: t.payment_method, notes: t.notes, deleted_at: t.deleted_at,
+        treatment_type_id: t.treatment_type_id, type_name: t.treatment_types?.name ?? null,
+        client_first_name: t.clients?.first_name ?? '', client_last_name: t.clients?.last_name ?? '',
+        client_phone: t.clients?.phone ?? null, client_number: t.clients?.client_number ?? 0,
+        client_deleted_at: t.clients?.deleted_at ?? null,
+      })
+    }
+    if (data.length < PAGE) return all
+  }
 }
 
 // Archived rows are readable by owners only (see the migration's policies).

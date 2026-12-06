@@ -9,10 +9,11 @@ import { signOut } from '@/lib/actions/auth'
 const navItems = [
   { href: '/admin', label: 'לוח בקרה', icon: '📊' },
   { href: '/admin/clients', label: 'לקוחות', icon: '👥' },
+  { href: '/admin/treatments', label: 'היסטוריית טיפולים', icon: '💆' },
   { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
 ]
 
-const comingSoon = ['💆 טיפולים', '🎟️ שוברים', '📈 דוחות', '📅 יומן']
+const comingSoon = ['🎟️ שוברים', '📈 דוחות', '📅 יומן']
 
 export default function AdminSidebar() {
   const pathname = usePathname()
