@@ -24,9 +24,10 @@ export type VoucherFilter = {
   status: '' | EffectiveStatus
   includeOldVersions: boolean
   includeArchived: boolean
+  includeExpired: boolean
 }
 
-export const emptyVoucherFilter: VoucherFilter = { q: '', status: '', includeOldVersions: false, includeArchived: false }
+export const emptyVoucherFilter: VoucherFilter = { q: '', status: '', includeOldVersions: false, includeArchived: false, includeExpired: false }
 
 /** How many rows the list shows at first, and how many each "show more" adds. */
 export const PAGE_SIZE = 100
@@ -56,6 +57,8 @@ export function filterVouchers(all: VoucherListRow[], f: VoucherFilter, now: Dat
     .filter((r) => (r.deleted_at ? f.includeArchived : true))
     .filter((r) => f.includeOldVersions || r.version === latest.get(r.id))
     .filter((r) => !f.status || effectiveStatus(r.status, r.expiry_date, now) === f.status)
+    // Expired vouchers are hidden unless asked for, or unless the status filter is explicitly "expired"
+    .filter((r) => f.includeExpired || f.status === 'outdated' || effectiveStatus(r.status, r.expiry_date, now) !== 'outdated')
     .filter((r) => words.every((w) => wordMatches(r, w)))
     .sort((a, b) => {
       if (a.date_ordered !== b.date_ordered) {

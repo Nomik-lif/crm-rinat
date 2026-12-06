@@ -30,6 +30,25 @@ describe('filterVouchers versions and archive', () => {
   })
 })
 
+describe('filterVouchers expired', () => {
+  const rows = [row({ id: 'ok', expiry_date: '2027-01-01' }), row({ id: 'old', expiry_date: '2026-01-01' })]
+  const ids = (over: Partial<typeof emptyVoucherFilter>) => filterVouchers(rows, f(over), now).map((r) => r.id)
+
+  it('hides expired vouchers by default', () => {
+    expect(ids({})).toEqual(['ok'])
+  })
+  it('shows them with the checkbox', () => {
+    expect(ids({ includeExpired: true }).sort()).toEqual(['ok', 'old'])
+  })
+  it('shows them when the status filter asks for expired', () => {
+    expect(ids({ status: 'outdated' })).toEqual(['old'])
+  })
+  it('never hides used or cancelled vouchers because of an old expiry date', () => {
+    const done = [row({ id: 'u', status: 'used', expiry_date: '2020-01-01' })]
+    expect(filterVouchers(done, emptyVoucherFilter, now)).toHaveLength(1)
+  })
+})
+
 describe('filterVouchers search', () => {
   const rows = [
     row({ id: 'a', voucher_number: 'N.303', receiver_name: 'דנה כהן', payer_name: 'יוסי לוי', voucher_type: 'עיסוי זוגי', notes: 'מתנה ליום הולדת' }),

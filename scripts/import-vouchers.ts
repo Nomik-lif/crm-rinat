@@ -17,7 +17,11 @@ import {
   findDuplicatePairs, parseFormRow, parseManualRow, type LegacyRow, type ParsedLegacyVoucher,
 } from '../src/lib/vouchers/legacy'
 
-type Decisions = { duplicates?: { kept: string; duplicate: string }[]; keepCopies?: string[] }
+type Decisions = {
+  duplicates?: { kept: string; duplicate: string }[]
+  keepCopies?: string[]
+  amountOverrides?: Record<string, number>
+}
 
 type PlannedVersion = ParsedLegacyVoucher
 type PlannedVoucher = {
@@ -69,9 +73,11 @@ function buildPlan(manual: string[][], form: string[][], decisions: Decisions): 
     const real = rows.filter((r) => !r.versionOf)
     const copies = rows.filter((r) => r.versionOf)
     // A copy marked cancelled is dropped when a real row exists, unless the user asked to keep it
-    const kept = real.length === 0 || keepCopies.has(number) ? rows : real
-    const dropped = rows.filter((r) => !kept.includes(r))
+    let kept = real.length === 0 || keepCopies.has(number) ? rows : real
     const last = real.length ? real[real.length - 1] : rows[rows.length - 1]
+    // A voucher that is already used keeps only its latest revision
+    if (last.status === 'used') kept = [last]
+    const dropped = rows.filter((r) => !kept.includes(r))
     void copies
     plan.push({
       number, legacy_ref: kept[0].legacy_ref, status: real.length ? last.status : 'cancelled',
@@ -84,6 +90,12 @@ function buildPlan(manual: string[][], form: string[][], decisions: Decisions): 
   const bad = plan.filter((p) => !isCanonicalVoucherNumber(p.number))
   rejected.push(...bad.map((p) => `${p.legacy_ref}: "${p.number}" (${p.versions.length} row(s), first receiver ${p.versions[0].receiver_name ?? '-'})`))
   plan.splice(0, plan.length, ...plan.filter((p) => isCanonicalVoucherNumber(p.number)))
+
+  // Amounts the user corrected by hand (a stray cell in the sheet)
+  for (const p of plan) {
+    const fixed = (decisions.amountOverrides ?? {})[p.number]
+    if (fixed !== undefined) p.versions = p.versions.map((v) => ({ ...v, amount: fixed }))
+  }
 
   const byNum = new Map(plan.map((p) => [p.number, p]))
   for (const d of decisions.duplicates ?? []) {

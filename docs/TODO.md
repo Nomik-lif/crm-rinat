@@ -22,7 +22,8 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 ## 2b. Vouchers module (branch `feature/vouchers`)
 - [x] Built: list with live search and filters, new voucher, voucher card with versions, status actions (cancel, reopen, duplicate, archive, restore), redemption in the treatment form, vouchers on the client card, legacy import script (`scripts/import-vouchers.ts`).
 - [ ] Production: apply migration `20261207000001`, then run the import with `--apply --env prod` (needs `.env.production.local`). Dev already holds the imported sheet data.
-- [ ] Answer the import questions: the cancelled copies of N.303, the duplicate pairs N.241 / N.326 and N.238 / N.318, the partial dates (`?/4/2021`, `4/2026`), N.314's amount cell ("שובר 304 מיחזור"). Decisions go in `.local/vouchers-decisions.json`.
+- [x] Import questions answered and applied on dev (N.241 and N.326 are not duplicates: N.326 is cancelled; N.238 and N.318 are two different vouchers sharing one printed ID; N.314 amount 0; N.326 amount 280; partial dates use the 1st). Decisions live in `.local/vouchers-decisions.json` (git-ignored): copy it with the export files when importing to production.
+- [ ] Two different vouchers (N.238 and N.318) share the same printed ID; Rinat tells them apart by receiver.
 - [ ] Sync with the Google Sheet, phases 2 and 3 (the `legacy_sync` source and `last_synced_at` column are ready).
 - [ ] Dashboard alert for expiring vouchers (7 and 30 days).
 - [ ] Match a voucher's free-text type to a treatment type (the redemption warning for a mismatch).

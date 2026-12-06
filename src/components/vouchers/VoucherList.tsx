@@ -47,6 +47,10 @@ export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {
           כולל גרסאות קודמות
         </label>
         <label className="flex items-center gap-2">
+          <input type="checkbox" checked={filter.includeExpired} onChange={(e) => set({ includeExpired: e.target.checked })} />
+          כלול פגי-תוקף
+        </label>
+        <label className="flex items-center gap-2">
           <input type="checkbox" checked={filter.includeArchived} onChange={(e) => set({ includeArchived: e.target.checked })} />
           כולל ארכיון
         </label>
