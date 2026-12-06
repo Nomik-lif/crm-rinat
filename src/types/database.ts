@@ -843,75 +843,181 @@ export type Database = {
         }
         Relationships: []
       }
-      vouchers: {
+      voucher_versions: {
         Row: {
-          amount_paid: number | null
-          client_id: string | null
+          amount: number | null
+          content: string | null
           created_at: string
-          deleted_at: string | null
-          deleted_by: string | null
-          deletion_reason: string | null
+          created_by: string | null
+          expiry_date: string | null
           id: string
-          is_compensation: boolean
+          jpg_url: string | null
+          legacy_ref: string | null
           notes: string | null
-          paidby_name: string | null
-          paidby_phone: string | null
-          status: string
-          treatment_id: string | null
-          updated_at: string | null
-          used_at: string | null
-          valid_until: string | null
+          payer_client_id: string | null
+          payer_name: string | null
+          pdf_url: string | null
+          receiver_client_id: string | null
+          receiver_name: string | null
+          treatment_type_id: string | null
+          version: number
+          voucher_id: string
+          voucher_type: string | null
         }
         ComputedFields: never
         Insert: {
-          amount_paid?: number | null
-          client_id?: string | null
+          amount?: number | null
+          content?: string | null
           created_at?: string
-          deleted_at?: string | null
-          deleted_by?: string | null
-          deletion_reason?: string | null
+          created_by?: string | null
+          expiry_date?: string | null
           id?: string
-          is_compensation?: boolean
+          jpg_url?: string | null
+          legacy_ref?: string | null
           notes?: string | null
-          paidby_name?: string | null
-          paidby_phone?: string | null
-          status?: string
-          treatment_id?: string | null
-          updated_at?: string | null
-          used_at?: string | null
-          valid_until?: string | null
+          payer_client_id?: string | null
+          payer_name?: string | null
+          pdf_url?: string | null
+          receiver_client_id?: string | null
+          receiver_name?: string | null
+          treatment_type_id?: string | null
+          version: number
+          voucher_id: string
+          voucher_type?: string | null
         }
         Update: {
-          amount_paid?: number | null
-          client_id?: string | null
+          amount?: number | null
+          content?: string | null
           created_at?: string
-          deleted_at?: string | null
-          deleted_by?: string | null
-          deletion_reason?: string | null
+          created_by?: string | null
+          expiry_date?: string | null
           id?: string
-          is_compensation?: boolean
+          jpg_url?: string | null
+          legacy_ref?: string | null
           notes?: string | null
-          paidby_name?: string | null
-          paidby_phone?: string | null
-          status?: string
-          treatment_id?: string | null
-          updated_at?: string | null
-          used_at?: string | null
-          valid_until?: string | null
+          payer_client_id?: string | null
+          payer_name?: string | null
+          pdf_url?: string | null
+          receiver_client_id?: string | null
+          receiver_name?: string | null
+          treatment_type_id?: string | null
+          version?: number
+          voucher_id?: string
+          voucher_type?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "fk_vouchers_treatment"
-            columns: ["treatment_id"]
+            foreignKeyName: "voucher_versions_payer_client_id_fkey"
+            columns: ["payer_client_id"]
             isOneToOne: false
-            referencedRelation: "treatments"
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "vouchers_client_id_fkey"
-            columns: ["client_id"]
+            foreignKeyName: "voucher_versions_receiver_client_id_fkey"
+            columns: ["receiver_client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voucher_versions_treatment_type_id_fkey"
+            columns: ["treatment_type_id"]
+            isOneToOne: false
+            referencedRelation: "treatment_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voucher_versions_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vouchers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_ordered: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
+          duplicate_of: string | null
+          id: string
+          is_compensation: boolean
+          last_synced_at: string | null
+          legacy_ref: string | null
+          redeemed_client_id: string | null
+          source: string
+          status: string
+          treatment_id: string | null
+          updated_at: string
+          used_at: string | null
+          voucher_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_ordered?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duplicate_of?: string | null
+          id?: string
+          is_compensation?: boolean
+          last_synced_at?: string | null
+          legacy_ref?: string | null
+          redeemed_client_id?: string | null
+          source?: string
+          status?: string
+          treatment_id?: string | null
+          updated_at?: string
+          used_at?: string | null
+          voucher_number: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_ordered?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
+          duplicate_of?: string | null
+          id?: string
+          is_compensation?: boolean
+          last_synced_at?: string | null
+          legacy_ref?: string | null
+          redeemed_client_id?: string | null
+          source?: string
+          status?: string
+          treatment_id?: string | null
+          updated_at?: string
+          used_at?: string | null
+          voucher_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vouchers_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vouchers_redeemed_client_id_fkey"
+            columns: ["redeemed_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vouchers_treatment_id_fkey"
+            columns: ["treatment_id"]
+            isOneToOne: false
+            referencedRelation: "treatments"
             referencedColumns: ["id"]
           },
         ]
@@ -921,9 +1027,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_voucher: {
+        Args: {
+          p_client_id: string
+          p_treatment_id: string
+          p_used_at: string
+          p_voucher_id: string
+        }
+        Returns: boolean
+      }
       get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      next_voucher_number: { Args: Record<PropertyKey, never>; Returns: string }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
     }
