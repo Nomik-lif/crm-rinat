@@ -3,6 +3,7 @@ import { jerusalemToday } from '../vouchers/status'
 
 /** The client fields the dashboard needs. */
 export type DashClient = {
+  created_at: string
   id: string
   first_name: string
   last_name: string
@@ -15,6 +16,10 @@ export type DashClient = {
 
 /** The treatment fields the dashboard needs. */
 export type DashTreatment = {
+  id: string
+  client_id: string
+  client_name: string
+  notes: string | null
   treatment_date: string
   price: number | null
   payment_method: string | null
@@ -33,7 +38,7 @@ const DAY = 86_400_000
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Adds days to a YYYY-MM-DD date (calendar arithmetic, no time zones involved). */
-function addDays(isoDate: string, days: number): string {
+export function addDays(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split('-').map(Number)
   const t = new Date(Date.UTC(y, m - 1, d) + days * DAY)
   return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`
@@ -81,10 +86,10 @@ export function expiringVouchers(rows: VoucherListRow[], now: Date) {
   }
 }
 
-const monthOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso)).slice(0, 7)
+export const monthOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso)).slice(0, 7)
 
 /** Treatments that count: not archived, not a test client's. */
-const counted = (rows: DashTreatment[]) => rows.filter((t) => !t.deleted_at && !t.client_is_test)
+export const counted = (rows: DashTreatment[]) => rows.filter((t) => !t.deleted_at && !t.client_is_test)
 
 /**
  * Money received per month for the last `months` months, oldest first (empty months show 0).

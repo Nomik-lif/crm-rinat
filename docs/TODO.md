@@ -34,6 +34,9 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] Long notes on the client card and the treatment card (and the treatment summary): add an expanded view, either a popup dialog or a full-screen mode with maximize, minimize and restore arrows, so very long text is comfortable to read.
 - [ ] Dashboard (לוח בקרה): first version with highlights, alerts with links, quick actions and simple analytics; fine-tune after review.
 
+- [ ] Dashboard round 2 built on `feature/dashboard-tweaks`: review each new gadget and decide what to keep or remove.
+- [ ] Roadmap: show the forecast "next expected visit" on the client card (grey placeholder is there). Rule, already used for the dashboard reminder "clients late for their next visit": needs at least 3 visits; expected date = last visit + median of the (up to 6 most recent) gaps between visits; alert when today is later than the expected date by more than 7 days or 10% of the median gap, whichever is larger. Clients unseen for over 18 months are ignored. Median chosen over mean because one long break would distort a mean; no machine learning needed.
+- [ ] Roadmap (placeholders on the dashboard): today's appointments (needs the calendar) and receipts/invoices to issue (finance version).
 - [ ] Roadmap (greyed-out placeholders already on screen): share buttons on the voucher card (email, WhatsApp) and a print button on the client card. Full functionality in a later version; details in `docs/PRD.md` section 9.
 
 ## 3. Treatments module: known issues (all minor)

@@ -9,7 +9,7 @@ import type { VoucherListRow } from '../vouchers/list'
 const now = new Date('2026-12-06T10:00:00Z')
 
 const client = (over: Partial<DashClient>): DashClient => ({
-  id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '0501234567', birth_daymonth: null,
+  created_at: '2026-01-01T00:00:00Z', id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '0501234567', birth_daymonth: null,
   is_active: true, deleted_at: null, has_questionnaire: true, ...over,
 })
 
@@ -81,7 +81,7 @@ describe('expiringVouchers', () => {
 })
 
 const t = (over: Partial<DashTreatment>): DashTreatment => ({
-  treatment_date: '2026-12-02T09:00:00Z', price: 250, payment_method: 'cash', treatment_type_id: 'a', deleted_at: null, client_is_test: false, ...over,
+  id: 't', client_id: 'c1', client_name: 'דנה לוי', notes: null, treatment_date: '2026-12-02T09:00:00Z', price: 250, payment_method: 'cash', treatment_type_id: 'a', deleted_at: null, client_is_test: false, ...over,
 })
 
 describe('incomeByMonth', () => {
