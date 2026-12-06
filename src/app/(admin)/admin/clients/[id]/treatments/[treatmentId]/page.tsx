@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
+import { ExpandableText } from '@/components/ui/ExpandableText'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
 import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
@@ -71,7 +72,9 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
           // The long-text summary takes the full width so paragraphs stay readable
           <div key={label} className={label === notesLabel ? 'sm:col-span-2' : undefined}>
             <dt className="text-xs text-gray-500">{label}</dt>
-            <dd className="whitespace-pre-wrap text-sm text-gray-900">{value}</dd>
+            <dd className="whitespace-pre-wrap text-sm text-gray-900">
+              {label === notesLabel ? <ExpandableText title="סיכום והערות" text={treatment.notes} /> : value}
+            </dd>
           </div>
         ))}
       </dl>

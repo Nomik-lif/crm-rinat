@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { createTreatment, updateTreatment } from '@/lib/actions/treatments'
+import { ExpandableTextarea } from '@/components/ui/ExpandableText'
 import VoucherPicker from '@/components/vouchers/VoucherPicker'
 import {
   dateWarning, paymentLabels, prefill, priceWarning, referencePrice, type TypeOption,
@@ -137,7 +138,7 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
       )}
 
       <Labelled label="סיכום והערות:">
-        <textarea value={values.notes} onChange={(e) => set('notes', e.target.value)} rows={4} className={inputClass} />
+        <ExpandableTextarea title="סיכום והערות" value={values.notes} onChange={(v) => set('notes', v)} rows={4} className={inputClass} />
       </Labelled>
 
       {locked && <p className="text-xs text-gray-500">המחיר ואמצעי התשלום נעולים.</p>}
