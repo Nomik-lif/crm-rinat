@@ -39,3 +39,7 @@ next-env.d.ts
 .vercel
 .turbo
 coverage/
+
+# Local scratch (superpowers ledger, legacy sheet exports with personal data)
+.superpowers/
+.local/
