@@ -14,6 +14,9 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] Not walked through: an archived client's card (history read-only, no new treatment).
 - [ ] Not walked through: saving a form left open after the client or type was archived or switched off elsewhere.
 - [ ] Check date and time entry on an Android phone.
+- [x] Treatments search page (`/admin/treatments`) and treatment card are built (live search, filters, client picker for a new treatment). Not yet checked: `npm run build`, the Cloudflare deploy, and the card of an archived client's treatment.
+- [ ] Wrong treatment id on the card shows the generic "הלקוחה לא נמצאה" page; a treatment-specific message would be clearer.
+- [ ] Card placeholders (חבילת טיפולים, שובר, תשלום וקבלה) wait for the vouchers, packages and receipts phases.
 - [ ] Dev test data left: one treatment on client #2 `XXX_בדיקה`, and a switched-off type `XXX_בדיקה`.
 
 ## 3. Treatments module: known issues (all minor)
