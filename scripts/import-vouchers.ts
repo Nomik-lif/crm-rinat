@@ -62,7 +62,7 @@ function buildPlan(manual: string[][], form: string[][], decisions: Decisions): 
     const v = parseFormRow({ tab: 'form', row: 2 + i, cells })
     byNumber.set(v.voucher_number, [...(byNumber.get(v.voucher_number) ?? []), v])
   })
-  for (const [number, rows] of byNumber) {
+  for (const [number, rows] of Array.from(byNumber.entries())) {
     const real = rows.filter((r) => !r.versionOf)
     const copies = rows.filter((r) => r.versionOf)
     // A copy marked cancelled is dropped when a real row exists, unless the user asked to keep it
@@ -150,7 +150,7 @@ async function apply(plan: PlannedVoucher[], env: 'dev' | 'prod'): Promise<void>
       inserted++
     }
     ids.set(p.number, id as string)
-    for (const [i, v] of p.versions.entries()) {
+    for (const [i, v] of Array.from(p.versions.entries())) {
       const { data: have } = await db.from('voucher_versions').select('id').eq('legacy_ref', v.legacy_ref).maybeSingle()
       if (have) continue
       const { error } = await db.from('voucher_versions').insert({

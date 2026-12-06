@@ -186,7 +186,9 @@ export function findDuplicatePairs(all: ParsedLegacyVoucher[]): { kept: string; 
   const pairs: { kept: string; duplicate: string }[] = []
   for (const v of all) {
     if (v.status !== 'new' || !v.notes) continue
-    for (const m of v.notes.matchAll(/\bN\s*\.?\s*(\d{3})\b/gi)) {
+    const re = /\bN\s*\.?\s*(\d{3})\b/gi
+    let m: RegExpExecArray | null
+    while ((m = re.exec(v.notes)) !== null) {
       const kept = `N.${m[1]}`
       if (kept !== v.voucher_number && known.has(kept) && !pairs.some((p) => p.duplicate === v.voucher_number && p.kept === kept)) {
         pairs.push({ kept, duplicate: v.voucher_number })

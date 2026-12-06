@@ -16,8 +16,18 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] Check date and time entry on an Android phone.
 - [x] Treatments search page (`/admin/treatments`) and treatment card are built (live search, filters, client picker for a new treatment). Not yet checked: `npm run build`, the Cloudflare deploy, and the card of an archived client's treatment.
 - [ ] Wrong treatment id on the card shows the generic "הלקוחה לא נמצאה" page; a treatment-specific message would be clearer.
-- [ ] Card placeholders (חבילת טיפולים, שובר, תשלום וקבלה) wait for the vouchers, packages and receipts phases.
+- [ ] Card placeholders (חבילת טיפולים, תשלום וקבלה) wait for the packages and receipts phases. The voucher link on the treatment card is built.
 - [ ] Dev test data left: one treatment on client #2 `XXX_בדיקה`, and a switched-off type `XXX_בדיקה`.
+
+## 2b. Vouchers module (branch `feature/vouchers`)
+- [x] Built: list with live search and filters, new voucher, voucher card with versions, status actions (cancel, reopen, duplicate, archive, restore), redemption in the treatment form, vouchers on the client card, legacy import script (`scripts/import-vouchers.ts`).
+- [ ] Production: apply migration `20261207000001`, then run the import with `--apply --env prod` (needs `.env.prod.local`). Dev already holds the imported sheet data.
+- [ ] Answer the import questions: the cancelled copies of N.303, the duplicate pairs N.241 / N.326 and N.238 / N.318, the partial dates (`?/4/2021`, `4/2026`), N.314's amount cell ("שובר 304 מיחזור"). Decisions go in `.local/vouchers-decisions.json`.
+- [ ] Sync with the Google Sheet, phases 2 and 3 (the `legacy_sync` source and `last_synced_at` column are ready).
+- [ ] Dashboard alert for expiring vouchers (7 and 30 days).
+- [ ] Match a voucher's free-text type to a treatment type (the redemption warning for a mismatch).
+- [ ] Voucher reports (income, active vouchers count).
+- [ ] Dev test vouchers N.330 and N.401 and the `XXX_` treatments can be deleted.
 
 ## 3. Treatments module: known issues (all minor)
 - [ ] Archiving a treatment fails for a staff user with role `admin` (only owners can read archived rows). No such user exists today.
@@ -33,7 +43,7 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] A malformed direct call to a save action causes a server error instead of a clean refusal.
 
 ## 4. Database drift and schema gaps
-- [ ] Dev `vouchers` lacks `voucher_number`, `treatment_type_id`, `redeemed_by`, `scheduled_send`. Fix before building vouchers.
+- [x] Dev `vouchers` drift fixed: the vouchers module migration (`20261207000001`) rebuilds `vouchers` and adds `voucher_versions`, with audit triggers on both.
 - [ ] Dev has no audit triggers except on `treatments`. Clients, vouchers, packages, receipts and others are not logged.
 - [ ] `receipts` payment values in the migration files are still Hebrew; align with the English values.
 - [ ] Other tables (receipts, packages, appointments and more) were not compared with the migration files.

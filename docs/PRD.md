@@ -94,7 +94,10 @@ All reads filter: `WHERE deleted_at IS NULL`.
 `id, client_id, payer_name, payer_phone, treatment_type_id, treatment_date, duration_minutes, price, payment_method (TEXT: cash/credit/bit/paybox/transfer/voucher/package), payment_status, voucher_id, notes_therapist, is_locked (financial lock only), appointment_id, external_doc_id, doc_type, vat_amount, vat_rate, created_at, updated_at, deleted_at, deleted_by, deletion_reason`
 
 ### vouchers
-`id, voucher_number (VOC-YYYY-NNNN), recipient_client_id, orderer_name, orderer_phone, treatment_type_id, amount_paid, valid_until, status (active/used/partial/cancelled/expired), pdf_url, image_url, sent_at, notes, date_used, scheduled_send, archived, created_at, deleted_at, deleted_by, deletion_reason`
+One row per voucher ID, with immutable revisions in `voucher_versions`. Implemented design: `docs/superpowers/specs/2026-12-06-vouchers-design.md`.
+`vouchers`: `id, voucher_number (canonical N.<digits>, unique; CRM numbers start at N.401), status (new/used/cancelled/duplicate), duplicate_of, date_ordered, is_compensation, used_at, treatment_id, redeemed_client_id, source (crm/legacy_import/legacy_sync), legacy_ref, last_synced_at, created_by, created_at, updated_at, deleted_at, deleted_by, deletion_reason`. "Outdated" is not stored: it is a new voucher whose expiry date has passed (Asia/Jerusalem).
+`voucher_versions`: `id, voucher_id, version, receiver_name, receiver_client_id, payer_name, payer_client_id, voucher_type (free text), treatment_type_id, amount, expiry_date, content, notes, pdf_url, jpg_url, legacy_ref, created_at, created_by`. Receiver and payer may be any person, not only a client.
+Redemption runs through `claim_voucher()` (locked, only a `new` voucher); archiving a treatment never changes a used voucher.
 
 ### medical_questionnaires
 `id, client_id (UNIQUE), filled_by, pregnancy, pregnancy_recorded_at, estimated_due_date, medical_conditions (TEXT[]), medications, allergies, surgeries, pain_areas, previous_treatments, consent_signed, consent_signed_at, signature_image_url, notes, created_at, updated_at`
@@ -136,10 +139,10 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 
 ### Flow G: Voucher Redemption (MVP)
 1. Rinat selects "Voucher" as payment in treatment form
-2. System shows active vouchers for this client
-3. Select → system shows expiry, type, match check
-4. Warnings if expired or type mismatch (not blocking)
-5. Save → update `vouchers` (status: used) + `treatments` + `audit_log`
+2. System shows a searchable picker of all vouchers (receiver, payer or number); vouchers that are not `new` are greyed out
+3. Select → system shows expiry, type, amount
+4. Warnings if expired (not blocking)
+5. Save → the treatment is saved first, then `claim_voucher()` marks the voucher used; if the claim fails (someone else used it first) the treatment stays saved and a notice is shown
 
 ### Flow H: AI Chatbot Query — Minimal MVP
 1. Rinat selects one of 4 supported query types
