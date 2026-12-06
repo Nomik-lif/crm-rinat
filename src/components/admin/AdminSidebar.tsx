@@ -12,7 +12,7 @@ const navItems = [
   { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
 ]
 
-const comingSoon = ['💆 טיפולים','🎟️ שוברים', '📈 דוחות', '📅 יומן']
+const comingSoon = ['💆 טיפולים', '🎟️ שוברים', '📈 דוחות', '📅 יומן']
 
 export default function AdminSidebar() {
   const pathname = usePathname()
