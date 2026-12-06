@@ -26,10 +26,11 @@ export default function AdminSidebar() {
   return (
     <aside className="flex shrink-0 flex-col border-b border-gray-200 bg-white md:min-h-screen md:w-56 md:border-b-0 md:border-l">
       <div className="flex items-center justify-between border-gray-100 px-5 py-4 md:border-b">
-        <div>
+        {/* The banner leads back to the control panel (home) from every admin page */}
+        <Link href="/admin" onClick={() => setOpen(false)} className="block hover:opacity-80">
           <p className="text-base font-bold text-gray-900">קליניקת רינת</p>
           <p className="mt-0.5 text-xs text-gray-400">מערכת ניהול</p>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={() => setOpen(!open)}

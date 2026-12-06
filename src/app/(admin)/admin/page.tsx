@@ -50,6 +50,7 @@ export default async function DashboardPage() {
   const birthdays = birthdaysThisWeek(clients, now)
   const noQuestionnaire = missingQuestionnaire(clients)
   const noPhone = missingPhone(clients)
+  const hasReminders = exp.within30.length + exp.expired.length + birthdays.length + noQuestionnaire.length + noPhone.length > 0
 
   const clientItem = (c: { id: string; first_name: string; last_name: string }, detail?: string): AlertItem => ({
     key: c.id, href: `/admin/clients/${c.id}`, label: `${c.first_name} ${c.last_name}`, detail,
@@ -81,20 +82,20 @@ export default async function DashboardPage() {
         <Kpi label="שוברים פעילים" value={String(activeVouchers)} href="/admin/vouchers" />
       </div>
 
-      <div>
+      {/* Reminders with nothing to do are hidden; the heading goes too when all four are empty */}
+      <div className={hasReminders ? undefined : 'hidden'}>
         <h2 className="mb-3 text-lg font-bold text-gray-900">תזכורות</h2>
         <div className="grid gap-3 md:grid-cols-2">
           <AlertCard
-            title="שוברים שתוקפם מסתיים בשבוע הקרוב"
+            title="שוברים שתוקפם מסתיים בקרוב"
             tone="red"
-            count={exp.within7.length}
-            items={exp.within7.slice(0, SHOWN).map(voucherItem)}
+            count={exp.within30.length + exp.expired.length}
+            items={exp.within30.slice(0, SHOWN).map(voucherItem)}
             allHref="/admin/vouchers"
             allLabel="לכל השוברים"
             footer={
               <p className="mt-2 text-xs text-gray-500">
-                עוד {Math.max(0, exp.within30.length - exp.within7.length)} בחודש הקרוב · {exp.expired.length} שפג תוקפם
-                <Link href="/admin/vouchers" className="ms-2 text-blue-600">לרשימה ←</Link>
+                {exp.within7.length} בשבוע הקרוב · {exp.within30.length} בחודש הקרוב · {exp.expired.length} שפג תוקפם
               </p>
             }
           />
@@ -127,13 +128,13 @@ export default async function DashboardPage() {
         <h2 className="mb-3 text-lg font-bold text-gray-900">נתונים</h2>
         <div className="grid gap-3 md:grid-cols-2">
           <section className="rounded-xl border border-gray-100 bg-white p-4">
+            <h3 className="mb-3 text-sm font-bold text-gray-900">טיפולים החודש לפי סוג</h3>
+            <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
+          </section>
+          <section className="rounded-xl border border-gray-100 bg-white p-4">
             <h3 className="mb-3 text-sm font-bold text-gray-900">הכנסות ב-6 החודשים האחרונים</h3>
             <BarList rows={income.map((r) => ({ label: monthName(r.month), value: r.income }))} format={money} />
             <p className="mt-3 text-xs text-gray-400">לא כולל טיפולים ששולמו בשובר או בחבילה (שולמו בעת הרכישה).</p>
-          </section>
-          <section className="rounded-xl border border-gray-100 bg-white p-4">
-            <h3 className="mb-3 text-sm font-bold text-gray-900">טיפולים החודש לפי סוג</h3>
-            <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
           </section>
         </div>
       </div>
