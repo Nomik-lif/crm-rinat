@@ -84,7 +84,7 @@ export default async function DashboardPage() {
   })
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">לוח בקרה</h1>
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`הכנסות ${monthName(income[income.length - 1].month)}`} value={money(income[income.length - 1].income)} />
         <Kpi label="טיפולים החודש" value={String(treatmentsThisMonth)} href="/admin/treatments" />
         <Kpi label="לקוחות פעילות" value={String(live.length)} href="/admin/clients" />
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
 
       <div>
         <h2 className="mb-3 text-lg font-bold text-gray-900">תזכורות</h2>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {/* Appointments need the calendar, which is a later version */}
           <ComingSoon label="תורים להיום ולמחר" className="min-h-16 bg-white" />
           <AlertCard
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
           <Kpi label="שוברים שהוזמנו החודש" value={String(vstats.issuedThisMonth)} href="/admin/vouchers" />
           <Kpi label="לקוחות חוזרות / חדשות החודש" value={`${flow.returning} / ${flow.fresh}`} note="ביקור ראשון מול חוזרות" />
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           <Panel title="טיפולים החודש לפי סוג">
             <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
           </Panel>

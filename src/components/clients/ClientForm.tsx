@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import ComingSoon from '@/components/admin/ComingSoon'
+import { ExpandableTextarea } from '@/components/ui/ExpandableText'
 import { createClientRecord, findSimilarClients, updateClientRecord } from '@/lib/actions/clients'
 import { inactiveLabel } from '@/lib/clients/labels'
 import { samePhone, type ClientSummary } from '@/lib/clients/search'
@@ -98,7 +99,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
 
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-gray-700">הערות</span>
-        <textarea value={values.notes} onChange={(e) => set('notes', e.target.value)} rows={3} className={inputClass} />
+        <ExpandableTextarea title="הערות" value={values.notes} onChange={(v) => set('notes', v)} rows={3} className={inputClass} />
       </label>
 
       <label className="flex items-center gap-2 text-sm text-gray-700">

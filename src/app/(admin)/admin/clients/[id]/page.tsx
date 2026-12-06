@@ -2,20 +2,48 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
+import { ExpandableText } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderLabels, inactiveLabel } from '@/lib/clients/labels'
+import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
 import { getClient } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
 import { listVouchersForClient } from '@/lib/vouchers/queries'
 
-function Field({ label, value }: { label: string; value: string | number | null }) {
+function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-gray-500">{label}</dt>
       <dd className="whitespace-pre-wrap text-sm text-gray-900">{value ?? '—'}</dd>
     </div>
+  )
+}
+
+const iconClass = 'inline-flex h-7 w-7 items-center justify-center rounded-full'
+
+/** The phone number with call and WhatsApp icons (WhatsApp only for mobile numbers). */
+function PhoneValue({ phone }: { phone: string | null }) {
+  const tel = telHref(phone)
+  if (!tel) return null
+  const wa = whatsappHref(phone)
+  return (
+    <span className="flex items-center gap-2">
+      <span dir="ltr">{phone}</span>
+      <a href={tel} title="התקשרות" aria-label="התקשרות" className={`${iconClass} bg-blue-50 text-blue-700 hover:bg-blue-100`}>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+          <path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" />
+        </svg>
+      </a>
+      {wa && (
+        <a href={wa} target="_blank" rel="noopener noreferrer" title="וואטסאפ" aria-label="וואטסאפ" className={`${iconClass} bg-green-50 text-green-700 hover:bg-green-100`}>
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+            <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3.2 12.6c-.3.8-1.5 1.4-2.1 1.5-.5.1-1.2.1-3.7-.9-3.1-1.3-5-4.4-5.2-4.6-.1-.2-1.2-1.6-1.2-3s.8-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.3.3c-.1.2-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.2.3-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.9-.2 1.7z" />
+          </svg>
+        </a>
+      )}
+    </span>
   )
 }
 
@@ -58,14 +86,21 @@ export default async function ClientCardPage({ params }: { params: { id: string 
       </div>
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
-        <Field label="טלפון" value={client.phone} />
-        <Field label="דוא״ל" value={client.email} />
+        <Field label="טלפון" value={<PhoneValue phone={client.phone} />} />
+        <Field
+          label="דוא״ל"
+          value={
+            mailHref(client.email) ? (
+              <a href={mailHref(client.email) as string} dir="ltr" className="text-blue-600 hover:underline">{client.email}</a>
+            ) : null
+          }
+        />
         <Field label="מגדר" value={genderLabels[client.gender] ?? client.gender} />
         <Field label="תאריך לידה" value={birthday} />
         <Field label="כתובת" value={client.address} />
         <Field label="מחיר אישי (₪)" value={client.special_price} />
         <Field label="דיוור שיווקי" value={consent} />
-        <Field label="הערות" value={client.notes} />
+        <Field label="הערות" value={<ExpandableText title="הערות" text={client.notes} />} />
         <Field label="נוצר" value={formatDate(client.created_at)} />
         <Field label="עודכן" value={client.updated_at ? formatDate(client.updated_at) : null} />
         {client.deleted_at && <Field label="הועברה לארכיון" value={formatDate(client.deleted_at)} />}
