@@ -45,15 +45,16 @@ async function nextNumber(supabase: Supabase): Promise<string | null> {
  * else took it a moment earlier). A typed number that already exists is refused with the existing
  * voucher's id, so the form can offer "add a new version" instead of a second voucher.
  */
-export async function createVoucher(values: VoucherFormValues): Promise<VoucherActionResult> {
+export async function createVoucher(values: VoucherFormValues, suggested?: string): Promise<VoucherActionResult> {
   const parsed = parseVoucherForm(values)
   if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   const { supabase, user } = await session()
   if (!user) return failed
 
-  const auto = parsed.data.voucher_number === ''
+  // The form pre-fills the next number; leaving it untouched counts as "auto", so a clash retries with the next one
+  const auto = parsed.data.voucher_number === '' || parsed.data.voucher_number === suggested
   let id: string | null = null
-  for (let attempt = 0; attempt < 2 && !id; attempt++) {
+  for (let attempt = 0; attempt < 3 && !id; attempt++) {
     const number = auto ? await nextNumber(supabase) : parsed.data.voucher_number
     if (!number) return failed
     const { data, error } = await supabase

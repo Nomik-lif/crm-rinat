@@ -12,6 +12,7 @@
  */
 import { createClient } from '@supabase/supabase-js'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { isCanonicalVoucherNumber } from '../src/lib/vouchers/id'
 import {
   findDuplicatePairs, parseFormRow, parseManualRow, type LegacyRow, type ParsedLegacyVoucher,
 } from '../src/lib/vouchers/legacy'
@@ -42,6 +43,8 @@ const readJson = <T>(path: string, fallback?: T): T => {
 }
 
 /** Builds what would be written: one voucher per number, one version per kept sheet row. */
+const rejected: string[] = []
+
 function buildPlan(manual: string[][], form: string[][], decisions: Decisions): PlannedVoucher[] {
   const keepCopies = new Set(decisions.keepCopies ?? [])
   const plan: PlannedVoucher[] = []
@@ -77,6 +80,11 @@ function buildPlan(manual: string[][], form: string[][], decisions: Decisions): 
     })
   }
 
+  // A blank or odd ID cannot be a voucher number: leave it out of the plan, and say so in the report
+  const bad = plan.filter((p) => !isCanonicalVoucherNumber(p.number))
+  rejected.push(...bad.map((p) => `${p.legacy_ref}: "${p.number}" (${p.versions.length} row(s), first receiver ${p.versions[0].receiver_name ?? '-'})`))
+  plan.splice(0, plan.length, ...plan.filter((p) => isCanonicalVoucherNumber(p.number)))
+
   const byNum = new Map(plan.map((p) => [p.number, p]))
   for (const d of decisions.duplicates ?? []) {
     const dup = byNum.get(d.duplicate)
@@ -93,6 +101,9 @@ function report(plan: PlannedVoucher[]): string {
   const count = (s: string) => plan.filter((p) => p.status === s).length
   lines.push(`Vouchers: ${plan.length}  (new ${count('new')}, used ${count('used')}, cancelled ${count('cancelled')}, duplicate ${count('duplicate')})`)
   lines.push(`Versions: ${plan.reduce((n, p) => n + p.versions.length, 0)}`)
+  lines.push('')
+  lines.push('== Rows NOT imported: blank or unreadable voucher ID ==')
+  lines.push(...rejected)
   lines.push('')
   lines.push('== Rows with flags (partial dates, odd cells) ==')
   for (const p of plan) for (const v of p.versions) if (v.flags.length) lines.push(`${p.number} [${v.legacy_ref}]: ${v.flags.join(' | ')}`)
@@ -116,7 +127,7 @@ function report(plan: PlannedVoucher[]): string {
 }
 
 async function apply(plan: PlannedVoucher[], env: 'dev' | 'prod'): Promise<void> {
-  const envFile = env === 'dev' ? '.env.local' : '.env.prod.local'
+  const envFile = env === 'dev' ? '.env.local' : '.env.production.local'
   const vars = Object.fromEntries(
     readFileSync(envFile, 'utf8').split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]),
   )
@@ -133,8 +144,14 @@ async function apply(plan: PlannedVoucher[], env: 'dev' | 'prod'): Promise<void>
 
   // Pass 1: vouchers and their versions
   for (const p of plan) {
-    const { data: existing, error: findErr } = await db.from('vouchers').select('id').eq('legacy_ref', p.legacy_ref).maybeSingle()
+    const { data: existing, error: findErr } = await db.from('vouchers').select('id, voucher_number').eq('legacy_ref', p.legacy_ref).maybeSingle()
     if (findErr) throw new Error(`${p.number}: ${findErr.message}`)
+    // Sheet rows are identified by position; if rows moved, the stored voucher is someone else's: never trust it
+    if (existing && existing.voucher_number !== p.number) {
+      console.log(`CONFLICT ${p.legacy_ref}: database has ${existing.voucher_number}, sheet has ${p.number}. Skipped; check the sheet.`)
+      skipped++
+      continue
+    }
     let id = existing?.id as string | undefined
     if (!id) {
       const { data, error } = await db.from('vouchers').insert({
@@ -151,7 +168,8 @@ async function apply(plan: PlannedVoucher[], env: 'dev' | 'prod'): Promise<void>
     }
     ids.set(p.number, id as string)
     for (const [i, v] of Array.from(p.versions.entries())) {
-      const { data: have } = await db.from('voucher_versions').select('id').eq('legacy_ref', v.legacy_ref).maybeSingle()
+      const { data: have } = await db.from('voucher_versions').select('id, voucher_id').eq('legacy_ref', v.legacy_ref).maybeSingle()
+      if (have && have.voucher_id !== id) console.log(`CONFLICT ${v.legacy_ref}: stored under another voucher. Skipped.`)
       if (have) continue
       const { error } = await db.from('voucher_versions').insert({
         voucher_id: id, version: i + 1, receiver_name: v.receiver_name, payer_name: v.payer_name, voucher_type: v.voucher_type,

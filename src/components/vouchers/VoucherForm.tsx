@@ -51,7 +51,7 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
     setExistingId(null)
     startTransition(async () => {
       try {
-        const result = voucherId ? await createVoucherVersion(voucherId, values) : await createVoucher(values)
+        const result = voucherId ? await createVoucherVersion(voucherId, values) : await createVoucher(values, initial.voucher_number || undefined)
         if (result.ok) {
           setSaved(true)
           router.push(`/admin/vouchers/${result.id}?toast=${voucherId ? 'voucher_version_created' : 'voucher_created'}`)

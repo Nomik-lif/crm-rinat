@@ -46,7 +46,8 @@ function wordMatches(row: VoucherListRow, word: string): boolean {
  * Newest order date first, vouchers without a date last.
  */
 export function filterVouchers(all: VoucherListRow[], f: VoucherFilter, now: Date): VoucherListRow[] {
-  const query = fold(f.q)
+  // "N 303" and "n. 303" are one number, not the words "n" and "303"
+  const query = fold(f.q).replace(/\bn\s*\.?\s+(?=\d)/g, 'n.')
   const words = query ? query.split(' ') : []
   const latest = new Map<string, number>()
   for (const r of all) latest.set(r.id, Math.max(latest.get(r.id) ?? 0, r.version))

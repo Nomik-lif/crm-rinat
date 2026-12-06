@@ -37,6 +37,10 @@ describe('filterVouchers search', () => {
   ]
   const ids = (q: string) => filterVouchers(rows, f({ q }), now).map((r) => r.id)
 
+  it('matches a number typed with a space after the prefix', () => {
+    expect(ids('N 303')).toEqual(['a'])
+    expect(ids('n. 303')).toEqual(['a'])
+  })
   it('matches the number in any spelling', () => {
     expect(ids('n.303')).toEqual(['a'])
     expect(ids('303')).toEqual(['a'])
