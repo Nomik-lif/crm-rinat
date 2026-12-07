@@ -13,6 +13,14 @@ describe('parseTreatmentForm', () => {
       const r = parseTreatmentForm({ ...ok, [key]: value })
       expect(!r.ok && r.errors[key as keyof typeof ok]).toBeTruthy()
     })
+  it('lets an imported treatment keep an unknown price and payment method', () => {
+    const r = parseTreatmentForm({ ...ok, price: '', payment_method: '' }, { imported: true })
+    expect(r.ok && r.data).toMatchObject({ price: null, payment_method: null })
+  })
+  it('still rejects a wrong price or method on an imported treatment', () => {
+    expect(parseTreatmentForm({ ...ok, price: '-5' }, { imported: true }).ok).toBe(false)
+    expect(parseTreatmentForm({ ...ok, payment_method: 'x' }, { imported: true }).ok).toBe(false)
+  })
   it('locked update keeps money fields out', () => {
     const r = parseTreatmentForm(ok)
     if (!r.ok) throw new Error('invalid')

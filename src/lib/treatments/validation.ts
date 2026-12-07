@@ -17,8 +17,9 @@ export type TreatmentData = {
   treatment_type_id: string
   treatment_date: string
   duration_minutes: number | null
-  price: number
-  payment_method: PaymentMethod
+  /** Null only on imported treatments, whose source did not record it */
+  price: number | null
+  payment_method: PaymentMethod | null
   payer_name: string | null
   notes: string | null
 }
@@ -46,8 +47,11 @@ function parseDuration(value: string): number | null | undefined {
   return /^\d+$/.test(v) && n >= 1 && n <= 600 ? n : undefined
 }
 
-/** Turns raw form strings into database values, with Hebrew messages for what must be fixed. */
-export function parseTreatmentForm(v: TreatmentFormValues): Parsed<TreatmentData, TreatmentFormValues> {
+/**
+ * Turns raw form strings into database values, with Hebrew messages for what must be fixed.
+ * An imported treatment may keep an unknown price or payment method: they are never made up.
+ */
+export function parseTreatmentForm(v: TreatmentFormValues, { imported = false } = {}): Parsed<TreatmentData, TreatmentFormValues> {
   const errors: Errors<TreatmentFormValues> = {}
   const date = fromLocalInput(v.date)
   const duration = parseDuration(v.duration_minutes)
@@ -57,10 +61,10 @@ export function parseTreatmentForm(v: TreatmentFormValues): Parsed<TreatmentData
   if (!v.treatment_type_id) errors.treatment_type_id = 'נא לבחור סוג טיפול'
   if (!date) errors.date = 'נא להזין תאריך ושעה תקינים'
   if (duration === undefined) errors.duration_minutes = DURATION_ERROR
-  if (!PRICE.test(price)) errors.price = price ? PRICE_ERROR : 'נא למלא מחיר (אפשר 0)'
-  if (!isPaymentMethod(method)) errors.payment_method = 'נא לבחור אמצעי תשלום'
+  if (!PRICE.test(price) && !(imported && !price)) errors.price = price ? PRICE_ERROR : 'נא למלא מחיר (אפשר 0)'
+  if (!isPaymentMethod(method) && !(imported && !method)) errors.payment_method = 'נא לבחור אמצעי תשלום'
 
-  if (Object.keys(errors).length || !date || duration === undefined || !isPaymentMethod(method)) {
+  if (Object.keys(errors).length || !date || duration === undefined) {
     return { ok: false, errors }
   }
   return {
@@ -69,8 +73,8 @@ export function parseTreatmentForm(v: TreatmentFormValues): Parsed<TreatmentData
       treatment_type_id: v.treatment_type_id,
       treatment_date: date.toISOString(),
       duration_minutes: duration,
-      price: Number(price),
-      payment_method: method,
+      price: price ? Number(price) : null,
+      payment_method: isPaymentMethod(method) ? method : null,
       payer_name: text(v.payer_name),
       notes: text(v.notes),
     },

@@ -99,6 +99,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 - **Tax status**: currently `osek_patur`. System must support both `osek_patur` and `osek_murshe`. See `clinic_settings.tax_status`.
 - **Timestamps**: always `TIMESTAMPTZ` stored UTC, displayed in `Asia/Jerusalem`.
 - **Imported records**: importable tables carry `import_source` (NULL = created in the CRM), `imported_at` and `legacy_ref`. No separate boolean. Imported clients raise no missing-detail reminders, but required fields (first and last name) still apply to them. `treatment_types` has no mark. Add the same columns when a new table gets an import.
+- **Imported treatments** may have no price or payment method (unknown in the source). They stay editable that way and are never filled with guesses.
 - **Client names**: `clients.alternative_names` (TEXT[]) holds informal names; every client search must include them.
 - **Legacy name lists and other real data** go in `.local/` only, never in git.
 - **Fuzzy name matching**: use `pg_trgm` (Postgres) or `Fuse.js` (client). Show suggestions, never block.

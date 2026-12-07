@@ -21,6 +21,8 @@ type Props = {
   types: TypeOption[]
   specialPrice: number | null
   locked?: boolean
+  /** An imported treatment may have no price or payment method. */
+  imported?: boolean
   /** Every voucher (one row per version), for choosing the voucher that pays for this treatment. */
   vouchers: VoucherListRow[]
   /** The voucher this treatment already used, if any. It is shown but cannot be changed here. */
@@ -39,7 +41,7 @@ function Labelled({ label, error, warning, children }: { label: string; error?: 
 }
 
 /** Used for both new treatments (no treatmentId) and editing. Warnings never disable saving. */
-export default function TreatmentForm({ clientId, treatmentId, initial, types, specialPrice, locked = false, vouchers, linkedVoucher = null }: Props) {
+export default function TreatmentForm({ clientId, treatmentId, initial, types, specialPrice, locked = false, imported = false, vouchers, linkedVoucher = null }: Props) {
   const router = useRouter()
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -109,11 +111,12 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
         <Labelled label="אורך (דקות)" error={errors.duration_minutes}>
           <input inputMode="numeric" dir="ltr" value={values.duration_minutes} onChange={(e) => set('duration_minutes', e.target.value)} className={inputClass} />
         </Labelled>
-        <Labelled label="מחיר (₪) *" error={errors.price} warning={priceWarning(values.price, referencePrice(specialPrice, selected))}>
+        <Labelled label={imported ? "מחיר (₪)" : "מחיר (₪) *"} error={errors.price} warning={priceWarning(values.price, referencePrice(specialPrice, selected))}>
           <input inputMode="numeric" dir="ltr" disabled={locked} value={values.price} onChange={(e) => set('price', e.target.value)} className={inputClass} />
         </Labelled>
-        <Labelled label="אמצעי תשלום *" error={errors.payment_method}>
+        <Labelled label={imported ? "אמצעי תשלום" : "אמצעי תשלום *"} error={errors.payment_method}>
           <select disabled={locked} value={values.payment_method} onChange={(e) => set('payment_method', e.target.value)} className={inputClass}>
+            {imported && <option value="">לא ידוע</option>}
             {Object.entries(paymentLabels).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
