@@ -151,10 +151,13 @@ async function main() {
     }
   }
 
+  // Voucher versions are never edited: a corrected amount is a new version
   for (const [number, amount] of Object.entries(decisions.voucherAmounts ?? {})) {
-    const voucher = ok(await db.from('vouchers').select('id, voucher_versions(id, version)').eq('voucher_number', number).is('deleted_at', null).single())
+    const voucher = ok(await db.from('vouchers').select('voucher_versions(*)').eq('voucher_number', number).is('deleted_at', null).single())
     const latest = [...voucher.voucher_versions].sort((a, b) => b.version - a.version)[0]
-    ok(await db.from('voucher_versions').update({ amount }).eq('id', latest.id).select('id'))
+    if (Number(latest.amount) === amount) continue
+    const { id, created_at, created_by, legacy_ref, ...content } = latest
+    ok(await db.from('voucher_versions').insert({ ...content, version: latest.version + 1, amount }).select('id'))
   }
 
   for (const [name, spellings] of Object.entries(decisions.alternativeNames ?? {})) {
