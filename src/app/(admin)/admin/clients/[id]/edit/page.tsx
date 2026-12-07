@@ -12,7 +12,6 @@ export default async function EditClientPage({ params }: { params: { id: string 
       <h1 className="mb-5 text-2xl font-bold text-gray-900">👥 עריכת {client.first_name} {client.last_name}</h1>
       <ClientForm
         id={client.id}
-        imported={client.import_source !== null}
         initial={{
           first_name: client.first_name,
           last_name: client.last_name,

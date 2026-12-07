@@ -65,14 +65,3 @@ describe('alternative names', () => {
     expect(namesOf('')).toEqual([])
   })
 })
-
-describe('imported (legacy) clients', () => {
-  const values = { ...emptyClientForm, first_name: 'אביגיל', last_name: '' }
-  it('may be saved without a last name', () => {
-    expect(parseClientForm(values, { imported: true }).ok).toBe(true)
-  })
-  it('still need a first name, and new clients still need a last name', () => {
-    expect(parseClientForm({ ...values, first_name: ' ' }, { imported: true }).ok).toBe(false)
-    expect(parseClientForm(values).ok).toBe(false)
-  })
-})

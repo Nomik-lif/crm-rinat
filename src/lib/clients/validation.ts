@@ -51,18 +51,14 @@ export function splitNames(value: string): string[] {
   return names.filter((n, i) => names.indexOf(n) === i)
 }
 
-/**
- * Turns raw form strings into database values, with Hebrew messages for what Rinat must fix.
- * Imported records are exempt from requirements the old data could not meet (last name).
- */
+/** Turns raw form strings into database values, with Hebrew messages for what Rinat must fix. */
 export function parseClientForm(
-  v: ClientFormValues,
-  options: { imported?: boolean } = {}
+  v: ClientFormValues
 ): { ok: true; data: ClientData } | { ok: false; errors: ClientFormErrors } {
   const errors: ClientFormErrors = {}
 
   if (!v.first_name.trim()) errors.first_name = 'נא למלא שם פרטי'
-  if (!v.last_name.trim() && !options.imported) errors.last_name = 'נא למלא שם משפחה'
+  if (!v.last_name.trim()) errors.last_name = 'נא למלא שם משפחה'
   if (!['female', 'male'].includes(v.gender)) errors.gender = 'נא לבחור מגדר'
 
   const email = text(v.email)
