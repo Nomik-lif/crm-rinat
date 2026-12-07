@@ -1,6 +1,8 @@
 'use server'
 
-import { listClients } from '@/lib/clients/queries'
+import { exportRow } from '@/lib/clients/export'
+import { listClients, listExportClients } from '@/lib/clients/queries'
+import type { XlsxCell } from '@/lib/export/xlsx'
 import { findSimilar, type ClientSummary } from '@/lib/clients/search'
 import { consentDates, parseClientForm, type ClientFormValues } from '@/lib/clients/validation'
 import { createClient } from '@/lib/supabase/server'
@@ -66,6 +68,13 @@ export async function findSimilarClients(
 ): Promise<ClientSummary[]> {
   const { user } = await session()
   return user ? findSimilar(await listClients(), input, excludeId) : []
+}
+
+/** Rows for the Excel export: signed-in staff only; the file itself is built in the browser. */
+export async function exportClientRows(): Promise<{ ok: true; rows: XlsxCell[][] } | { ok: false }> {
+  const { user } = await session()
+  if (!user) return { ok: false }
+  return { ok: true, rows: (await listExportClients()).map(exportRow) }
 }
 
 /** Soft delete only: the row stays and records who archived it and why. */
