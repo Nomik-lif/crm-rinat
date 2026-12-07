@@ -87,7 +87,7 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">לוח בקרה</h1>
+          <h1 className="text-2xl font-bold text-gray-900">📊 לוח בקרה</h1>
           <p className="text-sm text-gray-500">
             ברוכה הבאה, רינת · {new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'full' }).format(now)}
           </p>

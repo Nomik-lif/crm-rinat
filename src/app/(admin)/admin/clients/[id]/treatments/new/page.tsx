@@ -15,7 +15,7 @@ export default async function NewTreatmentPage({ params }: { params: { id: strin
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-5 text-2xl font-bold text-gray-900">טיפול חדש: {client.first_name} {client.last_name}</h1>
+      <h1 className="mb-5 text-2xl font-bold text-gray-900">💆 טיפול חדש: {client.first_name} {client.last_name}</h1>
       <TreatmentForm
         clientId={client.id}
         types={types}

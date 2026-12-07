@@ -3,7 +3,7 @@ import { filterClients, findSimilar, normalizePhone, samePhone, type ClientSumma
 
 let n = 0
 const c = (first_name: string, last_name: string, over: Partial<ClientSummary> = {}): ClientSummary => ({
-  id: String(++n), client_number: n, first_name, last_name, phone: null,
+  id: String(++n), client_number: n, first_name, last_name, phone: null, alternative_names: [], import_source: null,
   gender: 'female', is_active: true, deleted_at: null, ...over,
 })
 const dana = c('דנה', 'לוי', { phone: '050-123 4567' })
@@ -55,4 +55,18 @@ describe('findSimilar', () => {
     expect(findSimilar([...namesakes, owner], input('טל', 'שחר', '0521111111'))[0]).toEqual(owner)
   })
   it('includes archived', () => expect(findSimilar(all, input('מאיה', 'ברק'))).toEqual([gone]))
+})
+
+describe('alternative names', () => {
+  const nick = c('XXX_שמואל', 'גלעד', { alternative_names: ['שי', 'שמוליק'] })
+  const search = (q: string) => filterClients([nick], { q, includeInactive: false, includeArchived: false })
+  it('are found alone or together with the last name', () => {
+    expect(search('שמוליק')).toEqual([nick])
+    expect(search('שי גלעד')).toEqual([nick])
+    expect(search('גלעד שי')).toEqual([nick])
+    expect(search('דנה')).toEqual([])
+  })
+  it('count for duplicate suggestions', () => {
+    expect(findSimilar([nick], { first_name: 'שמוליק', last_name: 'גלעד', phone: '' })).toEqual([nick])
+  })
 })

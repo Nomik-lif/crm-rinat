@@ -10,7 +10,7 @@ const now = new Date('2026-12-06T10:00:00Z') // Sunday
 
 const client = (over: Partial<DashClient> = {}): DashClient => ({
   created_at: '2026-01-01T00:00:00Z', id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '050', birth_daymonth: null,
-  is_active: true, deleted_at: null, has_questionnaire: true, ...over,
+  is_active: true, deleted_at: null, has_questionnaire: true, import_source: null, ...over,
 })
 const visit = (date: string, over: Partial<DashTreatment> = {}): DashTreatment => ({
   id: `t-${date}`, client_id: 'c1', client_name: 'דנה לוי', notes: 'x', treatment_date: `${date}T09:00:00Z`, price: 250,
@@ -113,5 +113,12 @@ describe('voucherStats', () => {
   it('counts active vouchers, their value, and this month\'s issued', () => {
     const rows = [v({ id: '1' }), v({ id: '2', expiry_date: '2026-01-01' }), v({ id: '3', status: 'used' }), v({ id: '4', date_ordered: '2026-10-01', amount: null })]
     expect(voucherStats(rows, now)).toEqual({ activeCount: 2, activeValue: 300, issuedThisMonth: 3 })
+  })
+})
+
+describe('imported clients and the new-client count', () => {
+  it('does not count imported clients as new', () => {
+    const imported = client({ created_at: '2026-12-02T10:00:00Z', import_source: 'legacy_onboarding' })
+    expect(newClientCounts([imported], now)).toEqual({ thisMonth: 0, lastMonth: 0 })
   })
 })

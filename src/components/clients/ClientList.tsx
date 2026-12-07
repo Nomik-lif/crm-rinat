@@ -47,9 +47,10 @@ export default function ClientList({ clients }: { clients: ClientSummary[] }) {
               <Link href={`/admin/clients/${c.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-gray-50">
                 <span className="text-xs text-gray-400">#{c.client_number}</span>
                 <span className="font-medium text-gray-900">{c.first_name} {c.last_name}</span>
+                {c.alternative_names.length > 0 && <span className="text-xs text-gray-400">({c.alternative_names.join(', ')})</span>}
                 {c.phone ? (
                   <span dir="ltr" className="text-sm text-gray-500">{c.phone}</span>
-                ) : (
+                ) : c.import_source ? null : (
                   <span className={`${badge} bg-amber-100 text-amber-800`}>חסר טלפון</span>
                 )}
                 {!c.is_active && <span className={`${badge} bg-gray-200 text-gray-700`}>{inactiveLabel(c.gender)}</span>}

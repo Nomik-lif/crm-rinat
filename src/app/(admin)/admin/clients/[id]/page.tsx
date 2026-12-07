@@ -67,11 +67,12 @@ export default async function ClientCardPage({ params }: { params: { id: string 
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-gray-900">{client.first_name} {client.last_name}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">👥 {client.first_name} {client.last_name}</h1>
           <span className="text-sm text-gray-400">#{client.client_number}</span>
           {!client.is_active && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs">{inactiveLabel(client.gender)}</span>}
           {archived && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
-          {!client.phone && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}
+          {client.import_source && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">יובאה</span>}
+          {!client.phone && !client.import_source && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Printing the card is a later-version feature */}
@@ -95,6 +96,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
       </div>
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
+        <Field label="שמות נוספים" value={client.alternative_names.join(', ') || null} />
         <Field label="טלפון" value={<PhoneValue phone={client.phone} />} />
         <Field
           label="דוא״ל"

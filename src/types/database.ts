@@ -163,6 +163,10 @@ export type Database = {
       }
       clients: {
         Row: {
+          alternative_names: string[]
+          import_source: string | null
+          imported_at: string | null
+          legacy_ref: string | null
           address: string | null
           allow_marketing: boolean
           birth_daymonth: string | null
@@ -189,6 +193,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alternative_names?: string[]
+          import_source?: string | null
+          imported_at?: string | null
+          legacy_ref?: string | null
           address?: string | null
           allow_marketing?: boolean
           birth_daymonth?: string | null
@@ -214,6 +222,10 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          alternative_names?: string[]
+          import_source?: string | null
+          imported_at?: string | null
+          legacy_ref?: string | null
           address?: string | null
           allow_marketing?: boolean
           birth_daymonth?: string | null
@@ -701,6 +713,9 @@ export type Database = {
       }
       treatments: {
         Row: {
+          import_source: string | null
+          imported_at: string | null
+          legacy_ref: string | null
           client_id: string
           created_at: string
           deleted_at: string | null
@@ -724,6 +739,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          import_source?: string | null
+          imported_at?: string | null
+          legacy_ref?: string | null
           client_id: string
           created_at?: string
           deleted_at?: string | null
@@ -746,6 +764,9 @@ export type Database = {
           voucher_id?: string | null
         }
         Update: {
+          import_source?: string | null
+          imported_at?: string | null
+          legacy_ref?: string | null
           client_id?: string
           created_at?: string
           deleted_at?: string | null
@@ -938,6 +959,8 @@ export type Database = {
       }
       vouchers: {
         Row: {
+          import_source: string | null
+          imported_at: string | null
           created_at: string
           created_by: string | null
           date_ordered: string | null
@@ -959,6 +982,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          import_source?: string | null
+          imported_at?: string | null
           created_at?: string
           created_by?: string | null
           date_ordered?: string | null
@@ -979,6 +1004,8 @@ export type Database = {
           voucher_number: string
         }
         Update: {
+          import_source?: string | null
+          imported_at?: string | null
           created_at?: string
           created_by?: string | null
           date_ordered?: string | null

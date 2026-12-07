@@ -12,6 +12,7 @@ export type TreatmentListRow = {
   type_name: string | null
   client_first_name: string
   client_last_name: string
+  client_alternative_names: string[]
   client_phone: string | null
   client_number: number
   client_deleted_at: string | null
@@ -39,9 +40,9 @@ const fold = (value: string | null) => (value ?? '').trim().toLowerCase().replac
 
 /** One search word matches a name, type, notes or (digits only, 3 or more) the phone. */
 function wordMatches(row: TreatmentListRow, word: string): boolean {
-  const first = fold(row.client_first_name)
   const last = fold(row.client_last_name)
-  if (`${first} ${last}`.includes(word) || `${last} ${first}`.includes(word)) return true
+  const firsts = [row.client_first_name, ...row.client_alternative_names].map(fold)
+  if (firsts.some((first) => `${first} ${last}`.includes(word) || `${last} ${first}`.includes(word))) return true
   if (fold(row.type_name).includes(word) || fold(row.notes).includes(word)) return true
   if (!/^[\d+\-()]+$/.test(word)) return false
   const digits = normalizePhone(word)

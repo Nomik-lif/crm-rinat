@@ -29,6 +29,7 @@ export default function ClientPicker({ clients }: { clients: ClientSummary[] }) 
               <Link href={`/admin/clients/${c.id}/treatments/new`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-gray-50">
                 <span className="text-xs text-gray-400">#{c.client_number}</span>
                 <span className="font-medium text-gray-900">{c.first_name} {c.last_name}</span>
+                {c.alternative_names.length > 0 && <span className="text-xs text-gray-400">({c.alternative_names.join(', ')})</span>}
                 {c.phone && <span dir="ltr" className="text-sm text-gray-500">{c.phone}</span>}
               </Link>
             </li>

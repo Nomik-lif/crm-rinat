@@ -7,6 +7,8 @@ export type ClientSummary = {
   gender: string
   is_active: boolean
   deleted_at: string | null
+  alternative_names: string[]
+  import_source: string | null
 }
 
 export type ClientFilter = { q: string; includeInactive: boolean; includeArchived: boolean }
@@ -20,9 +22,10 @@ export function normalizePhone(phone: string | null): string {
 const fold = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ')
 
 function matches(client: ClientSummary, query: string): boolean {
-  const first = fold(client.first_name)
   const last = fold(client.last_name)
-  if (`${first} ${last}`.includes(query) || `${last} ${first}`.includes(query)) return true
+  // The formal first name and every informal one, each also searchable together with the last name
+  const firsts = [client.first_name, ...client.alternative_names].map(fold)
+  if (firsts.some((first) => `${first} ${last}`.includes(query) || `${last} ${first}`.includes(query))) return true
   if (!/^[\d\s+\-()]+$/.test(query)) return false
   if (query === String(client.client_number)) return true
   const digits = normalizePhone(query)
@@ -86,8 +89,10 @@ export function findSimilar(
       if (c.id === excludeId) return false
       if (phone && normalizePhone(c.phone) === phone) return true
       if (!first || !last) return false
-      const name = fold(`${c.first_name} ${c.last_name}`)
-      return Math.max(similarity(name, `${first} ${last}`), similarity(name, `${last} ${first}`)) >= 0.7
+      const names = [c.first_name, ...c.alternative_names].map((n) => fold(`${n} ${c.last_name}`))
+      return names.some(
+        (name) => Math.max(similarity(name, `${first} ${last}`), similarity(name, `${last} ${first}`)) >= 0.7
+      )
     })
     // Phone matches first, so the limit never drops them
     .sort((a, b) => Number(samePhone([b], input.phone)) - Number(samePhone([a], input.phone)))

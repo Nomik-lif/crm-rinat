@@ -85,7 +85,7 @@ export default function TreatmentTypes({ types }: { types: TypeOption[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">סוגי טיפולים</h1>
+        <h1 className="text-2xl font-bold text-gray-900">🌿 סוגי טיפולים</h1>
         <button type="button" onClick={() => open()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
           סוג טיפול חדש
         </button>

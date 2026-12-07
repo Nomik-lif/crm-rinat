@@ -33,7 +33,7 @@ export default async function NewVoucherVersionPage({ params }: { params: { id: 
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
-          גרסה חדשה לשובר <span dir="ltr">{voucher.voucher_number}</span>
+          🎟️ גרסה חדשה לשובר <span dir="ltr">{voucher.voucher_number}</span>
         </h1>
         <Link href={`/admin/vouchers/${voucher.id}`} className="text-sm text-gray-600 hover:text-gray-900">חזרה לשובר</Link>
       </div>

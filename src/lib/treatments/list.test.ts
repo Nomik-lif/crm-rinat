@@ -8,7 +8,7 @@ const ago = (ms: number) => new Date(now.getTime() - ms).toISOString()
 const row = (over: Partial<TreatmentListRow> = {}): TreatmentListRow => ({
   id: 'r1', client_id: 'c1', treatment_date: '2026-12-01T08:00:00Z', price: 280, payment_method: 'cash',
   notes: 'כאב גב', deleted_at: null, treatment_type_id: 't1', type_name: "שיאצו (60 דק')",
-  client_first_name: 'XXX_דנה', client_last_name: 'לוי', client_phone: '0501234567', client_number: 2,
+  client_first_name: 'XXX_דנה', client_last_name: 'לוי', client_alternative_names: [], client_phone: '0501234567', client_number: 2,
   client_deleted_at: null, ...over,
 })
 const run = (rows: TreatmentListRow[], f: Partial<TreatmentFilter> = {}) =>

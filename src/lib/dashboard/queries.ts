@@ -12,7 +12,7 @@ export async function loadDashClients(): Promise<DashClient[]> {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('clients')
-      .select('id, first_name, last_name, phone, birth_daymonth, is_active, deleted_at, created_at')
+      .select('id, first_name, last_name, phone, birth_daymonth, is_active, deleted_at, created_at, import_source')
       .order('client_number')
       .range(from, from + PAGE - 1)
     if (error) throw new Error(error.message)

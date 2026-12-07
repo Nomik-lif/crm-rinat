@@ -94,7 +94,8 @@ const previousMonthKey = (key: string) => {
 /** Real clients created this month and last month. */
 export function newClientCounts(clients: DashClient[], now: Date) {
   const month = jerusalemToday(now).slice(0, 7)
-  const real = clients.filter((c) => !c.deleted_at && !isTestClient(c))
+  // Imported clients are old clients entered late, not new ones
+  const real = clients.filter((c) => !c.deleted_at && !isTestClient(c) && !c.import_source)
   const inMonth = (key: string) => real.filter((c) => jerusalemDate(c.created_at).slice(0, 7) === key).length
   return { thisMonth: inMonth(month), lastMonth: inMonth(previousMonthKey(month)) }
 }

@@ -6,6 +6,7 @@ export type DashClient = {
   created_at: string
   id: string
   first_name: string
+  import_source: string | null
   last_name: string
   phone: string | null
   birth_daymonth: string | null
@@ -57,13 +58,15 @@ export function birthdaysThisWeek(clients: DashClient[], now: Date): DashClient[
     .sort((a, b) => (order.get(a.birth_daymonth as string) ?? 0) - (order.get(b.birth_daymonth as string) ?? 0))
 }
 
+// Imported records may lack details by nature, so they raise no missing-detail reminders
+
 /** Active real clients with no phone number (the card cannot be reached or messaged). */
 export const missingPhone = (clients: DashClient[]): DashClient[] =>
-  clients.filter((c) => isLiveClient(c) && !(c.phone ?? '').trim())
+  clients.filter((c) => isLiveClient(c) && !c.import_source && !(c.phone ?? '').trim())
 
 /** Active real clients with no medical questionnaire on file. */
 export const missingQuestionnaire = (clients: DashClient[]): DashClient[] =>
-  clients.filter((c) => isLiveClient(c) && !c.has_questionnaire)
+  clients.filter((c) => isLiveClient(c) && !c.import_source && !c.has_questionnaire)
 
 /**
  * New vouchers (latest version only, not archived) that expire within 7 or 30 days, or already expired.

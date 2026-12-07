@@ -10,7 +10,7 @@ export default async function NewVoucherPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">שובר חדש</h1>
+        <h1 className="text-2xl font-bold text-gray-900">🎟️ שובר חדש</h1>
         <Link href="/admin/vouchers" className="text-sm text-gray-600 hover:text-gray-900">חזרה לרשימה</Link>
       </div>
       <VoucherForm

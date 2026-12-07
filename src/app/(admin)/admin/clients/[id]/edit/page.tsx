@@ -9,9 +9,10 @@ export default async function EditClientPage({ params }: { params: { id: string 
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-5 text-2xl font-bold text-gray-900">עריכת {client.first_name} {client.last_name}</h1>
+      <h1 className="mb-5 text-2xl font-bold text-gray-900">👥 עריכת {client.first_name} {client.last_name}</h1>
       <ClientForm
         id={client.id}
+        imported={client.import_source !== null}
         initial={{
           first_name: client.first_name,
           last_name: client.last_name,
@@ -23,6 +24,7 @@ export default async function EditClientPage({ params }: { params: { id: string 
           address: client.address ?? '',
           notes: client.notes ?? '',
           special_price: client.special_price?.toString() ?? '',
+          alternative_names: client.alternative_names.join(', '),
           allow_marketing: client.allow_marketing,
           is_active: client.is_active,
         }}
