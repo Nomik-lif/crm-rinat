@@ -71,13 +71,14 @@ export async function createTreatment(clientId: string, values: TreatmentFormVal
 }
 
 export async function updateTreatment(clientId: string, id: string, values: TreatmentFormValues): Promise<TreatmentActionResult> {
-  const parsed = parseTreatmentForm(values)
-  if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   const { supabase, user } = await session()
   if (!user) return failed
 
   const [client, current] = await Promise.all([getClient(clientId), getTreatment(clientId, id)])
   if (!client || !current) return failed
+  // Which fields are required depends on where the stored treatment came from, never on the form
+  const parsed = parseTreatmentForm(values, { imported: current.import_source !== null })
+  if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   if (client.deleted_at) return archivedClient
   if (current.deleted_at) return { ok: false, message: 'הטיפול בארכיון' }
   const typeId = parsed.data.treatment_type_id

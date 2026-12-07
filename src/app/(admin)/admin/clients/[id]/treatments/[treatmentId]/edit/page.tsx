@@ -37,13 +37,15 @@ export default async function EditTreatmentPage({ params }: { params: { id: stri
         specialPrice={client.special_price}
         locked={treatment.is_locked}
         vouchers={vouchers}
+        imported={treatment.import_source !== null}
         linkedVoucher={linked ? { id: linked.id, number: linked.voucher_number } : null}
         initial={{
           treatment_type_id: treatment.treatment_type_id ?? '',
           date: local,
           duration_minutes: treatment.duration_minutes?.toString() ?? '',
           price: treatment.price?.toString() ?? '',
-          payment_method: treatment.payment_method ?? 'pending',
+          // An imported treatment with no method was paid, we just don't know how: not "pending"
+          payment_method: treatment.payment_method ?? (treatment.import_source ? '' : 'pending'),
           payer_name: treatment.payer_name ?? '',
           notes: treatment.notes ?? '',
           voucher_id: '',
