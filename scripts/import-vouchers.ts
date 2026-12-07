@@ -168,7 +168,7 @@ async function apply(plan: PlannedVoucher[], env: 'dev' | 'prod'): Promise<void>
     if (!id) {
       const { data, error } = await db.from('vouchers').insert({
         voucher_number: p.number, status: p.status, date_ordered: p.date_ordered, used_at: p.used_at,
-        is_compensation: p.is_compensation, source: 'legacy_import', legacy_ref: p.legacy_ref,
+        is_compensation: p.is_compensation, source: 'legacy_import', legacy_ref: p.legacy_ref, import_source: 'legacy_onboarding', imported_at: new Date().toISOString(),
       }).select('id').single()
       if (error) {
         console.log(`SKIP ${p.number}: ${error.message}`)

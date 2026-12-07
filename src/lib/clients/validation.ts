@@ -13,19 +13,20 @@ export type ClientFormValues = {
   address: string
   notes: string
   special_price: string
+  alternative_names: string
   allow_marketing: boolean
   is_active: boolean
 }
 
 export const emptyClientForm: ClientFormValues = {
   first_name: '', last_name: '', gender: 'female', phone: '', email: '', birth_daymonth: '',
-  birth_year: '', address: '', notes: '', special_price: '', allow_marketing: false, is_active: true,
+  birth_year: '', address: '', notes: '', special_price: '', alternative_names: '', allow_marketing: false, is_active: true,
 }
 
 export type ClientData = Pick<
   ClientInsert,
   | 'first_name' | 'last_name' | 'gender' | 'phone' | 'email' | 'birth_daymonth' | 'birth_year'
-  | 'address' | 'notes' | 'special_price' | 'allow_marketing' | 'is_active'
+  | 'address' | 'notes' | 'special_price' | 'alternative_names' | 'allow_marketing' | 'is_active'
 >
 
 export type ClientFormErrors = Partial<Record<keyof ClientFormValues, string>>
@@ -44,14 +45,24 @@ function parseDayMonth(value: string, year: number | null): string | null {
   return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}`
 }
 
-/** Turns raw form strings into database values, with Hebrew messages for what Rinat must fix. */
+/** Comma-separated informal names into a list without blanks or repeats. */
+export function splitNames(value: string): string[] {
+  const names = value.split(/[,;\n]/).map((n) => n.trim()).filter(Boolean)
+  return names.filter((n, i) => names.indexOf(n) === i)
+}
+
+/**
+ * Turns raw form strings into database values, with Hebrew messages for what Rinat must fix.
+ * Imported records are exempt from requirements the old data could not meet (last name).
+ */
 export function parseClientForm(
-  v: ClientFormValues
+  v: ClientFormValues,
+  options: { imported?: boolean } = {}
 ): { ok: true; data: ClientData } | { ok: false; errors: ClientFormErrors } {
   const errors: ClientFormErrors = {}
 
   if (!v.first_name.trim()) errors.first_name = 'נא למלא שם פרטי'
-  if (!v.last_name.trim()) errors.last_name = 'נא למלא שם משפחה'
+  if (!v.last_name.trim() && !options.imported) errors.last_name = 'נא למלא שם משפחה'
   if (!['female', 'male'].includes(v.gender)) errors.gender = 'נא לבחור מגדר'
 
   const email = text(v.email)
@@ -87,6 +98,7 @@ export function parseClientForm(
       address: text(v.address),
       notes: text(v.notes),
       special_price: priceText ? Number(priceText) : null,
+      alternative_names: splitNames(v.alternative_names),
       allow_marketing: v.allow_marketing,
       is_active: v.is_active,
     },

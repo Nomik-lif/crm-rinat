@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  birthdaysThisWeek, expiringVouchers, incomeByMonth, isTestClient, missingPhone, treatmentsByType,
+  birthdaysThisWeek, expiringVouchers, incomeByMonth, isTestClient, missingPhone, missingQuestionnaire, treatmentsByType,
   type DashClient, type DashTreatment,
 } from './summary'
 import type { VoucherListRow } from '../vouchers/list'
@@ -10,7 +10,7 @@ const now = new Date('2026-12-06T10:00:00Z')
 
 const client = (over: Partial<DashClient>): DashClient => ({
   created_at: '2026-01-01T00:00:00Z', id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '0501234567', birth_daymonth: null,
-  is_active: true, deleted_at: null, has_questionnaire: true, ...over,
+  is_active: true, deleted_at: null, has_questionnaire: true, import_source: null, ...over,
 })
 
 describe('isTestClient', () => {
@@ -113,5 +113,13 @@ describe('treatmentsByType', () => {
       { typeId: 'a', count: 2 },
       { typeId: 'b', count: 1 },
     ])
+  })
+})
+
+describe('imported clients', () => {
+  it('raise no missing-detail reminders', () => {
+    const legacy = client({ phone: null, has_questionnaire: false, import_source: 'legacy_onboarding' })
+    expect(missingPhone([legacy])).toEqual([])
+    expect(missingQuestionnaire([legacy])).toEqual([])
   })
 })

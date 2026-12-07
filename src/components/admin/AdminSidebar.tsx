@@ -15,7 +15,7 @@ const navItems = [
   { href: '/admin/vouchers', label: 'שוברים', icon: '🎟️' },
 ]
 
-const comingSoon = ['📈 דוחות', '📅 יומן']
+const comingSoon = ['📦 חבילות', '📈 דוחות', '📅 יומן']
 
 export default function AdminSidebar() {
   const pathname = usePathname()

@@ -18,7 +18,7 @@ const inputClass = `${baseInput} border-gray-300 bg-white`
 const warnClass = `${baseInput} border-amber-200 bg-amber-50`
 
 /** Used for both new clients (no id) and editing (with id). */
-export default function ClientForm({ id, initial }: { id?: string; initial: ClientFormValues }) {
+export default function ClientForm({ id, initial, imported = false }: { id?: string; initial: ClientFormValues; imported?: boolean }) {
   const router = useRouter()
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -77,7 +77,8 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-gray-100 bg-white p-5">
       <div className="grid gap-4 sm:grid-cols-2">
         {field('first_name', 'שם פרטי *', { onBlur: checkDuplicates })}
-        {field('last_name', 'שם משפחה *', { onBlur: checkDuplicates })}
+        {field('last_name', imported ? 'שם משפחה' : 'שם משפחה *', { onBlur: checkDuplicates })}
+        {field('alternative_names', 'שמות נוספים', { placeholder: 'כינויים, מופרדים בפסיק' })}
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">מגדר *</span>
           <select value={values.gender} onChange={(e) => set('gender', e.target.value)} className={inputClass}>

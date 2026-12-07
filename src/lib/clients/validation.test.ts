@@ -54,3 +54,25 @@ describe('consentDates', () => {
     expect(consentDates(false, false, now)).toEqual({})
   })
 })
+
+describe('alternative names', () => {
+  const namesOf = (alternative_names: string) => {
+    const r = parseClientForm({ ...emptyClientForm, first_name: 'XXX_דנה', last_name: 'לוי', alternative_names })
+    return r.ok ? r.data.alternative_names : null
+  }
+  it('splits on commas, trims, and drops blanks and repeats', () => {
+    expect(namesOf(' דני , דנוש,, דני ')).toEqual(['דני', 'דנוש'])
+    expect(namesOf('')).toEqual([])
+  })
+})
+
+describe('imported (legacy) clients', () => {
+  const values = { ...emptyClientForm, first_name: 'אביגיל', last_name: '' }
+  it('may be saved without a last name', () => {
+    expect(parseClientForm(values, { imported: true }).ok).toBe(true)
+  })
+  it('still need a first name, and new clients still need a last name', () => {
+    expect(parseClientForm({ ...values, first_name: ' ' }, { imported: true }).ok).toBe(false)
+    expect(parseClientForm(values).ok).toBe(false)
+  })
+})

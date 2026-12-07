@@ -67,7 +67,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
-          שובר <span dir="ltr">{voucher.voucher_number}</span>
+          🎟️ שובר <span dir="ltr">{voucher.voucher_number}</span>
           <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-normal ${statusColors[status]}`}>{statusLabels[status]}</span>
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>

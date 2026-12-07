@@ -98,6 +98,9 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 - **`treatments.is_locked`** = financial lock only. Price/payment fields immutable when true; therapist notes remain editable.
 - **Tax status**: currently `osek_patur`. System must support both `osek_patur` and `osek_murshe`. See `clinic_settings.tax_status`.
 - **Timestamps**: always `TIMESTAMPTZ` stored UTC, displayed in `Asia/Jerusalem`.
+- **Imported records**: importable tables carry `import_source` (NULL = created in the CRM), `imported_at` and `legacy_ref`. No separate boolean. Imported clients may lack a last name and raise no missing-detail reminders. `treatment_types` has no mark. Add the same columns when a new table gets an import.
+- **Client names**: `clients.alternative_names` (TEXT[]) holds informal names; every client search must include them.
+- **Legacy name lists and other real data** go in `.local/` only, never in git.
 - **Fuzzy name matching**: use `pg_trgm` (Postgres) or `Fuse.js` (client). Show suggestions, never block.
 - **All validations on treatment entry** are warnings only (not blocking). User can override.
 - **`medical_questionnaires`**: one record per client (`UNIQUE(client_id)`), updated in-place.

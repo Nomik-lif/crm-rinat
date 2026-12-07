@@ -23,7 +23,7 @@ const PAGE = 1000
 
 type ListJoin = TreatmentRow & {
   treatment_types: { name: string } | null
-  clients: { first_name: string; last_name: string; phone: string | null; client_number: number; deleted_at: string | null } | null
+  clients: { first_name: string; last_name: string; alternative_names: string[]; phone: string | null; client_number: number; deleted_at: string | null } | null
 }
 
 /** Every treatment of every client with client and type names, read in pages because the API caps one response. */
@@ -33,7 +33,7 @@ export async function listAllTreatments(): Promise<TreatmentListRow[]> {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('treatments')
-      .select('*, treatment_types(name), clients!treatments_client_id_fkey(first_name, last_name, phone, client_number, deleted_at)')
+      .select('*, treatment_types(name), clients!treatments_client_id_fkey(first_name, last_name, alternative_names, phone, client_number, deleted_at)')
       .order('treatment_date', { ascending: false })
       .order('id')
       .range(from, from + PAGE - 1)
@@ -44,6 +44,7 @@ export async function listAllTreatments(): Promise<TreatmentListRow[]> {
         payment_method: t.payment_method, notes: t.notes, deleted_at: t.deleted_at,
         treatment_type_id: t.treatment_type_id, type_name: t.treatment_types?.name ?? null,
         client_first_name: t.clients?.first_name ?? '', client_last_name: t.clients?.last_name ?? '',
+        client_alternative_names: t.clients?.alternative_names ?? [],
         client_phone: t.clients?.phone ?? null, client_number: t.clients?.client_number ?? 0,
         client_deleted_at: t.clients?.deleted_at ?? null,
       })

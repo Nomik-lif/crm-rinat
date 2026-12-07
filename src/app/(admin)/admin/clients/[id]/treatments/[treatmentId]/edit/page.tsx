@@ -27,7 +27,7 @@ export default async function EditTreatmentPage({ params }: { params: { id: stri
     <div className="mx-auto max-w-3xl space-y-5">
       <Link href={`/admin/clients/${client.id}/treatments/${treatment.id}`} className="text-sm text-blue-600">→ חזרה לכרטיס הטיפול</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">עריכת טיפול: {client.first_name} {client.last_name}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">💆 עריכת טיפול: {client.first_name} {client.last_name}</h1>
         <ArchiveTreatmentButtons clientId={client.id} id={treatment.id} archived={false} />
       </div>
       <TreatmentForm

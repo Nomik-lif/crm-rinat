@@ -37,18 +37,20 @@ export async function createClientRecord(values: ClientFormValues): Promise<Acti
 }
 
 export async function updateClientRecord(id: string, values: ClientFormValues): Promise<ActionResult> {
-  const parsed = parseClientForm(values)
-  if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
   const { supabase, user } = await session()
   if (!user) return failed
 
   const { data: current } = await supabase
     .from('clients')
-    .select('allow_marketing')
+    .select('allow_marketing, import_source')
     .eq('id', id)
     .is('deleted_at', null)
     .maybeSingle()
   if (!current) return { ok: false, message: 'הלקוחה לא נמצאה או שהועברה לארכיון' }
+
+  // Validated after the read: an imported record has relaxed requirements
+  const parsed = parseClientForm(values, { imported: current.import_source !== null })
+  if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
 
   const consent = consentDates(current.allow_marketing, parsed.data.allow_marketing ?? false, new Date())
   const { data, error } = await supabase
