@@ -13,11 +13,12 @@ import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatments, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
 import { getVoucherRow } from '@/lib/vouchers/queries'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const notesLabel = 'סיכום והערות:'
 
 const when =(iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** Read-only treatment card; edit and archive buttons appear only while the client is not archived. */
 export default async function TreatmentCardPage({ params, searchParams }: { params: { id: string; treatmentId: string }; searchParams: { from?: string; chat?: string } }) {

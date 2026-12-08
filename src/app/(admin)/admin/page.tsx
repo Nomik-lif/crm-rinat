@@ -14,14 +14,15 @@ import {
 import { listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
 import { listVoucherRows } from '@/lib/vouchers/queries'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const SHOWN = 5
 const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
 const money = (n: number) => `₪${n.toLocaleString('en-US')}`
 const monthName = (key: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', month: 'long' }).format(new Date(`${key}-01T00:00:00Z`))
-const day = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'UTC', month: 'long' }).format(new Date(`${key}-01T00:00:00Z`))
+const day = (iso: string) => dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
 
 function Kpi({ label, value, href, note }: { label: string; value: string; href?: string; note?: string }) {
   const body = (
@@ -92,7 +93,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">📊 לוח בקרה</h1>
           <p className="text-sm text-gray-500">
-            ברוכה הבאה, רינת · {new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'full' }).format(now)}
+            ברוכה הבאה, רינת · {dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'full' }).format(now)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

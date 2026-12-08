@@ -1,5 +1,6 @@
 import type { XlsxCell, XlsxColumn } from '../export/xlsx'
 import type { Database } from '../../types/database'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 /** The client fields the export file carries. */
 export type ExportClient = Pick<
@@ -33,7 +34,7 @@ export const exportColumns: XlsxColumn[] = [
 
 const yesNo = (value: boolean) => (value ? 'כן' : 'לא')
 const date = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
+  dateFormatter('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 
 export function exportRow(c: ExportClient): XlsxCell[] {
   return [

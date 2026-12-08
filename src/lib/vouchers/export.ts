@@ -1,5 +1,6 @@
 import type { XlsxCell, XlsxColumn } from '../export/xlsx'
 import { effectiveStatus, statusLabels, type VoucherStatus } from './status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 /** The voucher fields the export file carries: the voucher and its latest version. */
 export type VoucherExport = {
@@ -37,7 +38,7 @@ export const voucherColumns: XlsxColumn[] = [
 
 const date = (iso: string | null) =>
   iso
-    ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' })
+    ? dateFormatter('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' })
         .format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso))
     : null
 

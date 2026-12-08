@@ -1,12 +1,13 @@
 import type { VoucherListRow } from '../vouchers/list'
 import { jerusalemToday } from '../vouchers/status'
 import { addDays, counted, isTestClient, monthOf, type DashClient, type DashTreatment } from './summary'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 // Visit rhythm, client flow and the other gadgets. Everything here is a pure function over rows already loaded.
 
 const DAY = 86_400_000
 const pad = (n: number) => String(n).padStart(2, '0')
-const jerusalemDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso))
+const jerusalemDate = (iso: string) => dateFormatter('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso))
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY)
 
 /** Median of a non-empty list: robust to one long break (a holiday) that would drag the mean. */
@@ -155,8 +156,8 @@ export function paymentSplit(rows: DashTreatment[], now: Date): { method: string
 export function busiestTimes(rows: DashTreatment[]) {
   const weekdays = [0, 0, 0, 0, 0, 0, 0]
   const hours = new Map<number, number>()
-  const hourFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false })
-  const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false })
+  const hourFormat = dateFormatter('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false })
+  const timeFormat = dateFormatter('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false })
   for (const t of counted(rows)) {
     weekdays[new Date(`${jerusalemDate(t.treatment_date)}T00:00:00Z`).getUTCDay()]++
     const hour = Number(hourFormat.format(new Date(t.treatment_date))) % 24

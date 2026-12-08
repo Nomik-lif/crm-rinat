@@ -1,8 +1,9 @@
 import Link from '@/components/ui/AppLink'
 import type { VoucherVersionRow } from '@/lib/vouchers/queries'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** The version history of a voucher; choosing one shows it (read-only) on the card. */
 export default function VoucherVersions({ voucherId, versions, selected }: { voucherId: string; versions: VoucherVersionRow[]; selected: number }) {

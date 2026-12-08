@@ -17,11 +17,12 @@ import { treatmentLinkText } from '@/lib/vouchers/redemption'
 import { otherVouchers } from '@/lib/vouchers/related'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
 import { isHttpUrl } from '@/lib/vouchers/warnings'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 const day = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
+  iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
 
 const sourceLabels: Record<string, string> = { crm: 'נוצר במערכת', legacy_import: 'יובא מהגיליון הישן', legacy_sync: 'סונכרן מהגיליון' }
 

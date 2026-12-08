@@ -1,3 +1,5 @@
+import { dateFormatter } from '@/lib/dates/formatter'
+
 export type VoucherStatus = 'new' | 'used' | 'cancelled' | 'duplicate'
 export type EffectiveStatus = VoucherStatus | 'outdated'
 
@@ -20,7 +22,7 @@ export const statusColors: Record<EffectiveStatus, string> = {
 
 /** Today's date (YYYY-MM-DD) in the clinic's time zone. */
 export function jerusalemToday(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now)
+  return dateFormatter('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now)
 }
 
 /**

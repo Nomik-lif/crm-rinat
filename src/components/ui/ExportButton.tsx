@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { buildXlsx, type XlsxCell, type XlsxColumn } from '@/lib/export/xlsx'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
@@ -28,7 +29,7 @@ export default function ExportButton({ load, columns, sheetName, filePrefix }: {
       const url = URL.createObjectURL(new Blob([bytes], { type: XLSX_TYPE }))
       const link = document.createElement('a')
       link.href = url
-      link.download = `${filePrefix}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date())}.xlsx`
+      link.download = `${filePrefix}-${dateFormatter('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date())}.xlsx`
       link.click()
       // Revoking at once can cancel the download in some browsers
       setTimeout(() => URL.revokeObjectURL(url), 10_000)

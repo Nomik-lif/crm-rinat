@@ -1,4 +1,5 @@
 import { jerusalemToday, type VoucherStatus } from './status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 type Patch = {
   status: VoucherStatus
@@ -36,7 +37,7 @@ export function statusChange(
 }
 
 const shortDay = (iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(iso))
 
 /** The redemption day as shown in lists; imported used vouchers often have none. */
 export function redeemedText(usedAt: string | null): string {

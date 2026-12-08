@@ -6,10 +6,11 @@ import ScopeSelect from '@/components/ui/ScopeSelect'
 import { filterClients, type ClientSummary } from '@/lib/clients/search'
 import { archiveLabels, type Scope } from '@/lib/filters/scope'
 import { clientSortLabels, sortClients, type ClientSort } from '@/lib/clients/sort'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const badge = 'rounded-full px-2 py-0.5 text-xs'
 
-const visitDate = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
+const visitDate = (iso: string) => dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
 
 export default function ClientList({ clients, lastVisits }: { clients: ClientSummary[]; lastVisits: Record<string, string> }) {
   const [sort, setSort] = useState<ClientSort>('first')

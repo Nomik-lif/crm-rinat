@@ -1,8 +1,10 @@
+import { dateFormatter } from '@/lib/dates/formatter'
+
 // Conversion between Israel wall time and UTC. Value format of <input type="datetime-local">.
 
 export function toLocalInput(date: Date): string {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
+    dateFormatter('en-GB', {
       timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     })

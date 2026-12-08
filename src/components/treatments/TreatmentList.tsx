@@ -8,9 +8,10 @@ import {
   emptyTreatmentFilter, filterTreatments, PAGE_SIZE, type DateRange, type TreatmentFilter, type TreatmentListRow,
 } from '@/lib/treatments/list'
 import { paymentLabel, paymentLabels, type TypeOption } from '@/lib/treatments/rules'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 const selectClass = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm'
 const badge = 'rounded-full px-2 py-0.5 text-xs'
