@@ -7,6 +7,7 @@ import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
+import { chatHref } from '@/lib/chat/about'
 import { getClient } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
@@ -85,6 +86,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
               <path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z" />
             </svg>
           </span>
+          {!archived && <Link href={chatHref('client', client.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
           {!archived && (
             <Link href={`/admin/clients/${client.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
               עריכה

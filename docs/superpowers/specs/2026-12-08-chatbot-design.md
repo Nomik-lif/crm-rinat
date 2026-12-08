@@ -37,7 +37,7 @@ Chosen by Noam: A, using Cloudflare Workers AI, or OpenAI if the Hebrew is not g
    found in the question are swapped for placeholders: `מתי {לקוח1} הייתה אצלי?`
    Hebrew prefix letters (ל, מ, ש, ו, ה, ב, כ) are handled.
 2. **Identify (AI).** The AI gets the masked question, the list of question types and today's date.
-   It returns only a type and an optional time period.
+   It returns only a type. The time period is read from the words by fixed rules, which is more dependable.
 3. **Check.** Anything outside the allowed types and periods is treated as "not understood".
 4. **Answer (our server).** Fixed code reads the data with the signed-in user's permissions, skips deleted records,
    and builds the sentence, the links and the suggestions.
@@ -124,3 +124,9 @@ The AI sits behind one small function, so switching provider later changes one f
   in the app is affected.
 - Only signed-in users can ask. Questions are limited in length (300 characters).
 - Name hiding, answer building and AI reply checking are plain functions with tests.
+
+## Hebrew test result (2026-12-08)
+
+`@cf/meta/llama-3.3-70b-instruct-fp8-fast` (Cloudflare, free plan): 48 of 50 right (44 of 46 real questions, all 4 off-topic
+refused). Misses: one "not understood" (תני לי את המספר של…) and one wrong type (next appointment read as expected
+return). About 33 neurons a question, so roughly 300 questions a day are free. OpenAI is not needed.
