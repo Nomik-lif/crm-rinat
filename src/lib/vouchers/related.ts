@@ -1,5 +1,5 @@
 import type { LinkedVoucher } from './client-list'
-import { foldName, partyClientId } from './party'
+import { foldedClientId, foldName, partyClientId } from './party'
 
 type Clients = Parameters<typeof partyClientId>[2]
 export type PartyRole = 'payer' | 'receiver'
@@ -17,11 +17,11 @@ export function otherVouchers<V extends LinkedVoucher>(
   return vouchers
     .filter((v) => {
       if (v.id === currentId) return false
-      const otherName = role === 'payer' ? v.payer_name : v.receiver_name
-      const otherId = partyClientId(otherName, role === 'payer' ? v.payer_client_id : v.receiver_client_id, clients)
+      const otherName = foldName((role === 'payer' ? v.payer_name : v.receiver_name) ?? '')
+      const otherId = foldedClientId(otherName, role === 'payer' ? v.payer_client_id : v.receiver_client_id, clients)
       // Two different clients with one name stay apart
       if (clientId && otherId) return clientId === otherId
-      return name.includes(' ') && foldName(otherName ?? '') === name
+      return name.includes(' ') && otherName === name
     })
     .sort((a, b) => (b.date_ordered ?? '').localeCompare(a.date_ordered ?? ''))
 }
