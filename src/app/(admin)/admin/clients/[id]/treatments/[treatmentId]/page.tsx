@@ -1,3 +1,4 @@
+import ClientPhoto from '@/components/clients/photo/ClientPhoto'
 import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
@@ -64,13 +65,17 @@ export default async function TreatmentCardPage({ params, searchParams }: { para
         <Link href="/admin/treatments" className="text-blue-600">לכל הטיפולים</Link>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">
-          💆 טיפול:{' '}
-          <Link href={withFrom(clientHref, here)} className="text-blue-600 hover:underline">
-            {client.first_name} {client.last_name}
-          </Link>
-          {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
-        </h1>
+        {/* In RTL the picture, coming after the name, sits to its left */}
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold text-gray-900">
+            💆 טיפול:{' '}
+            <Link href={withFrom(clientHref, here)} className="text-blue-600 hover:underline">
+              {client.first_name} {client.last_name}
+            </Link>
+            {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
+          </h1>
+          <ClientPhoto clientId={client.id} token={client.photo_token} name={`${client.first_name} ${client.last_name}`} className="h-12 w-12" />
+        </div>
         {!clientArchived && (
           <div className="flex gap-2">
             {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title={about?.tooltip} aria-label={about?.tooltip} aria-expanded={chatOpen}>❓</Link>}

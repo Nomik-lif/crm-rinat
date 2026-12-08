@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect('/login')
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row" dir="rtl">
+    <div className="flex min-h-screen flex-col bg-gray-200 md:flex-row" dir="rtl">
       <AdminSidebar />
       <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
       <Suspense>

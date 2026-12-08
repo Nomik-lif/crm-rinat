@@ -1,5 +1,6 @@
 'use client'
 
+import { PhotoButton } from '@/components/clients/photo/ClientPhoto'
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
 import ScopeSelect from '@/components/ui/ScopeSelect'
@@ -9,6 +10,8 @@ import {
 } from '@/lib/treatments/list'
 import { paymentLabel, paymentLabels, type TypeOption } from '@/lib/treatments/rules'
 import { dateFormatter } from '@/lib/dates/formatter'
+import { thumbPath } from '@/lib/photos/paths'
+import { usePhotoUrls } from '@/lib/photos/usePhotoUrls'
 
 const when = (iso: string) =>
   dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
@@ -29,6 +32,9 @@ export default function TreatmentList({ rows, types }: { rows: TreatmentListRow[
   }
   const found = filterTreatments(rows, filter, new Date())
   const shown = found.slice(0, limit)
+  // One request for every pictured client, so searching does not ask again
+  const thumbOf = (t: TreatmentListRow) => (t.client_photo_token ? thumbPath(t.client_id, t.client_photo_token) : null)
+  const photos = usePhotoUrls(Array.from(new Set(rows.flatMap((t) => thumbOf(t) ?? []))))
 
   return (
     <div className="space-y-4">
@@ -69,8 +75,15 @@ export default function TreatmentList({ rows, types }: { rows: TreatmentListRow[
       ) : (
         <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white">
           {shown.map((t) => (
-            <li key={t.id}>
-              <Link href={`/admin/clients/${t.client_id}/treatments/${t.id}`} className="block px-4 py-3 hover:bg-gray-50">
+            <li key={t.id} className="flex items-center gap-3 ps-4 hover:bg-gray-50">
+              {/* Outside the link: tapping the picture enlarges it, tapping the rest opens the treatment */}
+              <PhotoButton
+                clientId={t.client_id}
+                token={t.client_photo_token}
+                name={`${t.client_first_name} ${t.client_last_name}`}
+                thumbUrl={photos[thumbOf(t) ?? '']}
+              />
+              <Link href={`/admin/clients/${t.client_id}/treatments/${t.id}`} className="block min-w-0 flex-1 py-3 pe-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
                   <span className="font-medium">
                     {t.client_first_name} {t.client_last_name}

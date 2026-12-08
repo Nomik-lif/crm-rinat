@@ -21,18 +21,21 @@ describe('otherVouchers', () => {
     voucher('6', { payer_name: 'משה' }),
     voucher('7', { payer_name: 'אחר', payer_client_id: 'c1' }),
   ]
-  it('finds a client under any of their names, archived vouchers included, newest first, without itself', () => {
-    expect(ids(otherVouchers(all, '1', 'payer', { name: 'דנה לוי', clientId: null }, clients))).toEqual(['7', '2'])
+  const person = (name: string | null, clientId: string | null = null) => ({ name, clientId })
+  it('finds a client in either role, under any of their names, archived included, newest first, without itself', () => {
+    expect(ids(otherVouchers(all, '1', person('דנה לוי'), clients))).toEqual(['7', '5', '2'])
   })
-  it('matches the exact full name of someone who is not a client', () => {
-    expect(ids(otherVouchers(all, '3', 'payer', { name: 'משה  כהן', clientId: null }, clients))).toEqual(['4'])
+  it('matches the exact full name of someone who is not a client, in either role', () => {
+    const more = [...all, voucher('8', { receiver_name: 'משה כהן' })]
+    expect(ids(otherVouchers(more, '3', person('משה  כהן'), clients))).toEqual(['8', '4'])
   })
   it('never matches on a first name alone or on no name', () => {
-    expect(otherVouchers(all, '5', 'payer', { name: 'משה', clientId: null }, clients)).toEqual([])
-    expect(otherVouchers(all, '5', 'payer', { name: null, clientId: null }, clients)).toEqual([])
+    expect(otherVouchers(all, '5', person('משה'), clients)).toEqual([])
+    expect(otherVouchers(all, '5', person(null), clients)).toEqual([])
   })
-  it('looks only at the asked role', () => {
-    expect(ids(otherVouchers(all, '1', 'receiver', { name: 'דנה לוי', clientId: null }, clients))).toEqual(['5'])
+  it('lists a voucher the person both ordered and received only once', () => {
+    const own = [voucher('9', { payer_name: 'דנה לוי', receiver_name: 'דנה לוי' })]
+    expect(ids(otherVouchers(own, '1', person('דנה לוי'), clients))).toEqual(['9'])
   })
 })
 

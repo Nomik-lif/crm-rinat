@@ -20,6 +20,7 @@ export type TreatmentListRow = {
   imported?: boolean
   client_number: number
   client_deleted_at: string | null
+  client_photo_token?: string | null
 }
 
 export type DateRange = 'all' | '7d' | '30d' | '31-90d'

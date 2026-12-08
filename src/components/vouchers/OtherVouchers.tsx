@@ -7,12 +7,10 @@ import { dateFormatter } from '@/lib/dates/formatter'
 const day = (iso: string | null) =>
   iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
 
-/** Other vouchers of this voucher's payer or receiver; each line names the other side. */
-export default function OtherVouchers({ title, rows, show, source }: {
+/** Other vouchers of this voucher's payer or receiver, in either role, so each line names both sides. */
+export default function OtherVouchers({ title, rows, source }: {
   title: string
   rows: VoucherListRow[]
-  /** Which name each line shows */
-  show: 'receiver' | 'payer'
   source: string
 }) {
   const now = new Date()
@@ -29,9 +27,8 @@ export default function OtherVouchers({ title, rows, show, source }: {
               <li key={v.id}>
                 <Link href={withFrom(`/admin/vouchers/${v.id}`, source)} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 hover:bg-gray-50">
                   <span dir="ltr" className="font-medium text-gray-900">{v.voucher_number}</span>
-                  <span className="text-gray-700">
-                    {show === 'receiver' ? `למי: ${v.receiver_name ?? '—'}` : `ממי: ${v.payer_name ?? '—'}`}
-                  </span>
+                  <span className="text-gray-700">למי: {v.receiver_name ?? '—'}</span>
+                  <span className="text-gray-700">ממי: {v.payer_name ?? '—'}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs ${statusColors[status]}`}>{statusLabels[status]}</span>
                   {showsExpiry(status) && <span className="text-xs text-gray-600">תוקף: {day(v.expiry_date)}</span>}
                   {v.deleted_at && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
