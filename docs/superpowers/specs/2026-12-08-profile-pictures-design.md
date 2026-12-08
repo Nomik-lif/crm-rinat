@@ -1,6 +1,6 @@
 # Client profile pictures: design
 
-Date: 2026-12-08. Status: waiting for approval. Target: DEV only.
+Date: 2026-12-08. Status: approved 2026-12-08. Target: DEV only.
 
 ## Why
 
