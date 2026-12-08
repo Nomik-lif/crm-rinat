@@ -51,7 +51,6 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         if (result.ok) {
           setSaved(true)
           router.push(`/admin/clients/${result.id}?toast=${id ? 'updated' : 'created'}`)
-          router.refresh()
         } else {
           setMessage(result.message)
           setErrors(result.errors ?? {})

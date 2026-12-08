@@ -82,7 +82,6 @@ export default function TreatmentForm({ clientId, treatmentId, initial, types, s
           // A saved treatment whose voucher could not be used gets its own message instead of the normal one
           const toast = 'notice' in result ? 'treatment_voucher_not_claimed' : treatmentId ? 'treatment_updated' : 'treatment_created'
           router.push(`/admin/clients/${clientId}?toast=${toast}`)
-          router.refresh()
         } else {
           setMessage(result.message)
           setErrors(result.errors ?? {})

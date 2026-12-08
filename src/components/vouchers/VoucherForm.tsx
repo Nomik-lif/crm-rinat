@@ -58,7 +58,6 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
         if (result.ok) {
           setSaved(true)
           router.push(`/admin/vouchers/${result.id}?toast=${voucherId ? 'voucher_updated' : 'voucher_created'}`)
-          router.refresh()
         } else {
           setMessage(result.message)
           setErrors(result.errors ?? {})

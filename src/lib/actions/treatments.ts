@@ -15,7 +15,7 @@ const invalid = 'יש לתקן את השדות המסומנים'
 const inactiveType: ActionResult = { ok: false, message: 'סוג הטיפול כבר לא פעיל, בחרי אחר' }
 const archivedClient: ActionResult = { ok: false, message: 'הלקוחה בארכיון' }
 
-// No revalidatePath (500 on Cloudflare): the browser calls router.refresh().
+// No revalidatePath (500 on Cloudflare): the browser navigates and reads fresh (see next.config.js).
 // ok.id is the client id, which is where the browser goes next.
 
 async function session() {
