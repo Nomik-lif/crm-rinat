@@ -1,6 +1,6 @@
 # Read-only chatbot: design
 
-Date: 2026-12-08. Status: waiting for approval.
+Date: 2026-12-08. Status: approved 2026-12-08.
 
 ## Why
 
@@ -48,7 +48,7 @@ the AI as typed. Nothing else about the person is sent.
 Several clients match (two named דנה): the bot lists them and you click the right one.
 Opened from a card, or after a previous answer: "her", "this voucher" refer to that item.
 
-## Questions in the first version
+## Questions in the first version (23)
 
 | # | Question type | Example |
 |---|---|---|
@@ -66,6 +66,20 @@ Opened from a card, or after a previous answer: "her", "this voucher" refer to t
 | 12 | Income in a period | כמה הכנסתי בחודש שעבר? |
 | 13 | Treatments in a period, by type | כמה טיפולים היו החודש? |
 | 14 | Appointments (not available yet) | כמה לקוחות יש לי ביום רביעי? |
+| 15 | How often a client comes, on average | מה התדירות הגעה ממוצעת של לקוחה? |
+| 16 | When a client is expected to return | מתי לקוחה צפוייה לחזור שוב? |
+| 17 | Since when a client comes, and how many visits | ממתי דנה מגיעה אליי? |
+| 18 | Which treatment a client usually has | איזה טיפול דנה עושה בדרך כלל? |
+| 19 | Who is due or overdue to return | מי הייתה אמורה לחזור כבר? |
+| 20 | New clients in a period | כמה לקוחות חדשות היו החודש? |
+| 21 | Most frequent clients in a period | מי הלקוחות הכי קבועות השנה? |
+| 22 | Payments by method in a period | כמה שולם בביט החודש? |
+| 23 | A client's vouchers | אילו שוברים קשורים לדנה? |
+
+Average frequency (15) is the plain average of the days between all visits, and needs 2 visits.
+Expected return (16, 19) uses the Control Panel's existing forecast: last visit plus the typical (median) gap of
+recent visits, and needs 3 visits. With fewer, the bot says there is not enough history.
+"A client" in 15 and 16 means the one named, or the one in focus; with neither, the bot asks which client.
 
 Periods: this week, this month, last month, this year, last year, a named month.
 Totals use the same rules as the Control Panel (test `XXX_` clients excluded; voucher and package paid
@@ -89,12 +103,12 @@ The box sits on the Control Panel below the quick actions. 💬 on a card opens 
 
 Before any screen is built:
 
-- 30 Hebrew questions (made-up names) covering all 14 types, including slang, typos and off-topic ones.
+- 46 Hebrew questions (made-up names) covering all 23 types, including slang, typos and off-topic ones.
   Noam can edit the list to match how Rinat really writes.
 - Run on models available on Cloudflare's free plan.
-- **Pass:** at least 27 of 30 identified correctly. A miss that says "not understood" is better than a wrong type,
+- **Pass:** at least 90% (42 of 46) identified correctly. A miss that says "not understood" is better than a wrong type,
   so the report lists the two separately.
-- If none passes, run the same 30 on a small OpenAI model. Noam adds the key to the settings directly;
+- If none passes, run the same questions on a small OpenAI model. Noam adds the key to the settings directly;
   it is never pasted into chat or committed.
 
 The AI sits behind one small function, so switching provider later changes one file.
@@ -102,7 +116,7 @@ The AI sits behind one small function, so switching provider later changes one f
 ## Constraints and calls made by the builder
 
 - Project rule change: CLAUDE.md allows 4 question types reading 4 database views. The views were never created.
-  Proposed instead: these 14 fixed types, using the app's existing read functions (no free queries, no AI access
+  Proposed instead: these 23 fixed types, using the app's existing read functions (no free queries, no AI access
   to the database). CLAUDE.md is updated as part of the work. Approving this design approves the change.
 - Cloudflare AI is connected through a binding in `wrangler.toml` (no key to manage). DEV only until you ask
   for production.
