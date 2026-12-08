@@ -1,5 +1,6 @@
 import type { XlsxCell, XlsxColumn } from '../export/xlsx'
 import { paymentLabel } from './rules'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 /** The treatment fields the export file carries. */
 export type ExportTreatment = {
@@ -34,7 +35,7 @@ export const treatmentColumns: XlsxColumn[] = [
   { header: 'סיכום והערות', width: 50 },
 ]
 
-const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', ...options })
+const format = (options: Intl.DateTimeFormatOptions) => dateFormatter('en-GB', { timeZone: 'Asia/Jerusalem', ...options })
 const date = format({ day: '2-digit', month: '2-digit', year: 'numeric' })
 const time = format({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 

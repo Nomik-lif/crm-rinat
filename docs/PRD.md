@@ -213,6 +213,8 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 - **Period selector on Control Panel charts (post-MVP):** for "treatments this month by type", "income in the last 6 months", "payment methods this month", "busiest days" and "busiest hours", a selector next to the title: W (this week, Sunday to Saturday), M (this month), Y (this calendar year), 90, 180 and 365 (the last that many days). Titles then follow the chosen period.
 - **Excel export choice (post-MVP):** each export button asks whether to export everything or only what the current search and filters show.
 - **Deep search (post-MVP):** one search across all clinic objects and all their fields, with optional filters by object, by created or updated date or period (today, yesterday, 7d, 30d, 90d, 180d, 1y), and exact, partial or fuzzy matching.
+- **Lazy loading (performance):** screens show their main content first and load secondary parts (control panel charts, related voucher lists, long histories) afterwards. Background: Cloudflare error 1102, the processing-time limit; the control panel, client card and voucher card are the heaviest pages.
+- **Data caching in the browser (performance):** the browser keeps loaded data in memory (never saved on the device) and draws the screens itself. Change counters per object type (clients, treatments, vouchers, treatment types), raised by database triggers on every change, tell it when to reload, so several devices and users stay in sync. Needs its own design, including a check at save time so one edit does not silently overwrite another.
 - Client list: sort by last update or last treatment.
 - Audit trail on clients, vouchers and the other main tables (only treatments have it on dev).
 

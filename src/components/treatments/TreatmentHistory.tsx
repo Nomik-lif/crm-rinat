@@ -7,9 +7,10 @@ import { archiveLabels, inScope, type Scope } from '@/lib/filters/scope'
 import { withFrom } from '@/lib/nav/from'
 import type { TreatmentWithType } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
+  dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** A client's treatments; rows are links unless the client is archived (read-only). */
 export default function TreatmentHistory({ treatments, readOnly, source }: { treatments: TreatmentWithType[]; readOnly: boolean; source: string }) {

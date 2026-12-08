@@ -8,12 +8,13 @@ import {
   emptyVoucherFilter, filterVouchers, PAGE_SIZE, type VoucherFilter, type VoucherListRow,
 } from '@/lib/vouchers/list'
 import { effectiveStatus, showsExpiry, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const selectClass = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm'
 const badge = 'rounded-full px-2 py-0.5 text-xs'
 
 const day = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso)) : '—'
+  iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso)) : '—'
 
 /** Live search and filters over every voucher, all applied in the browser on each change. */
 export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {

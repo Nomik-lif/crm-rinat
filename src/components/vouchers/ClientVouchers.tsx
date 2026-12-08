@@ -3,9 +3,10 @@ import { withFrom } from '@/lib/nav/from'
 import type { VoucherListRow } from '@/lib/vouchers/list'
 import { redeemedText } from '@/lib/vouchers/redemption'
 import { effectiveStatus, showsExpiry, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const day = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
+  iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
 
 /** Vouchers a client is connected to (receiver, payer or redeemer), shown on the client card. */
 export default function ClientVouchers({ rows, source }: { rows: (VoucherListRow & { forName: string | null })[]; source: string }) {

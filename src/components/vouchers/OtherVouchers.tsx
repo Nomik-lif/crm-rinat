@@ -2,9 +2,10 @@ import Link from '@/components/ui/AppLink'
 import { withFrom } from '@/lib/nav/from'
 import type { VoucherListRow } from '@/lib/vouchers/list'
 import { effectiveStatus, showsExpiry, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const day = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
+  iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
 
 /** Other vouchers of this voucher's payer or receiver; each line names the other side. */
 export default function OtherVouchers({ title, rows, show, source }: {

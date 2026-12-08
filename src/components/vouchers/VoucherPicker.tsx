@@ -3,9 +3,10 @@
 import { useState } from 'react'
 import { emptyVoucherFilter, filterVouchers, type VoucherListRow } from '@/lib/vouchers/list'
 import { effectiveStatus, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 const day = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
+  iso ? dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
 
 type Props = {
   /** One row per voucher version; the picker shows each voucher once (its latest version). */

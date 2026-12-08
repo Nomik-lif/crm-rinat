@@ -2,8 +2,9 @@ import Link from '@/components/ui/AppLink'
 import { withFrom } from '@/lib/nav/from'
 import type { TreatmentWithType } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
+import { dateFormatter } from '@/lib/dates/formatter'
 
-const day = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
+const day = (iso: string) => dateFormatter('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(iso))
 
 /** The same client's other treatments, shown on a treatment card. Nothing is filtered out. */
 export default function OtherTreatments({ treatments, source }: { treatments: TreatmentWithType[]; source: string }) {

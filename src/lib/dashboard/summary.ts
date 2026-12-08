@@ -1,5 +1,6 @@
 import type { VoucherListRow } from '../vouchers/list'
 import { jerusalemToday } from '../vouchers/status'
+import { dateFormatter } from '@/lib/dates/formatter'
 
 /** The client fields the dashboard needs. */
 export type DashClient = {
@@ -91,7 +92,7 @@ export function expiringVouchers(rows: VoucherListRow[], now: Date) {
   }
 }
 
-export const monthOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso)).slice(0, 7)
+export const monthOf = (iso: string) => dateFormatter('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(iso)).slice(0, 7)
 
 /** Treatments that count: not archived, not a test client's. */
 export const counted = (rows: DashTreatment[]) => rows.filter((t) => !t.deleted_at && !t.client_is_test)
