@@ -5,11 +5,11 @@ import type { Database } from '../../types/database'
 export type ExportClient = Pick<
   Database['public']['Tables']['clients']['Row'],
   | 'client_number' | 'legacy_ref' | 'first_name' | 'last_name' | 'gender' | 'phone' | 'email' | 'birth_daymonth'
-  | 'birth_year' | 'address' | 'notes' | 'special_price' | 'referral_source' | 'is_active' | 'allow_marketing'
+  | 'birth_year' | 'address' | 'notes' | 'special_price' | 'referral_source' | 'allow_marketing'
   | 'created_at' | 'import_source' | 'alternative_names'
 >
 
-// Same columns and order as docs/import/clients-import-template.xlsx, with the client number first:
+// Columns follow docs/import/clients-import-template.xlsx (without its retired active column), client number first:
 // it is what a later re-import will match rows by.
 export const exportColumns: XlsxColumn[] = [
   { header: 'מספר לקוחה', width: 12 },
@@ -25,7 +25,6 @@ export const exportColumns: XlsxColumn[] = [
   { header: 'הערות', width: 40 },
   { header: 'מחיר אישי (₪)', width: 14 },
   { header: 'מקור הפנייה', width: 18 },
-  { header: 'פעילה?', width: 9 },
   { header: 'אישור דיוור שיווקי?', width: 18 },
   { header: 'תאריך הצטרפות', width: 16 },
   { header: 'שמות נוספים', width: 22 },
@@ -50,7 +49,6 @@ export function exportRow(c: ExportClient): XlsxCell[] {
     c.notes,
     c.special_price === null ? null : String(c.special_price),
     c.referral_source,
-    yesNo(c.is_active),
     yesNo(c.allow_marketing),
     c.import_source ? null : date(c.created_at),
     c.alternative_names.join(', ') || null,

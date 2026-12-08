@@ -4,21 +4,18 @@ import { filterClients, findSimilar, normalizePhone, samePhone, type ClientSumma
 let n = 0
 const c = (first_name: string, last_name: string, over: Partial<ClientSummary> = {}): ClientSummary => ({
   id: String(++n), client_number: n, first_name, last_name, phone: null, alternative_names: [], import_source: null,
-  gender: 'female', is_active: true, deleted_at: null, ...over,
+  gender: 'female', deleted_at: null, ...over,
 })
 const dana = c('דנה', 'לוי', { phone: '050-123 4567' })
-const idle = c('נועה', 'כהן', { is_active: false })
 const gone = c('מאיה', 'ברק', { deleted_at: '2026-01-01' })
-const goneIdle = c('רות', 'אלון', { is_active: false, deleted_at: '2026-01-01' })
-const all = [dana, idle, gone, goneIdle]
-const ids = (q: string, includeInactive = false, includeArchived = false) =>
-  filterClients(all, { q, includeInactive, includeArchived }).map((x) => x.id).sort()
+const all = [dana, gone]
+const ids = (q: string, includeArchived = false) =>
+  filterClients(all, { q, includeArchived }).map((x) => x.id).sort()
 
 describe('filterClients', () => {
-  it('hides inactive and archived by default; flags add them', () => {
+  it('hides archived by default; the flag adds them', () => {
     expect(ids('')).toEqual([dana.id])
-    expect(ids('', true)).toEqual([dana.id, idle.id].sort())
-    expect(ids('', false, true)).toEqual([dana.id, gone.id, goneIdle.id].sort())
+    expect(ids('', true)).toEqual([dana.id, gone.id].sort())
   })
   it('matches name, full name, number and partial phone', () => {
     for (const q of ['דנה', 'לוי', 'דנה לוי', 'לוי דנה', String(dana.client_number), '1234'])
@@ -59,7 +56,7 @@ describe('findSimilar', () => {
 
 describe('alternative names', () => {
   const nick = c('XXX_שמואל', 'גלעד', { alternative_names: ['שי', 'שמוליק'] })
-  const search = (q: string) => filterClients([nick], { q, includeInactive: false, includeArchived: false })
+  const search = (q: string) => filterClients([nick], { q, includeArchived: false })
   it('are found alone or together with the last name', () => {
     expect(search('שמוליק')).toEqual([nick])
     expect(search('שי גלעד')).toEqual([nick])

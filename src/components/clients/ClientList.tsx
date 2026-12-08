@@ -2,7 +2,6 @@
 
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
-import { inactiveLabel } from '@/lib/clients/labels'
 import { filterClients, type ClientSummary } from '@/lib/clients/search'
 import { clientSortLabels, sortClients, type ClientSort } from '@/lib/clients/sort'
 
@@ -13,9 +12,8 @@ const visitDate = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 
 export default function ClientList({ clients, lastVisits }: { clients: ClientSummary[]; lastVisits: Record<string, string> }) {
   const [sort, setSort] = useState<ClientSort>('first')
   const [q, setQ] = useState('')
-  const [includeInactive, setIncludeInactive] = useState(false)
   const [includeArchived, setIncludeArchived] = useState(false)
-  const shown = sortClients(filterClients(clients, { q, includeInactive, includeArchived }), sort, lastVisits)
+  const shown = sortClients(filterClients(clients, { q, includeArchived }), sort, lastVisits)
 
   return (
     <div className="space-y-4">
@@ -28,10 +26,6 @@ export default function ClientList({ clients, lastVisits }: { clients: ClientSum
         className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <div className="flex flex-wrap gap-5 text-sm text-gray-600">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />
-          כולל לא פעילים
-        </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} />
           כולל ארכיון
@@ -64,7 +58,6 @@ export default function ClientList({ clients, lastVisits }: { clients: ClientSum
                   <span className={`${badge} bg-amber-100 text-amber-800`}>חסר טלפון</span>
                 )}
                 {sort === 'recent' && lastVisits[c.id] && <span className="text-xs text-gray-400">טיפול אחרון: {visitDate(lastVisits[c.id])}</span>}
-                {!c.is_active && <span className={`${badge} bg-gray-200 text-gray-700`}>{inactiveLabel(c.gender)}</span>}
                 {c.deleted_at && <span className={`${badge} bg-red-100 text-red-700`}>בארכיון</span>}
               </Link>
             </li>

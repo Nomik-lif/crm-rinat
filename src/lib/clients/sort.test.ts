@@ -3,7 +3,7 @@ import { sortClients } from './sort'
 import type { ClientSummary } from './search'
 
 const c = (id: string, first_name: string, last_name: string): ClientSummary => ({
-  id, client_number: 1, first_name, last_name, phone: null, gender: 'female', is_active: true, deleted_at: null,
+  id, client_number: 1, first_name, last_name, phone: null, gender: 'female', deleted_at: null,
   alternative_names: [], import_source: null,
 })
 const all = [c('1', 'גלית', 'אבן'), c('2', 'אביגיל', '(כרמל)'), c('3', 'בתיה', 'תמר'), c('4', 'אביגיל', 'ברק')]

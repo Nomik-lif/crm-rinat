@@ -25,7 +25,6 @@ export default async function EditClientPage({ params }: { params: { id: string 
           special_price: client.special_price?.toString() ?? '',
           alternative_names: client.alternative_names.join(', '),
           allow_marketing: client.allow_marketing,
-          is_active: client.is_active,
         }}
       />
     </div>

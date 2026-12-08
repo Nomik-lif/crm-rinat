@@ -5,7 +5,7 @@ import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
-import { formatDate, genderLabels, inactiveLabel } from '@/lib/clients/labels'
+import { formatDate, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
 import { getClient } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
@@ -69,7 +69,6 @@ export default async function ClientCardPage({ params }: { params: { id: string 
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold text-gray-900">👥 {client.first_name} {client.last_name}</h1>
           <span className="text-sm text-gray-400">#{client.client_number}</span>
-          {!client.is_active && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs">{inactiveLabel(client.gender)}</span>}
           {archived && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
           {client.import_source && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">יובאה</span>}
           {!client.phone && !client.import_source && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}

@@ -22,7 +22,7 @@ export default function PartyField({ label, name, clientId, clients, warning, on
   const [searching, setSearching] = useState(false)
   const linked = clients.find((c) => c.id === clientId)
   const suggestions = searching && !linked && name.trim().length >= 2
-    ? filterClients(clients, { q: name, includeInactive: true, includeArchived: false }).slice(0, 5)
+    ? filterClients(clients, { q: name, includeArchived: false }).slice(0, 5)
     : []
 
   return (

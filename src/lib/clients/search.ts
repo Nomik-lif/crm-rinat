@@ -5,13 +5,12 @@ export type ClientSummary = {
   last_name: string
   phone: string | null
   gender: string
-  is_active: boolean
   deleted_at: string | null
   alternative_names: string[]
   import_source: string | null
 }
 
-export type ClientFilter = { q: string; includeInactive: boolean; includeArchived: boolean }
+export type ClientFilter = { q: string; includeArchived: boolean }
 
 /** Digits only, with the Israeli country code folded to a leading 0. */
 export function normalizePhone(phone: string | null): string {
@@ -35,12 +34,12 @@ function matches(client: ClientSummary, query: string): boolean {
 
 /**
  * Applies search text and visibility flags in memory, so typed text never reaches a database query.
- * Archived clients are shown by the archive flag alone, whether or not they were active.
+ * Archived clients are shown only when the archive flag is on.
  */
 export function filterClients(all: ClientSummary[], opts: ClientFilter): ClientSummary[] {
   const query = fold(opts.q)
   return all
-    .filter((c) => (c.deleted_at ? opts.includeArchived : c.is_active || opts.includeInactive))
+    .filter((c) => !c.deleted_at || opts.includeArchived)
     .filter((c) => !query || matches(c, query))
     .sort((a, b) =>
       `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`, 'he')

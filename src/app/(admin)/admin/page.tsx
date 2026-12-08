@@ -52,7 +52,7 @@ export default async function DashboardPage() {
   const [clients, vouchers, types] = await Promise.all([loadDashClients(), listVoucherRows(), listTreatmentTypes()])
   const treatments = await loadDashTreatments(clients)
 
-  const live = clients.filter((c) => !c.deleted_at && c.is_active && !isTestClient(c))
+  const live = clients.filter((c) => !c.deleted_at && !isTestClient(c))
   const income = incomeByMonth(treatments, now, 6)
   const byType = treatmentsByType(treatments, now)
   const typeName = (id: string | null) => types.find((t) => t.id === id)?.name ?? 'ללא סוג'

@@ -26,7 +26,7 @@ function datesByClient(rows: DashTreatment[]): Map<string, string[]> {
 
 /** Real, active, not archived clients by id. */
 const liveById = (clients: DashClient[]) =>
-  new Map(clients.filter((c) => !c.deleted_at && c.is_active && !isTestClient(c)).map((c) => [c.id, c]))
+  new Map(clients.filter((c) => !c.deleted_at && !isTestClient(c)).map((c) => [c.id, c]))
 
 const MIN_VISITS = 3
 const RECENT_GAPS = 6
