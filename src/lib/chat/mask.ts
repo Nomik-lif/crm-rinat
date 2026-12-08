@@ -1,4 +1,5 @@
 import type { ClientSummary } from '../clients/search'
+import { INTENTS } from './intents'
 
 // Everything that identifies a person is swapped for a placeholder before a question leaves our server.
 
@@ -16,8 +17,15 @@ export const NUMBER = '{מספר}'
 
 const fold = (value: string) => value.replace(/['’׳`"]/g, '').toLowerCase()
 const split = (value: string) => value.trim().split(/\s+/).filter(Boolean).map(fold)
-// Letters that attach to the front of a Hebrew word: and, to, from, that, the, in, like
-const PREFIX = /^[ולמשהבכ]{1,2}$/
+// Letters that attach to the front of a Hebrew word, in the order the language allows:
+// "and", then "that/when", then one of "the/to/from/in/like". So "שו" is not a prefix.
+const PREFIX = /^ו?(כש|מש|ש)?(מה|ה|ל|מ|ב|כ)?$/
+
+// Words of clinic questions that could otherwise be read as a prefix plus a short name (ל + בר)
+const PLAIN_WORDS = new Set([
+  ...Object.values(INTENTS).flatMap((i) => i.example.split(/[^א-ת]+/)),
+  ...'שובר שוברים השובר השוברים בשובר לשובר מהשובר ושובר טיפול טיפולים תור תורים שילם שילמה לקוחה לקוחות'.split(' '),
+])
 
 // Common question words that are also first names; alone they are read as words, with a last name as the person
 const EVERYDAY = new Set(['שלי', 'מי', 'כל', 'יום', 'שני'])
@@ -68,7 +76,7 @@ export function mask<C extends Named>(question: string, clients: C[], voucherNum
       if (i + words.length > tokens.length) return false
       const first = tokens[i].value
       const head = prefixed
-        ? first.endsWith(words[0]) && PREFIX.test(first.slice(0, first.length - words[0].length))
+        ? !PLAIN_WORDS.has(first) && first.endsWith(words[0]) && PREFIX.test(first.slice(0, first.length - words[0].length))
         : first === words[0]
       return head && words.every((w, k) => k === 0 || tokens[i + k].value === w)
     }

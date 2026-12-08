@@ -1,12 +1,11 @@
 import Link from '@/components/ui/AppLink'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ChatBox from '@/components/chat/ChatBox'
-import { aboutItem } from '@/lib/chat/about'
 import AlertCard, { type AlertItem } from '@/components/dashboard/AlertCard'
 import BarList from '@/components/dashboard/BarList'
 import { loadDashClients, loadDashTreatments } from '@/lib/dashboard/queries'
 import {
-  averagePrice, busiestTimes, lapsedClients, missingNotesThisWeek, newClientCounts, newVsReturning, overdueClients,
+  averagePrice, busiestTimes, lapsedClients, missingNotesThisWeek, newClientCounts, newVsReturning, returningClients,
   paymentSplit, recentTreatments, voucherStats,
 } from '@/lib/dashboard/insights'
 import {
@@ -49,12 +48,11 @@ const change = (now: number | null, before: number | null) =>
   now === null || before === null ? 'אין נתון להשוואה' : `בחודש שעבר: ${before}`
 
 /** The home screen: quick actions, key numbers, reminders with links, and analytics. */
-export default async function DashboardPage({ searchParams }: { searchParams: { about?: string } }) {
+export default async function DashboardPage() {
   const now = new Date()
   const [clients, vouchers, types] = await Promise.all([loadDashClients(), listVoucherRows(), listTreatmentTypes()])
   const treatments = await loadDashTreatments(clients)
 
-  const about = aboutItem(searchParams.about, { clients, treatments, vouchers })
   const live = clients.filter((c) => !c.deleted_at && !isTestClient(c))
   const income = incomeByMonth(treatments, now, 6)
   const byType = treatmentsByType(treatments, now)
@@ -66,7 +64,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const birthdays = birthdaysThisWeek(clients, now)
   const noQuestionnaire = missingQuestionnaire(clients)
   const noPhone = missingPhone(clients)
-  const overdue = overdueClients(treatments, clients, now)
+  const returning = returningClients(treatments, clients, now)
   const lapsed = lapsedClients(treatments, clients, now)
   const noNotes = missingNotesThisWeek(treatments, now)
   const payments = paymentSplit(treatments, now)
@@ -82,6 +80,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const voucherItem = (v: (typeof exp.within7)[number]): AlertItem => ({
     key: `${v.id}`, href: `/admin/vouchers/${v.id}`, label: `${v.voucher_number} · ${v.receiver_name ?? '—'}`, detail: `תוקף: ${day(v.expiry_date as string)}`,
   })
+  const returningItems = returning.map((r) =>
+    clientItem(r.client, r.daysLate > 0 ? `איחור ${r.daysLate} ימים` : r.daysLate === 0 ? 'צפויה היום' : `צפויה בעוד ${-r.daysLate} ימים`))
   const treatmentItem = (t: (typeof recent)[number]): AlertItem => ({
     key: t.id, href: `/admin/clients/${t.client_id}/treatments/${t.id}`, label: t.client_name, detail: day(t.treatment_date),
   })
@@ -102,8 +102,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         </div>
       </div>
 
-      {/* Keyed so that arriving from another card starts a fresh conversation */}
-      <ChatBox key={searchParams.about ?? ''} about={about} />
+      <ChatBox />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`הכנסות ${monthName(income[income.length - 1].month)}`} value={money(income[income.length - 1].income)} />
@@ -131,11 +130,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
             }
           />
           <AlertCard
-            title="מאחרות לביקור הבא"
-            count={overdue.length}
-            items={overdue.slice(0, SHOWN).map((o) => clientItem(o.client, `איחור ${o.daysLate} ימים`))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            title="צפויות לחזור"
+            count={returning.length}
+            items={returningItems.slice(0, SHOWN)}
+            rest={returningItems.slice(SHOWN)}
           />
           <AlertCard
             title="ימי הולדת השבוע"

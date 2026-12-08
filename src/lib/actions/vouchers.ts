@@ -2,7 +2,9 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { normalizeVoucherNumber } from '@/lib/vouchers/id'
-import { getVoucher } from '@/lib/vouchers/queries'
+import { statusChange } from '@/lib/vouchers/redemption'
+import { getVoucher, type VoucherVersionRow } from '@/lib/vouchers/queries'
+import type { VoucherStatus } from '@/lib/vouchers/status'
 import { parseVoucherForm, type VoucherData, type VoucherFormValues } from '@/lib/vouchers/validation'
 
 /** Like the shared ActionResult, plus the id of an existing voucher when the typed number is taken. */
@@ -35,6 +37,11 @@ function versionColumns(d: VoucherData) {
   }
 }
 
+/** True when saving would add a version identical to the latest one (only the status or date changed). */
+function sameContent(latest: VoucherVersionRow | undefined, columns: ReturnType<typeof versionColumns>): boolean {
+  return !!latest && (Object.keys(columns) as (keyof typeof columns)[]).every((key) => (latest[key] ?? null) === (columns[key] ?? null))
+}
+
 async function nextNumber(supabase: Supabase): Promise<string | null> {
   const { data, error } = await supabase.rpc('next_voucher_number')
   return error || !data ? null : data
@@ -48,6 +55,8 @@ async function nextNumber(supabase: Supabase): Promise<string | null> {
 export async function createVoucher(values: VoucherFormValues, suggested?: string): Promise<VoucherActionResult> {
   const parsed = parseVoucherForm(values)
   if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
+  // A duplicate needs the number of the voucher it copies, which the card's own button asks for
+  if (parsed.data.status === 'duplicate') return { ok: false, message: invalid, errors: { status: 'סימון ככפול נעשה מכרטיס השובר' } }
   const { supabase, user } = await session()
   if (!user) return failed
 
@@ -59,7 +68,10 @@ export async function createVoucher(values: VoucherFormValues, suggested?: strin
     if (!number) return failed
     const { data, error } = await supabase
       .from('vouchers')
-      .insert({ voucher_number: number, date_ordered: parsed.data.date_ordered, source: 'crm', created_by: user.id })
+      .insert({
+        voucher_number: number, date_ordered: parsed.data.date_ordered, source: 'crm', created_by: user.id,
+        status: parsed.data.status, used_at: parsed.data.used_on ? `${parsed.data.used_on}T12:00:00Z` : null,
+      })
       .select('id')
       .single()
     if (!error) {
@@ -84,7 +96,10 @@ export async function createVoucher(values: VoucherFormValues, suggested?: strin
   return { ok: true, id }
 }
 
-/** Adds the next version to an existing, not archived voucher. Older versions are never touched. */
+/**
+ * Saves the update form of an existing, not archived voucher. A change of content adds the next version
+ * (older ones are never touched); status and redemption date live on the voucher itself.
+ */
 export async function createVoucherVersion(voucherId: string, values: VoucherFormValues): Promise<VoucherActionResult> {
   const parsed = parseVoucherForm(values)
   if (!parsed.ok) return { ok: false, message: invalid, errors: parsed.errors }
@@ -95,11 +110,26 @@ export async function createVoucherVersion(voucherId: string, values: VoucherFor
     const current = await getVoucher(voucherId)
     if (!current) return failed
     if (current.voucher.deleted_at) return { ok: false, message: 'השובר בארכיון' }
-    const next = (current.versions[0]?.version ?? 0) + 1
-    const { error } = await supabase
-      .from('voucher_versions')
-      .insert({ voucher_id: voucherId, version: next, created_by: user.id, ...versionColumns(parsed.data) })
-    if (!error) return { ok: true, id: voucherId }
+    const status = current.voucher.status as VoucherStatus
+    const change = statusChange({ status, used_at: current.voucher.used_at }, parsed.data)
+    if (change && parsed.data.status === 'duplicate') {
+      return { ok: false, message: invalid, errors: { status: 'סימון ככפול נעשה מכרטיס השובר' } }
+    }
+    const columns = versionColumns(parsed.data)
+    let error: { code: string } | null = null
+    if (!sameContent(current.versions[0], columns)) {
+      const next = (current.versions[0]?.version ?? 0) + 1
+      ;({ error } = await supabase.from('voucher_versions').insert({ voucher_id: voucherId, version: next, created_by: user.id, ...columns }))
+    }
+    if (!error) {
+      if (!change) return { ok: true, id: voucherId }
+      // Only while the status is still what was read, so two people cannot cross over
+      const { data, error: failure } = await supabase
+        .from('vouchers').update(change.patch).eq('id', voucherId).eq('status', status).is('deleted_at', null).select('id')
+      if (failure || !data.length) return gone
+      if (change.unlinkTreatment) await supabase.from('treatments').update({ voucher_id: null }).eq('voucher_id', voucherId)
+      return { ok: true, id: voucherId }
+    }
     // Two people adding a version at once: read again and take the next number
     if (error.code !== UNIQUE_VIOLATION) return failed
   }

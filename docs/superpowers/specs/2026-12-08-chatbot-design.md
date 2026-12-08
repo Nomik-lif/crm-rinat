@@ -130,3 +130,9 @@ The AI sits behind one small function, so switching provider later changes one f
 `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (Cloudflare, free plan): 48 of 50 right (44 of 46 real questions, all 4 off-topic
 refused). Misses: one "not understood" (תני לי את המספר של…) and one wrong type (next appointment read as expected
 return). About 33 neurons a question, so roughly 300 questions a day are free. OpenAI is not needed.
+
+## Changes after first use (2026-12-08)
+
+- Average frequency, expected return and "who has not come lately" need at least 3 visits.
+- 💬 on a card opens the questions inside that card (not on the Control Panel).
+- Fixed rules double-check the model: a voucher question is never answered with something else.

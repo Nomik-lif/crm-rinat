@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
+import type { LinkedVoucher } from './client-list'
 import type { VoucherListRow } from './list'
 import type { VoucherStatus } from './status'
 
@@ -74,28 +75,21 @@ export async function getVoucherRow(id: string): Promise<VoucherListRow | null> 
   return toListRow(found.voucher, found.versions[0], found.versions.length)
 }
 
-/**
- * Vouchers a client is connected to: receiver or payer of any version, or the client who redeemed it.
- * Latest version of each, archived ones left out.
- */
-export async function listVouchersForClient(clientId: string): Promise<VoucherListRow[]> {
-  if (!UUID.test(clientId)) return []
+/** The latest version of every voucher with its client links, read in pages. Archived ones are included. */
+export async function listLinkedVouchers(): Promise<LinkedVoucher[]> {
   const supabase = await createClient()
-  const [byVersion, byRedeem] = await Promise.all([
-    supabase.from('voucher_versions').select('voucher_id').or(`receiver_client_id.eq.${clientId},payer_client_id.eq.${clientId}`),
-    supabase.from('vouchers').select('id').eq('redeemed_client_id', clientId),
-  ])
-  if (byVersion.error) throw new Error(byVersion.error.message)
-  if (byRedeem.error) throw new Error(byRedeem.error.message)
-  const ids = Array.from(new Set([...byVersion.data.map((r) => r.voucher_id), ...byRedeem.data.map((r) => r.id)]))
-  if (!ids.length) return []
-
-  const { data, error } = await supabase.from('vouchers').select('*, voucher_versions(*)').in('id', ids).is('deleted_at', null)
-  if (error) throw new Error(error.message)
-  const rows: VoucherListRow[] = []
-  for (const v of data as VoucherWithVersions[]) {
-    const latest = [...v.voucher_versions].sort((a, b) => b.version - a.version)[0]
-    if (latest) rows.push(toListRow(v, latest, v.voucher_versions.length))
+  const all: LinkedVoucher[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase.from('vouchers').select('*, voucher_versions(*)').order('id').range(from, from + PAGE - 1)
+    if (error) throw new Error(error.message)
+    for (const v of data as VoucherWithVersions[]) {
+      const latest = [...v.voucher_versions].sort((a, b) => b.version - a.version)[0]
+      if (!latest) continue
+      all.push({
+        ...toListRow(v, latest, v.voucher_versions.length),
+        receiver_client_id: latest.receiver_client_id, payer_client_id: latest.payer_client_id, redeemed_client_id: v.redeemed_client_id,
+      })
+    }
+    if (data.length < PAGE) return all
   }
-  return rows.sort((a, b) => (b.date_ordered ?? '').localeCompare(a.date_ordered ?? ''))
 }

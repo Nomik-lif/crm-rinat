@@ -4,7 +4,10 @@ import ComingSoon from '@/components/admin/ComingSoon'
 import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
 import VoucherVersions from '@/components/vouchers/VoucherVersions'
 import { getClient, listClients } from '@/lib/clients/queries'
-import { chatHref } from '@/lib/chat/about'
+import ChatBox from '@/components/chat/ChatBox'
+import BackToSource from '@/components/nav/BackToSource'
+import { aboutItem } from '@/lib/chat/about'
+import { cardChatHref, withFrom } from '@/lib/nav/from'
 import { partyClientId } from '@/lib/vouchers/party'
 import { getVoucher } from '@/lib/vouchers/queries'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
@@ -27,7 +30,7 @@ function Linked({ url }: { url: string | null }) {
   return isHttpUrl(url) ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline" dir="ltr">פתיחה</a> : <span dir="ltr">{url}</span>
 }
 
-export default async function VoucherCardPage({ params, searchParams }: { params: { id: string }; searchParams: { v?: string } }) {
+export default async function VoucherCardPage({ params, searchParams }: { params: { id: string }; searchParams: { v?: string; from?: string; chat?: string } }) {
   const found = await getVoucher(params.id)
   if (!found) notFound()
   const { voucher, versions } = found
@@ -36,6 +39,9 @@ export default async function VoucherCardPage({ params, searchParams }: { params
   if (!shown) notFound()
 
   const archived = voucher.deleted_at !== null
+  const here = `/admin/vouchers/${voucher.id}`
+  const chatOpen = !archived && searchParams.chat === '1'
+  const about = aboutItem(`voucher:${voucher.id}`, { clients: [], treatments: [], vouchers: [voucher] })
   const status = effectiveStatus(voucher.status as VoucherStatus, latest.expiry_date, new Date())
   const [redeemedClient, kept, clients] = await Promise.all([
     voucher.redeemed_client_id ? getClient(voucher.redeemed_client_id) : null,
@@ -45,7 +51,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
 
   const party = (name: string | null, clientId: string | null) => {
     const id = partyClientId(name, clientId, clients)
-    return name ? (id ? <Link2 href={`/admin/clients/${id}`}>{name}</Link2> : name) : '—'
+    return name ? (id ? <Link2 href={withFrom(`/admin/clients/${id}`, here)}>{name}</Link2> : name) : '—'
   }
 
   const details: [string, React.ReactNode, boolean?][] = [
@@ -55,6 +61,8 @@ export default async function VoucherCardPage({ params, searchParams }: { params
     ['סכום (₪)', shown.amount?.toString() ?? '—'],
     ['תאריך הזמנה', day(voucher.date_ordered)],
     ['תוקף עד', day(shown.expiry_date)],
+    ['מצב', statusLabels[status]],
+    ['תאריך מימוש', voucher.used_at ? when(voucher.used_at).split(',')[0] : '—'],
     ['תוכן השובר (הקדשה וברכה)', shown.content ?? '—', true],
     ['הערות', shown.notes ?? '—', true],
     ['PDF', <Linked key="pdf" url={shown.pdf_url} />],
@@ -68,7 +76,10 @@ export default async function VoucherCardPage({ params, searchParams }: { params
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <Link href="/admin/vouchers" className="text-sm text-blue-600">→ חזרה לרשימת השוברים</Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/admin/vouchers" className="text-sm text-blue-600">→ חזרה לרשימת השוברים</Link>
+        <BackToSource from={searchParams.from} skip={[here]} />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
@@ -77,7 +88,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>
         <div className="flex flex-wrap gap-2">
-          {!archived && <Link href={chatHref('voucher', voucher.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
+          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
           {!archived && (
             <Link href={`/admin/vouchers/${voucher.id}/new-version`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
               עדכון השובר
@@ -86,6 +97,8 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           <VoucherStatusButtons id={voucher.id} status={voucher.status as VoucherStatus} archived={archived} />
         </div>
       </div>
+
+      {chatOpen && about && <ChatBox about={about} title={`שאלות על ${about.label}`} source={here} />}
 
       {/* Sharing is a later-version feature; the placeholders show where it will live */}
       <div className="flex flex-wrap gap-2">
@@ -109,22 +122,19 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         ))}
       </dl>
 
-      {voucher.status === 'used' && (
+      {voucher.status === 'used' && redeemedClient && voucher.treatment_id && (
         <section className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
           <h2 className="mb-2 font-medium">מימוש</h2>
-          <p>נוצל ב-{voucher.used_at ? when(voucher.used_at) : '—'}</p>
-          {redeemedClient && voucher.treatment_id && (
-            <p>
-              <Link2 href={`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`}>לטיפול</Link2>
-              {' · '}
-              <Link2 href={`/admin/clients/${redeemedClient.id}`}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
-            </p>
-          )}
+          <p>
+            <Link2 href={withFrom(`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`, here)}>לטיפול</Link2>
+            {' · '}
+            <Link2 href={withFrom(`/admin/clients/${redeemedClient.id}`, here)}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
+          </p>
         </section>
       )}
       {voucher.status === 'duplicate' && kept && (
         <p className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
-          כפול של <Link2 href={`/admin/vouchers/${kept.voucher.id}`}>{kept.voucher.voucher_number}</Link2>
+          כפול של <Link2 href={withFrom(`/admin/vouchers/${kept.voucher.id}`, here)}>{kept.voucher.voucher_number}</Link2>
         </p>
       )}
     </div>

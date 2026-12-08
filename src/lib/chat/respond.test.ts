@@ -75,6 +75,29 @@ describe('respond', () => {
     expect(ask('client_vouchers', 'שוברים של דנה לוי').text).toContain('שובר אחד קשור ל')
     expect(ask('client_payments', 'כמה נועה ברק שילמה').text).toContain('בטיפול האחרון')
   })
+  it('never answers a voucher question with something else', () => {
+    const r = ask('client_phone', 'יש לדנה לוי שובר?')
+    expect(r.text).toContain('כן')
+    expect(r.lines[0].text).toContain('N.234')
+    expect(r.lines[0].text).toContain('מאת רותי שמש')
+    expect(ask('client_phone', 'מה עם דנה לוי').text).toContain('לא הבנתי')
+    expect(ask('client_phone', 'יש שובר?', { type: 'client', id: '3' }).text).toContain('לא מצאתי שוברים')
+  })
+  it('reads "is there a voucher?" on a client card as being about that client', () => {
+    const card: Focus = { type: 'client', id: '1' }
+    for (const guess of ['vouchers_active', 'client_phone', null] as const) {
+      expect(ask(guess, 'יש שובר?', card).text, String(guess)).toContain('כן, שובר אחד')
+    }
+    // Without anyone in view it stays a question about the clinic
+    expect(ask('vouchers_active', 'כמה שוברים פעילים יש?').text).toContain('שובר פעיל')
+    expect(ask('vouchers_active', 'כמה שוברים פעילים יש?', card).text).toContain('שובר פעיל')
+  })
+  it('needs 3 visits for frequency and for the long-absent list', () => {
+    const two = { ...data, treatments: [treatment('x', '3', '2026-06-01'), treatment('y', '3', '2026-07-01')] }
+    const run = (intent: Intent, q: string) => respond({ question: q, intent, focus: null, mentions: mask(q, two.clients, [], []), data: two, now })
+    expect(run('visit_frequency', 'תדירות של נועה ברק').text).toContain('לפחות 3')
+    expect(run('clients_lapsed', 'מי לא הגיעה הרבה זמן').lines).toEqual([])
+  })
   it('says appointments are not available', () => expect(ask('appointments', 'מה יש לי ביום רביעי?').text).toContain('תורים'))
   it('suggests questions when the question was not understood', () => {
     const r = ask(null, 'מה מזג האוויר?')
