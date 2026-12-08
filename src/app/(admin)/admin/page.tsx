@@ -120,9 +120,7 @@ export default async function DashboardPage() {
             title="שוברים לפני פקיעה"
             tone="red"
             count={exp.within30.length + exp.expired.length}
-            items={exp.within30.slice(0, SHOWN).map(voucherItem)}
-            allHref="/admin/vouchers"
-            allLabel="לכל השוברים"
+            items={[...exp.within30, ...exp.expired].map(voucherItem)}
             footer={
               <p className="mt-2 text-[11px] text-gray-500 sm:text-xs">
                 {exp.within7.length} בשבוע הקרוב · {exp.within30.length} בחודש הקרוב · {exp.expired.length} שפג תוקפם
@@ -132,44 +130,33 @@ export default async function DashboardPage() {
           <AlertCard
             title="צפויות לחזור"
             count={returning.length}
-            items={returningItems.slice(0, SHOWN)}
-            rest={returningItems.slice(SHOWN)}
+            items={returningItems}
           />
           <AlertCard
             title="ימי הולדת השבוע"
             tone="blue"
             count={birthdays.length}
-            items={birthdays.slice(0, SHOWN).map((c) => clientItem(c, c.birth_daymonth ?? undefined))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            items={birthdays.map((c) => clientItem(c, c.birth_daymonth ?? undefined))}
           />
           <AlertCard
             title="טיפולים ללא סיכום (השבוע)"
             count={noNotes.length}
-            items={noNotes.slice(0, SHOWN).map(treatmentItem)}
-            allHref="/admin/treatments"
-            allLabel="לכל הטיפולים"
+            items={noNotes.map(treatmentItem)}
           />
           <AlertCard
             title="לא ביקרו 3-6 חודשים"
             count={lapsed.length}
-            items={lapsed.slice(0, SHOWN).map((l) => clientItem(l.client, `${Math.round(l.daysSince / 30)} חודשים`))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            items={lapsed.map((l) => clientItem(l.client, `${Math.round(l.daysSince / 30)} חודשים`))}
           />
           <AlertCard
             title="חסר שאלון רפואי"
             count={noQuestionnaire.length}
-            items={noQuestionnaire.slice(0, SHOWN).map((c) => clientItem(c))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            items={noQuestionnaire.map((c) => clientItem(c))}
           />
           <AlertCard
             title="חסר טלפון בכרטיס"
             count={noPhone.length}
-            items={noPhone.slice(0, SHOWN).map((c) => clientItem(c))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            items={noPhone.map((c) => clientItem(c))}
           />
         </div>
       </div>
@@ -184,7 +171,7 @@ export default async function DashboardPage() {
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           <Panel title="טיפולים החודש לפי סוג">
-            <BarList rows={byType.slice(0, 6).map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
+            <BarList shown={6} rows={byType.map((r) => ({ label: typeName(r.typeId), value: r.count }))} empty="עדיין אין טיפולים החודש" />
           </Panel>
           <Panel title="הכנסות ב-6 החודשים האחרונים">
             <BarList rows={income.map((r) => ({ label: monthName(r.month), value: r.income }))} format={money} />

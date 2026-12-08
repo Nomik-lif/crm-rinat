@@ -72,7 +72,7 @@ export function parseVoucherForm(v: VoucherFormValues): ParsedVoucher {
   if (expiry && !isRealDate(expiry)) errors.expiry_date = 'תאריך לא תקין'
   const status = v.status || 'new'
   const usedOn = v.used_on.trim()
-  if (!['new', 'used', 'cancelled', 'duplicate'].includes(status)) errors.status = 'מצב לא מוכר'
+  if (!['new', 'used', 'cancelled', 'duplicate'].includes(status)) errors.status = 'סטטוס לא מוכר'
   if (usedOn && !isRealDate(usedOn)) errors.used_on = 'תאריך לא תקין'
   else if (usedOn && status !== 'used') errors.used_on = 'תאריך מימוש מתאים רק לשובר שנוצל'
   if (Object.keys(errors).length) return { ok: false, errors }
