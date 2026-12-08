@@ -20,7 +20,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-200 flex flex-col items-center justify-center gap-4 p-4" dir="rtl">
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center gap-4 p-4" dir="rtl">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 w-full max-w-sm p-8">
         {/* Logo / Title */}
         {/* In RTL the first child sits on the right: the logo is right of the title */}
