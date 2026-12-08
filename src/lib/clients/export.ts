@@ -4,7 +4,7 @@ import type { Database } from '../../types/database'
 /** The client fields the export file carries. */
 export type ExportClient = Pick<
   Database['public']['Tables']['clients']['Row'],
-  | 'client_number' | 'legacy_ref' | 'first_name' | 'last_name' | 'gender' | 'phone' | 'email' | 'birth_daymonth'
+  | 'client_number' | 'legacy_ref' | 'first_name' | 'last_name' | 'gender' | 'phone' | 'phone2' | 'email' | 'birth_daymonth'
   | 'birth_year' | 'address' | 'notes' | 'special_price' | 'referral_source' | 'allow_marketing'
   | 'created_at' | 'import_source' | 'alternative_names'
 >
@@ -18,6 +18,7 @@ export const exportColumns: XlsxColumn[] = [
   { header: 'שם משפחה', width: 18 },
   { header: 'מגדר', width: 10 },
   { header: 'טלפון', width: 16 },
+  { header: 'טלפון נוסף', width: 16 },
   { header: 'דוא״ל', width: 28 },
   { header: 'יום הולדת (יום/חודש)', width: 18 },
   { header: 'שנת לידה', width: 11 },
@@ -42,6 +43,7 @@ export function exportRow(c: ExportClient): XlsxCell[] {
     c.last_name,
     c.gender === 'male' ? 'זכר' : 'נקבה',
     c.phone,
+    c.phone2,
     c.email,
     c.birth_daymonth,
     c.birth_year === null ? null : String(c.birth_year),

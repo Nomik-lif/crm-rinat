@@ -162,10 +162,10 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
       )}
 
       <div className="flex gap-2">
-        <button type="submit" disabled={pending || saved} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white disabled:bg-blue-300">
+        <button type="submit" disabled={pending || saved} className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:bg-green-300">
           {pending || saved ? 'שומר...' : 'שמירה'}
         </button>
-        <Link href={voucherId ? `/admin/vouchers/${voucherId}` : '/admin/vouchers'} className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm text-gray-600">
+        <Link href={voucherId ? `/admin/vouchers/${voucherId}` : '/admin/vouchers'} className="rounded-lg border border-red-400 px-5 py-2.5 text-sm text-gray-600 hover:bg-red-50">
           ביטול
         </Link>
       </div>

@@ -1,6 +1,9 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import type { XlsxCell } from '@/lib/export/xlsx'
+import { voucherRows } from '@/lib/vouchers/export'
+import { listExportVouchers } from '@/lib/vouchers/queries'
 import { normalizeVoucherNumber } from '@/lib/vouchers/id'
 import { statusChange } from '@/lib/vouchers/redemption'
 import { getVoucher, type VoucherVersionRow } from '@/lib/vouchers/queries'
@@ -213,4 +216,11 @@ export async function restoreVoucher(id: string): Promise<VoucherActionResult> {
     .update({ deleted_at: null, deleted_by: null, deletion_reason: null })
     .eq('id', id).not('deleted_at', 'is', null).select('id')
   return error || !data.length ? gone : { ok: true, id }
+}
+
+/** Rows for the Excel export: signed-in staff only; the file itself is built in the browser. */
+export async function exportVoucherRows(): Promise<{ ok: true; rows: XlsxCell[][] } | { ok: false }> {
+  const { user } = await session()
+  if (!user) return { ok: false }
+  return { ok: true, rows: voucherRows(await listExportVouchers(), new Date()) }
 }

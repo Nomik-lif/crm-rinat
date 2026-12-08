@@ -1,7 +1,9 @@
 import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
-import ComingSoon from '@/components/admin/ComingSoon'
+import EditButton from '@/components/ui/EditButton'
+import ShareIcons from '@/components/vouchers/ShareIcons'
 import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
+import OtherVouchers from '@/components/vouchers/OtherVouchers'
 import VoucherVersions from '@/components/vouchers/VoucherVersions'
 import { getClient, listClients } from '@/lib/clients/queries'
 import ChatBox from '@/components/chat/ChatBox'
@@ -9,7 +11,8 @@ import BackToSource from '@/components/nav/BackToSource'
 import { aboutItem } from '@/lib/chat/about'
 import { cardChatHref, withFrom } from '@/lib/nav/from'
 import { partyClientId } from '@/lib/vouchers/party'
-import { getVoucher } from '@/lib/vouchers/queries'
+import { getVoucher, listLinkedVouchers } from '@/lib/vouchers/queries'
+import { otherVouchers } from '@/lib/vouchers/related'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
 import { isHttpUrl } from '@/lib/vouchers/warnings'
 
@@ -43,11 +46,16 @@ export default async function VoucherCardPage({ params, searchParams }: { params
   const chatOpen = !archived && searchParams.chat === '1'
   const about = aboutItem(`voucher:${voucher.id}`, { clients: [], treatments: [], vouchers: [voucher] })
   const status = effectiveStatus(voucher.status as VoucherStatus, latest.expiry_date, new Date())
-  const [redeemedClient, kept, clients] = await Promise.all([
+  const [redeemedClient, kept, clients, allVouchers] = await Promise.all([
     voucher.redeemed_client_id ? getClient(voucher.redeemed_client_id) : null,
     voucher.duplicate_of ? getVoucher(voucher.duplicate_of) : null,
     listClients(),
+    listLinkedVouchers(),
   ])
+  const sameParty = (role: 'payer' | 'receiver') => otherVouchers(allVouchers, voucher.id, role, {
+    name: role === 'payer' ? shown.payer_name : shown.receiver_name,
+    clientId: role === 'payer' ? shown.payer_client_id : shown.receiver_client_id,
+  }, clients)
 
   const party = (name: string | null, clientId: string | null) => {
     const id = partyClientId(name, clientId, clients)
@@ -90,9 +98,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         <div className="flex flex-wrap gap-2">
           {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
           {!archived && (
-            <Link href={`/admin/vouchers/${voucher.id}/new-version`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-              עדכון השובר
-            </Link>
+            <EditButton href={`/admin/vouchers/${voucher.id}/new-version`} label="עדכון השובר" />
           )}
           <VoucherStatusButtons id={voucher.id} status={voucher.status as VoucherStatus} archived={archived} />
         </div>
@@ -101,10 +107,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
       {chatOpen && about && <ChatBox about={about} title={`שאלות על ${about.label}`} source={here} />}
 
       {/* Sharing is a later-version feature; the placeholders show where it will live */}
-      <div className="flex flex-wrap gap-2">
-        <ComingSoon label="שיתוף בדוא״ל" className="gap-3" />
-        <ComingSoon label="שיתוף בוואטסאפ" className="gap-3" />
-      </div>
+      <ShareIcons />
 
       <VoucherVersions voucherId={voucher.id} versions={versions} selected={shown.version} />
       {shown.version !== latest.version && (
@@ -137,6 +140,9 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           כפול של <Link2 href={withFrom(`/admin/vouchers/${kept.voucher.id}`, here)}>{kept.voucher.voucher_number}</Link2>
         </p>
       )}
+
+      <OtherVouchers title="שוברים נוספים שהזמינה" rows={sameParty('payer')} show="receiver" source={here} />
+      <OtherVouchers title="שוברים נוספים שקיבלה" rows={sameParty('receiver')} show="payer" source={here} />
     </div>
   )
 }

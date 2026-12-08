@@ -1,14 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { exportClientRows } from '@/lib/actions/clients'
-import { exportColumns } from '@/lib/clients/export'
-import { buildXlsx } from '@/lib/export/xlsx'
+import { buildXlsx, type XlsxCell, type XlsxColumn } from '@/lib/export/xlsx'
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
-/** Excel icon button: downloads every client that is not archived as an .xlsx file built in the browser. */
-export default function ExportClientsButton() {
+/** Excel icon button: asks the server for the rows and builds the .xlsx file in the browser. */
+export default function ExportButton({ load, columns, sheetName, filePrefix }: {
+  load: () => Promise<{ ok: true; rows: XlsxCell[][] } | { ok: false }>
+  columns: XlsxColumn[]
+  sheetName: string
+  filePrefix: string
+}) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -16,16 +19,16 @@ export default function ExportClientsButton() {
     setBusy(true)
     setFailed(false)
     try {
-      const result = await exportClientRows()
+      const result = await load()
       if (!result.ok) return setFailed(true)
-      const file = buildXlsx({ sheetName: 'לקוחות', columns: exportColumns, rows: result.rows })
+      const file = buildXlsx({ sheetName, columns, rows: result.rows })
       // Copied into a plain ArrayBuffer, which is what Blob accepts
       const bytes = new ArrayBuffer(file.byteLength)
       new Uint8Array(bytes).set(file)
       const url = URL.createObjectURL(new Blob([bytes], { type: XLSX_TYPE }))
       const link = document.createElement('a')
       link.href = url
-      link.download = `clients-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date())}.xlsx`
+      link.download = `${filePrefix}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date())}.xlsx`
       link.click()
       // Revoking at once can cancel the download in some browsers
       setTimeout(() => URL.revokeObjectURL(url), 10_000)

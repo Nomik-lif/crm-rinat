@@ -2,13 +2,15 @@ import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { ExpandableField } from '@/components/ui/ExpandableText'
+import OtherTreatments from '@/components/treatments/OtherTreatments'
+import EditButton from '@/components/ui/EditButton'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
 import ChatBox from '@/components/chat/ChatBox'
 import BackToSource from '@/components/nav/BackToSource'
 import { aboutItem } from '@/lib/chat/about'
 import { cardChatHref, withFrom } from '@/lib/nav/from'
 import { getClient } from '@/lib/clients/queries'
-import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
+import { getTreatment, listTreatments, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
 import { getVoucherRow } from '@/lib/vouchers/queries'
 
@@ -22,9 +24,10 @@ export default async function TreatmentCardPage({ params, searchParams }: { para
   const [client, treatment] = await Promise.all([getClient(params.id), getTreatment(params.id, params.treatmentId)])
   if (!client || !treatment) notFound()
 
-  const [types, voucher] = await Promise.all([
+  const [types, voucher, history] = await Promise.all([
     listTreatmentTypes(),
     treatment.voucher_id ? getVoucherRow(treatment.voucher_id) : null,
+    listTreatments(client.id),
   ])
   const typeName = types.find((t) => t.id === treatment.treatment_type_id)?.name ?? '—'
   const archived = treatment.deleted_at !== null
@@ -71,9 +74,7 @@ export default async function TreatmentCardPage({ params, searchParams }: { para
           <div className="flex gap-2">
             {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
             {!archived && (
-              <Link href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-                עריכה
-              </Link>
+              <EditButton href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} />
             )}
             <ArchiveTreatmentButtons clientId={client.id} id={treatment.id} archived={archived} />
           </div>
@@ -101,6 +102,8 @@ export default async function TreatmentCardPage({ params, searchParams }: { para
           שולם בשובר <Link href={withFrom(`/admin/vouchers/${voucher.id}`, here)} dir="ltr" className="text-blue-600 underline">{voucher.voucher_number}</Link>
         </p>
       )}
+
+      <OtherTreatments treatments={history.filter((t) => t.id !== treatment.id)} source={here} />
 
       <div className="grid gap-2 sm:grid-cols-2">
         <ComingSoon label="חבילת טיפולים" />

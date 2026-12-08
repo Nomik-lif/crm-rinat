@@ -1,4 +1,5 @@
 import Link from '@/components/ui/AppLink'
+import Expandable from './Expandable'
 
 export type AlertItem = { key: string; href: string; label: string; detail?: string }
 
@@ -46,14 +47,9 @@ export default function AlertCard({
       </div>
       <Items items={all.slice(0, SHOWN)} />
       {all.length > SHOWN && (
-        <details className="group">
-          {/* The summary stays below the full list when open, so closing is where the reader ends up */}
-          <summary className="mt-2 cursor-pointer list-none text-xs text-blue-600 group-open:mb-1">
-            <span className="group-open:hidden">הרחב ({count})</span>
-            <span className="hidden group-open:inline">צמצם</span>
-          </summary>
+        <Expandable count={count}>
           <Items items={all.slice(SHOWN)} />
-        </details>
+        </Expandable>
       )}
       {footer}
     </section>

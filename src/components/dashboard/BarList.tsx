@@ -1,3 +1,5 @@
+import Expandable from './Expandable'
+
 /**
  * Horizontal bars for a short list of labelled numbers; the biggest value fills the row.
  * With `shown`, rows past that number are folded away and open in place.
@@ -32,13 +34,9 @@ export default function BarList({
     <>
       {list(rows.slice(0, shown))}
       {rows.length > shown && (
-        <details className="group">
-          <summary className="mt-2 cursor-pointer list-none text-xs text-blue-600 group-open:mb-2">
-            <span className="group-open:hidden">הרחב ({rows.length})</span>
-            <span className="hidden group-open:inline">צמצם</span>
-          </summary>
-          {list(rows.slice(shown))}
-        </details>
+        <Expandable count={rows.length}>
+          <div className="mt-2">{list(rows.slice(shown))}</div>
+        </Expandable>
       )}
     </>
   )

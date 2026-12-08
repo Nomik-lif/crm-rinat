@@ -4,6 +4,7 @@ import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
+import EditButton from '@/components/ui/EditButton'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
@@ -86,11 +87,22 @@ export default async function ClientCardPage({ params, searchParams }: { params:
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-gray-900">👥 {client.first_name} {client.last_name}</h1>
+          {/* Profile pictures are a later-version feature; this is where one will sit */}
+          <span
+            title="תמונת פרופיל — בקרוב"
+            aria-label="תמונת פרופיל (בקרוב)"
+            aria-disabled="true"
+            className="flex h-14 w-14 shrink-0 cursor-not-allowed select-none items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-300"
+          >
+            <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden="true">
+              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z" />
+            </svg>
+          </span>
+          <h1 className="text-2xl font-bold text-gray-900">{client.first_name} {client.last_name}</h1>
           <span className="text-sm text-gray-400">#{client.client_number}</span>
           {archived && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
           {client.import_source && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">יובאה</span>}
-          {!client.phone && !client.import_source && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}
+          {!client.phone && !client.phone2 && !client.import_source && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">חסר טלפון</span>}
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Printing the card is a later-version feature */}
@@ -106,9 +118,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
           </span>
           {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
           {!archived && (
-            <Link href={`/admin/clients/${client.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
-              עריכה
-            </Link>
+            <EditButton href={`/admin/clients/${client.id}/edit`} />
           )}
           <ConfirmArchiveButtons id={client.id} archived={archived} />
         </div>
@@ -118,7 +128,8 @@ export default async function ClientCardPage({ params, searchParams }: { params:
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
         <Field label="שמות נוספים" value={client.alternative_names.join(', ') || null} />
-        <Field label="טלפון" value={<PhoneValue phone={client.phone} />} />
+        <Field label="טלפון" value={client.phone && <PhoneValue phone={client.phone} />} />
+        <Field label="טלפון נוסף" value={client.phone2 && <PhoneValue phone={client.phone2} />} />
         <Field
           label="דוא״ל"
           value={
@@ -169,7 +180,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
             {forecast && !archived ? `${formatDate(`${forecast.expected}T12:00:00Z`)}${lateDays > 0 ? ` (באיחור ${lateDays} ימים)` : ''}` : 'בקרוב...'}
           </p>
         </div>
-        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
+        {['מקור הפנייה', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
           <ComingSoon key={label} label={label} className="bg-white py-4" />
         ))}
       </div>

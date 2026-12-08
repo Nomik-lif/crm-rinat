@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
 import type { LinkedVoucher } from './client-list'
+import type { VoucherExport } from './export'
 import type { VoucherListRow } from './list'
 import type { VoucherStatus } from './status'
 
@@ -89,6 +90,28 @@ export async function listLinkedVouchers(): Promise<LinkedVoucher[]> {
         ...toListRow(v, latest, v.voucher_versions.length),
         receiver_client_id: latest.receiver_client_id, payer_client_id: latest.payer_client_id, redeemed_client_id: v.redeemed_client_id,
       })
+    }
+    if (data.length < PAGE) return all
+  }
+}
+
+/** The latest version of every voucher with what the Excel export needs. Read in pages. */
+export async function listExportVouchers(): Promise<VoucherExport[]> {
+  const supabase = await createClient()
+  const all: VoucherExport[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('vouchers')
+      .select('*, voucher_versions(*)')
+      .is('deleted_at', null)
+      .order('date_ordered', { ascending: false, nullsFirst: false })
+      .order('id')
+      .range(from, from + PAGE - 1)
+    if (error) throw new Error(error.message)
+    for (const v of data as VoucherWithVersions[]) {
+      const latest = [...v.voucher_versions].sort((a, b) => b.version - a.version)[0]
+      if (!latest) continue
+      all.push({ ...toListRow(v, latest, v.voucher_versions.length), content: latest.content, pdf_url: latest.pdf_url, jpg_url: latest.jpg_url })
     }
     if (data.length < PAGE) return all
   }

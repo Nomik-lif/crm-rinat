@@ -186,6 +186,7 @@ export type Database = {
           marketing_revoked_at: string | null
           notes: string | null
           phone: string | null
+          phone2: string | null
           referral_source: string | null
           related_client_ids: string[] | null
           special_price: number | null
@@ -216,6 +217,7 @@ export type Database = {
           marketing_revoked_at?: string | null
           notes?: string | null
           phone?: string | null
+          phone2?: string | null
           referral_source?: string | null
           related_client_ids?: string[] | null
           special_price?: number | null
@@ -245,6 +247,7 @@ export type Database = {
           marketing_revoked_at?: string | null
           notes?: string | null
           phone?: string | null
+          phone2?: string | null
           referral_source?: string | null
           related_client_ids?: string[] | null
           special_price?: number | null

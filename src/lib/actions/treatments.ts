@@ -3,6 +3,9 @@
 import type { ActionResult } from '@/lib/actions/clients'
 import { getClient } from '@/lib/clients/queries'
 import { createClient } from '@/lib/supabase/server'
+import type { XlsxCell } from '@/lib/export/xlsx'
+import { treatmentRows } from '@/lib/treatments/export'
+import { listExportTreatments } from '@/lib/treatments/queries'
 import { getTreatment } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
 import { parseTreatmentForm, toUpdate, type TreatmentFormValues } from '@/lib/treatments/validation'
@@ -135,4 +138,11 @@ export async function restoreTreatment(clientId: string, id: string): Promise<Ac
     .not('deleted_at', 'is', null)
     .select('id')
   return error || !data.length ? failed : { ok: true, id: clientId }
+}
+
+/** Rows for the Excel export: signed-in staff only; the file itself is built in the browser. */
+export async function exportTreatmentRows(): Promise<{ ok: true; rows: XlsxCell[][] } | { ok: false }> {
+  const { user } = await session()
+  if (!user) return { ok: false }
+  return { ok: true, rows: treatmentRows(await listExportTreatments()) }
 }

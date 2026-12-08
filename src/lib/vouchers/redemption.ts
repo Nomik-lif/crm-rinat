@@ -34,3 +34,11 @@ export function statusChange(
     unlinkTreatment: leavingUsed,
   }
 }
+
+/** The redemption day as shown in lists; imported used vouchers often have none. */
+export function redeemedText(usedAt: string | null): string {
+  const day = usedAt
+    ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(usedAt))
+    : '(חסר)'
+  return `מומש בתאריך: ${day}`
+}

@@ -5,6 +5,7 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 
 ## 1. Before production gets these features
 - [ ] Apply the clients migration (`20261206000001`) and the treatments migration (`20261206000002`).
+- [ ] Apply the second phone migration (`20261208000002`) and the later ones before it, before the code reaches production.
 - [ ] Register staff in `public.users` with role `owner`.
 - [ ] Check whether production has treatment rows with Hebrew payment values; convert them first, or the new constraint fails.
 - [ ] Compare the production schema with the migration files (dev had drifted).

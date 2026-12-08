@@ -7,6 +7,7 @@ export type ClientFormValues = {
   last_name: string
   gender: string
   phone: string
+  phone2: string
   email: string
   birth_daymonth: string
   birth_year: string
@@ -18,13 +19,13 @@ export type ClientFormValues = {
 }
 
 export const emptyClientForm: ClientFormValues = {
-  first_name: '', last_name: '', gender: 'female', phone: '', email: '', birth_daymonth: '',
+  first_name: '', last_name: '', gender: 'female', phone: '', phone2: '', email: '', birth_daymonth: '',
   birth_year: '', address: '', notes: '', special_price: '', alternative_names: '', allow_marketing: false,
 }
 
 export type ClientData = Pick<
   ClientInsert,
-  | 'first_name' | 'last_name' | 'gender' | 'phone' | 'email' | 'birth_daymonth' | 'birth_year'
+  | 'first_name' | 'last_name' | 'gender' | 'phone' | 'phone2' | 'email' | 'birth_daymonth' | 'birth_year'
   | 'address' | 'notes' | 'special_price' | 'alternative_names' | 'allow_marketing'
 >
 
@@ -87,6 +88,7 @@ export function parseClientForm(
       last_name: v.last_name.trim(),
       gender: v.gender,
       phone: text(v.phone),
+      phone2: text(v.phone2),
       email,
       birth_daymonth: dayMonth,
       birth_year: birthYear,
