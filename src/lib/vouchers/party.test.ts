@@ -32,3 +32,24 @@ describe('partyClientId', () => {
   })
   it('is null without a name', () => expect(partyClientId(null, null, clients)).toBeNull())
 })
+
+describe('partyClientId speed', () => {
+  // Cloudflare limits processing time per page: the clients must not be re-read for every voucher
+  it('reads the client names once however many vouchers are matched', () => {
+    let reads = 0
+    const counted = clients.map((c) => ({
+      ...c,
+      get alternative_names() {
+        reads += 1
+        return c.alternative_names
+      },
+    }))
+    reads = 0
+    for (let i = 0; i < 50; i += 1) partyClientId('דנה כץ', null, counted)
+    expect(reads).toBeLessThanOrEqual(counted.length * 2)
+  })
+  it('counts one client once when two of their names read the same', () => {
+    const twice = [client('f', 'גל', 'אור', ['גל אור'])]
+    expect(partyClientId('גל אור', null, twice)).toBe('f')
+  })
+})
