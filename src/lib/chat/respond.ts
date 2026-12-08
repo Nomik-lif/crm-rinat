@@ -343,7 +343,11 @@ function clinicAnswer(req: Request, intent: Intent): Reply {
 }
 
 /** Safety net for a wrong pick by the model: the answer must match words the question actually uses. */
-function checked({ intent, question }: Request): Intent | null {
+function checked({ intent, question, focus, mentions }: Request): Intent | null {
+  // The model does not know whose card we are on, so "is there a voucher?" is settled here
+  const someone = mentions.mentions.length > 0 || focus?.type === 'client' || focus?.type === 'treatment'
+  const oneVoucher = /שובר(?!ים)/.test(question) && !mentions.vouchers.length
+  if (someone && oneVoucher && (intent === 'vouchers_active' || (intent === null && /(^|\s)(יש|האם)\s/.test(question)))) return 'client_vouchers'
   if (intent && /שובר/.test(question) && (NEEDS_CLIENT.includes(intent) || intent === 'previous_treatment')) return 'client_vouchers'
   if (intent === 'client_phone' && !PHONE_WORDS.test(question)) return null
   return intent

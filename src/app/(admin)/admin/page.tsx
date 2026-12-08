@@ -5,7 +5,7 @@ import AlertCard, { type AlertItem } from '@/components/dashboard/AlertCard'
 import BarList from '@/components/dashboard/BarList'
 import { loadDashClients, loadDashTreatments } from '@/lib/dashboard/queries'
 import {
-  averagePrice, busiestTimes, lapsedClients, missingNotesThisWeek, newClientCounts, newVsReturning, overdueClients,
+  averagePrice, busiestTimes, lapsedClients, missingNotesThisWeek, newClientCounts, newVsReturning, returningClients,
   paymentSplit, recentTreatments, voucherStats,
 } from '@/lib/dashboard/insights'
 import {
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
   const birthdays = birthdaysThisWeek(clients, now)
   const noQuestionnaire = missingQuestionnaire(clients)
   const noPhone = missingPhone(clients)
-  const overdue = overdueClients(treatments, clients, now)
+  const returning = returningClients(treatments, clients, now)
   const lapsed = lapsedClients(treatments, clients, now)
   const noNotes = missingNotesThisWeek(treatments, now)
   const payments = paymentSplit(treatments, now)
@@ -80,6 +80,8 @@ export default async function DashboardPage() {
   const voucherItem = (v: (typeof exp.within7)[number]): AlertItem => ({
     key: `${v.id}`, href: `/admin/vouchers/${v.id}`, label: `${v.voucher_number} · ${v.receiver_name ?? '—'}`, detail: `תוקף: ${day(v.expiry_date as string)}`,
   })
+  const returningItems = returning.map((r) =>
+    clientItem(r.client, r.daysLate > 0 ? `איחור ${r.daysLate} ימים` : r.daysLate === 0 ? 'צפויה היום' : `צפויה בעוד ${-r.daysLate} ימים`))
   const treatmentItem = (t: (typeof recent)[number]): AlertItem => ({
     key: t.id, href: `/admin/clients/${t.client_id}/treatments/${t.id}`, label: t.client_name, detail: day(t.treatment_date),
   })
@@ -128,11 +130,10 @@ export default async function DashboardPage() {
             }
           />
           <AlertCard
-            title="מאחרות לביקור הבא"
-            count={overdue.length}
-            items={overdue.slice(0, SHOWN).map((o) => clientItem(o.client, `איחור ${o.daysLate} ימים`))}
-            allHref="/admin/clients"
-            allLabel="לכל הלקוחות"
+            title="צפויות לחזור"
+            count={returning.length}
+            items={returningItems.slice(0, SHOWN)}
+            rest={returningItems.slice(SHOWN)}
           />
           <AlertCard
             title="ימי הולדת השבוע"

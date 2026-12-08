@@ -83,6 +83,15 @@ describe('respond', () => {
     expect(ask('client_phone', 'מה עם דנה לוי').text).toContain('לא הבנתי')
     expect(ask('client_phone', 'יש שובר?', { type: 'client', id: '3' }).text).toContain('לא מצאתי שוברים')
   })
+  it('reads "is there a voucher?" on a client card as being about that client', () => {
+    const card: Focus = { type: 'client', id: '1' }
+    for (const guess of ['vouchers_active', 'client_phone', null] as const) {
+      expect(ask(guess, 'יש שובר?', card).text, String(guess)).toContain('כן, שובר אחד')
+    }
+    // Without anyone in view it stays a question about the clinic
+    expect(ask('vouchers_active', 'כמה שוברים פעילים יש?').text).toContain('שובר פעיל')
+    expect(ask('vouchers_active', 'כמה שוברים פעילים יש?', card).text).toContain('שובר פעיל')
+  })
   it('needs 3 visits for frequency and for the long-absent list', () => {
     const two = { ...data, treatments: [treatment('x', '3', '2026-06-01'), treatment('y', '3', '2026-07-01')] }
     const run = (intent: Intent, q: string) => respond({ question: q, intent, focus: null, mentions: mask(q, two.clients, [], []), data: two, now })

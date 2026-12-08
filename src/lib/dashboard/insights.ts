@@ -70,6 +70,28 @@ export function overdueClients(rows: DashTreatment[], clients: DashClient[], now
   return out.sort((a, b) => a.daysLate - b.daysLate)
 }
 
+const RETURNING_MIN_VISITS = 4
+const SOON_DAYS = 7
+
+/**
+ * The "expected to return" gadget: clients with at least 4 visits whose expected date is within the next
+ * 7 days or has passed. `daysLate` is negative or zero for those still ahead. Nearest first.
+ */
+export function returningClients(rows: DashTreatment[], clients: DashClient[], now: Date) {
+  const today = jerusalemToday(now)
+  const live = liveById(clients)
+  const out: { client: DashClient; expected: string; daysLate: number }[] = []
+  datesByClient(rows).forEach((dates, id) => {
+    const client = live.get(id)
+    // Two treatments on one day are one visit
+    const f = client && forecastNextVisit(Array.from(new Set(dates)), RETURNING_MIN_VISITS)
+    if (!client || !f || daysBetween(f.lastVisit, today) > GONE_AFTER_DAYS) return
+    const daysLate = daysBetween(f.expected, today)
+    if (daysLate >= -SOON_DAYS) out.push({ client, expected: f.expected, daysLate })
+  })
+  return out.sort((a, b) => a.daysLate - b.daysLate)
+}
+
 /** Active clients whose last treatment was 3 to 6 months ago: a "bring back" list. */
 export function lapsedClients(rows: DashTreatment[], clients: DashClient[], now: Date, minVisits = 1) {
   const today = jerusalemToday(now)
