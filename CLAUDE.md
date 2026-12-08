@@ -75,7 +75,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
   2. Birthdays this week
   3. Missing medical questionnaire
   4. Incomplete client card (mandatory fields missing)
-- Query Chatbot — **minimal**: 4 pre-defined query types against pre-defined Views only
+- Query Chatbot — read only, on the Control Panel: the fixed question types in `src/lib/chat/intents.ts`
 - Basic reports: income by month, treatments by type, active vouchers count
 
 ### 🔲 DB ONLY — tables in Supabase, no UI in MVP
@@ -146,7 +146,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 
 ## 10. AI Agent Rules (for when agents are built)
 
-- Query Chatbot (MVP): reads pre-defined Views only — `v_client_summary`, `v_monthly_income`, `v_active_vouchers`, `v_birthdays_this_week`. No free SQL, no direct table access.
+- Query Chatbot (MVP): the model only picks a question type; fixed code reads the data and writes the answer. Names and voucher numbers are masked before the model call. No free SQL, no writes, never treatment summaries/notes or medical data. Design: `docs/superpowers/specs/2026-12-08-chatbot-design.md`. Before changing the model or prompt, re-run the questions in `src/lib/chat/hebrew-cases.json` (pass: 90%).
 - Data entry agents: always two-stage — preview card → physical button click. Never act on conversational "yes".
 - Idempotency key on every agent write request.
 - `agent_conversations` table: written async after conversation ends. Failure does not block agent actions.

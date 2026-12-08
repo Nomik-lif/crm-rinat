@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
+import { chatHref } from '@/lib/chat/about'
 import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
@@ -60,6 +61,7 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
         </h1>
         {!clientArchived && (
           <div className="flex gap-2">
+            {!archived && <Link href={chatHref('treatment', treatment.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
             {!archived && (
               <Link href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
                 עריכה

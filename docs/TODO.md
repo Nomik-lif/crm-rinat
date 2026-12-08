@@ -39,6 +39,8 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] Roadmap (placeholders on the dashboard): today's appointments (needs the calendar) and receipts/invoices to issue (finance version).
 - [ ] Roadmap (greyed-out placeholders already on screen): share buttons on the voucher card (email, WhatsApp) and a print button on the client card. Full functionality in a later version; details in `docs/PRD.md` section 9.
 
+- [ ] Chatbot: first version built. Try it on DEV with real phrasing; add missed questions to `src/lib/chat/hebrew-cases.json`. Later: answers use the feminine form for every client; no appointments, packages or receipts questions until those exist.
+
 ## 2d. Receipt log import, 2026 (ignored for the MVP; pick up when asked)
 - [ ] Three log rows and three used vouchers have no identified client. The names are in `.local/import-gaps.md` (git-ignored).
 - [ ] Money from voucher sales is not part of the income figures (only treatments are counted).

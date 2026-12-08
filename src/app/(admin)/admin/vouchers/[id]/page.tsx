@@ -4,6 +4,7 @@ import ComingSoon from '@/components/admin/ComingSoon'
 import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
 import VoucherVersions from '@/components/vouchers/VoucherVersions'
 import { getClient, listClients } from '@/lib/clients/queries'
+import { chatHref } from '@/lib/chat/about'
 import { partyClientId } from '@/lib/vouchers/party'
 import { getVoucher } from '@/lib/vouchers/queries'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
@@ -76,6 +77,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>
         <div className="flex flex-wrap gap-2">
+          {!archived && <Link href={chatHref('voucher', voucher.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
           {!archived && (
             <Link href={`/admin/vouchers/${voucher.id}/new-version`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
               עדכון השובר
