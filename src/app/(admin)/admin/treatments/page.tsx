@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import TreatmentList from '@/components/treatments/TreatmentList'
 import { listAllTreatments, listTreatmentTypes } from '@/lib/treatments/queries'
 

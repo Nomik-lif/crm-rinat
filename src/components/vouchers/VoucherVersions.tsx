@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import type { VoucherVersionRow } from '@/lib/vouchers/queries'
 
 const when = (iso: string) =>

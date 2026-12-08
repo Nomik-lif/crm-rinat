@@ -1,9 +1,10 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import VoucherStatusButtons from '@/components/vouchers/VoucherStatusButtons'
 import VoucherVersions from '@/components/vouchers/VoucherVersions'
-import { getClient } from '@/lib/clients/queries'
+import { getClient, listClients } from '@/lib/clients/queries'
+import { partyClientId } from '@/lib/vouchers/party'
 import { getVoucher } from '@/lib/vouchers/queries'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
 import { isHttpUrl } from '@/lib/vouchers/warnings'
@@ -35,13 +36,16 @@ export default async function VoucherCardPage({ params, searchParams }: { params
 
   const archived = voucher.deleted_at !== null
   const status = effectiveStatus(voucher.status as VoucherStatus, latest.expiry_date, new Date())
-  const [redeemedClient, kept] = await Promise.all([
+  const [redeemedClient, kept, clients] = await Promise.all([
     voucher.redeemed_client_id ? getClient(voucher.redeemed_client_id) : null,
     voucher.duplicate_of ? getVoucher(voucher.duplicate_of) : null,
+    listClients(),
   ])
 
-  const party = (name: string | null, clientId: string | null) =>
-    name ? (clientId ? <Link2 href={`/admin/clients/${clientId}`}>{name}</Link2> : name) : '—'
+  const party = (name: string | null, clientId: string | null) => {
+    const id = partyClientId(name, clientId, clients)
+    return name ? (id ? <Link2 href={`/admin/clients/${id}`}>{name}</Link2> : name) : '—'
+  }
 
   const details: [string, React.ReactNode, boolean?][] = [
     ['למי (מקבל/ת)', party(shown.receiver_name, shown.receiver_client_id)],
@@ -74,7 +78,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         <div className="flex flex-wrap gap-2">
           {!archived && (
             <Link href={`/admin/vouchers/${voucher.id}/new-version`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-              גרסה חדשה
+              עדכון השובר
             </Link>
           )}
           <VoucherStatusButtons id={voucher.id} status={voucher.status as VoucherStatus} archived={archived} />

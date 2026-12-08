@@ -10,7 +10,6 @@ export type DashClient = {
   last_name: string
   phone: string | null
   birth_daymonth: string | null
-  is_active: boolean
   deleted_at: string | null
   has_questionnaire: boolean
 }
@@ -32,8 +31,8 @@ export type DashTreatment = {
 /** Test clients are named with the XXX_ prefix and stay out of every number and alert. */
 export const isTestClient = (c: { first_name: string }) => c.first_name.startsWith('XXX_')
 
-/** A client who should appear in alerts: real, active and not archived. */
-const isLiveClient = (c: DashClient) => !c.deleted_at && c.is_active && !isTestClient(c)
+/** A client who should appear in alerts: real and not archived. */
+const isLiveClient = (c: DashClient) => !c.deleted_at && !isTestClient(c)
 
 const DAY = 86_400_000
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -60,11 +59,11 @@ export function birthdaysThisWeek(clients: DashClient[], now: Date): DashClient[
 
 // Imported records may lack details by nature, so they raise no missing-detail reminders
 
-/** Active real clients with no phone number (the card cannot be reached or messaged). */
+/** Real clients with no phone number (the card cannot be reached or messaged). */
 export const missingPhone = (clients: DashClient[]): DashClient[] =>
   clients.filter((c) => isLiveClient(c) && !c.import_source && !(c.phone ?? '').trim())
 
-/** Active real clients with no medical questionnaire on file. */
+/** Real clients with no medical questionnaire on file. */
 export const missingQuestionnaire = (clients: DashClient[]): DashClient[] =>
   clients.filter((c) => isLiveClient(c) && !c.import_source && !c.has_questionnaire)
 

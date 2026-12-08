@@ -10,7 +10,7 @@ const now = new Date('2026-12-06T10:00:00Z') // Sunday
 
 const client = (over: Partial<DashClient> = {}): DashClient => ({
   created_at: '2026-01-01T00:00:00Z', id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '050', birth_daymonth: null,
-  is_active: true, deleted_at: null, has_questionnaire: true, import_source: null, ...over,
+  deleted_at: null, has_questionnaire: true, import_source: null, ...over,
 })
 const visit = (date: string, over: Partial<DashTreatment> = {}): DashTreatment => ({
   id: `t-${date}`, client_id: 'c1', client_name: 'דנה לוי', notes: 'x', treatment_date: `${date}T09:00:00Z`, price: 250,
@@ -51,10 +51,9 @@ describe('overdueClients', () => {
     expect(overdueClients(visits(long), [client()], new Date('2026-11-05T10:00:00Z'))).toHaveLength(0)
     expect(overdueClients(visits(long), [client()], new Date('2026-11-10T10:00:00Z'))).toHaveLength(1)
   })
-  it('ignores clients with fewer than three visits, archived, inactive, test clients, and long-gone ones', () => {
+  it('ignores clients with fewer than three visits, archived, test clients, and long-gone ones', () => {
     expect(overdueClients(visits(['2026-08-01', '2026-08-29']), [client()], now)).toHaveLength(0)
     expect(overdueClients(visits(base), [client({ deleted_at: '2026-01-01T00:00:00Z' })], now)).toHaveLength(0)
-    expect(overdueClients(visits(base), [client({ is_active: false })], now)).toHaveLength(0)
     expect(overdueClients(visits(base), [client({ first_name: 'XXX_t' })], now)).toHaveLength(0)
     expect(overdueClients(visits(['2024-01-01', '2024-01-29', '2024-02-26']), [client()], now)).toHaveLength(0)
   })

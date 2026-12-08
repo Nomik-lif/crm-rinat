@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
 import type { TreatmentWithType } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'

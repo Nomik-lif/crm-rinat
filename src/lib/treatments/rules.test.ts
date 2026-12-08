@@ -30,9 +30,8 @@ describe('treatment rules', () => {
     expect(dateWarning('2026-12-07T12:01', now)).toBeTruthy()
     expect(dateWarning('', now)).toBeNull()
   })
-  it('blocks inactive and archived clients', () => {
-    expect(addBlockReason({ is_active: true, deleted_at: null })).toBeNull()
-    expect(addBlockReason({ is_active: false, deleted_at: null })).toBe('לקוחה לא פעילה')
-    expect(addBlockReason({ is_active: true, deleted_at: '2026-01-01' })).toBe('הלקוחה בארכיון')
+  it('blocks archived clients only', () => {
+    expect(addBlockReason({ deleted_at: null })).toBeNull()
+    expect(addBlockReason({ deleted_at: '2026-01-01' })).toBe('הלקוחה בארכיון')
   })
 })

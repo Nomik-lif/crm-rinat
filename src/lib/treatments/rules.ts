@@ -49,7 +49,6 @@ export function dateWarning(local: string, now: Date): string | null {
 }
 
 /** Why a new treatment may not be added for this client, or null when it may. */
-export function addBlockReason(client: { is_active: boolean; deleted_at: string | null }): string | null {
-  if (client.deleted_at) return 'הלקוחה בארכיון'
-  return client.is_active ? null : 'לקוחה לא פעילה'
+export function addBlockReason(client: { deleted_at: string | null }): string | null {
+  return client.deleted_at ? 'הלקוחה בארכיון' : null
 }

@@ -1,13 +1,13 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
 import { filterClients, type ClientSummary } from '@/lib/clients/search'
 
 /** Search among active clients to choose who a new treatment is for. */
 export default function ClientPicker({ clients }: { clients: ClientSummary[] }) {
   const [q, setQ] = useState('')
-  const shown = filterClients(clients, { q, includeInactive: false, includeArchived: false })
+  const shown = filterClients(clients, { q, includeArchived: false })
 
   return (
     <div className="space-y-4">

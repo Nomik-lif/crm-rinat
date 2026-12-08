@@ -90,7 +90,7 @@ export async function archiveClient(id: string, reason: string): Promise<ActionR
   return error || !data.length ? failed : done(id)
 }
 
-/** Clears the soft-delete fields; the active/inactive setting is left as it was. */
+/** Clears the soft-delete fields. */
 export async function restoreClient(id: string): Promise<ActionResult> {
   const { supabase, user } = await session()
   if (!user) return failed

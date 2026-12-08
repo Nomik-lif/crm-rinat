@@ -15,18 +15,17 @@ export type ClientFormValues = {
   special_price: string
   alternative_names: string
   allow_marketing: boolean
-  is_active: boolean
 }
 
 export const emptyClientForm: ClientFormValues = {
   first_name: '', last_name: '', gender: 'female', phone: '', email: '', birth_daymonth: '',
-  birth_year: '', address: '', notes: '', special_price: '', alternative_names: '', allow_marketing: false, is_active: true,
+  birth_year: '', address: '', notes: '', special_price: '', alternative_names: '', allow_marketing: false,
 }
 
 export type ClientData = Pick<
   ClientInsert,
   | 'first_name' | 'last_name' | 'gender' | 'phone' | 'email' | 'birth_daymonth' | 'birth_year'
-  | 'address' | 'notes' | 'special_price' | 'alternative_names' | 'allow_marketing' | 'is_active'
+  | 'address' | 'notes' | 'special_price' | 'alternative_names' | 'allow_marketing'
 >
 
 export type ClientFormErrors = Partial<Record<keyof ClientFormValues, string>>
@@ -96,7 +95,6 @@ export function parseClientForm(
       special_price: priceText ? Number(priceText) : null,
       alternative_names: splitNames(v.alternative_names),
       allow_marketing: v.allow_marketing,
-      is_active: v.is_active,
     },
   }
 }

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import Logo from '@/components/brand/Logo'
 
 export default function Home() {

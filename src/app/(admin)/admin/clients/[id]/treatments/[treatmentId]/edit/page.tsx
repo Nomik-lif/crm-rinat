@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { notFound, redirect } from 'next/navigation'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
 import TreatmentForm from '@/components/treatments/TreatmentForm'

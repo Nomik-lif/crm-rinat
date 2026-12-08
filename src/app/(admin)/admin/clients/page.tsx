@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import ClientList from '@/components/clients/ClientList'
 import ExportClientsButton from '@/components/clients/ExportClientsButton'
 import { lastTreatmentDates, listClients } from '@/lib/clients/queries'

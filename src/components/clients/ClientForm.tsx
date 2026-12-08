@@ -1,16 +1,15 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { ExpandableTextarea } from '@/components/ui/ExpandableText'
 import { createClientRecord, findSimilarClients, updateClientRecord } from '@/lib/actions/clients'
-import { inactiveLabel } from '@/lib/clients/labels'
 import { samePhone, type ClientSummary } from '@/lib/clients/search'
 import type { ClientFormValues } from '@/lib/clients/validation'
 
-type TextKey = Exclude<keyof ClientFormValues, 'allow_marketing' | 'is_active'>
+type TextKey = Exclude<keyof ClientFormValues, 'allow_marketing'>
 
 const baseInput = 'w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
 const inputClass = `${baseInput} border-gray-300 bg-white`
@@ -107,12 +106,6 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         <input type="checkbox" checked={values.allow_marketing} onChange={(e) => set('allow_marketing', e.target.checked)} />
         אישור לקבלת דיוור שיווקי
       </label>
-      {id && (
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={values.is_active} onChange={(e) => set('is_active', e.target.checked)} />
-          {values.gender === 'male' ? 'לקוח פעיל' : 'לקוחה פעילה'}
-        </label>
-      )}
 
       {similar.length > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -124,7 +117,6 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
                 <Link href={`/admin/clients/${c.id}`} target="_blank" className="underline">
                   {c.first_name} {c.last_name} (#{c.client_number})
                 </Link>
-                {!c.is_active && ` · ${inactiveLabel(c.gender)}`}
                 {c.deleted_at && ' · בארכיון'}
               </li>
             ))}

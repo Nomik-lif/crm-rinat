@@ -10,7 +10,7 @@ const now = new Date('2026-12-06T10:00:00Z')
 
 const client = (over: Partial<DashClient>): DashClient => ({
   created_at: '2026-01-01T00:00:00Z', id: 'c1', first_name: 'דנה', last_name: 'לוי', phone: '0501234567', birth_daymonth: null,
-  is_active: true, deleted_at: null, has_questionnaire: true, import_source: null, ...over,
+  deleted_at: null, has_questionnaire: true, import_source: null, ...over,
 })
 
 describe('isTestClient', () => {
@@ -29,11 +29,11 @@ describe('birthdaysThisWeek', () => {
     )
     expect(list.map((c) => c.id)).toEqual(['b', 'a'])
   })
-  it('skips archived, inactive and test clients and clients without a birthday', () => {
+  it('skips archived and test clients and clients without a birthday', () => {
     const list = birthdaysThisWeek(
       [
         client({ id: 'a', birth_daymonth: '06/12', deleted_at: '2026-01-01T00:00:00Z' }),
-        client({ id: 'b', birth_daymonth: '06/12', is_active: false }),
+        client({ id: 'b', birth_daymonth: '06/12', deleted_at: '2026-01-01' }),
         client({ id: 'c', birth_daymonth: '06/12', first_name: 'XXX_x' }),
         client({ id: 'd', birth_daymonth: null }),
         client({ id: 'e', birth_daymonth: '07/12' }),
