@@ -198,7 +198,7 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 - Dashboard: KPIs and four alerts.
 - Basic reports: income by month, treatments by type, active vouchers.
 - Query chatbot: four fixed queries on views.
-- Public website: about, services, contact; the login button on the home page moves into its header.
+- Public website (built 2026-12-08): one page with shortcuts, treatments, about, location, gift voucher and contact; the admin login button is in its header. The email address is shown only after a tap, against harvesting bots.
 - Exclude `XXX_` test clients from reports, alerts and statistics.
 
 **Next versions**

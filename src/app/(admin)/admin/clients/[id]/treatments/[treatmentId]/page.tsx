@@ -72,7 +72,7 @@ export default async function TreatmentCardPage({ params, searchParams }: { para
         </h1>
         {!clientArchived && (
           <div className="flex gap-2">
-            {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>❓</Link>}
+            {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title={about?.tooltip} aria-label={about?.tooltip} aria-expanded={chatOpen}>❓</Link>}
             {!archived && (
               <EditButton href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} />
             )}

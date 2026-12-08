@@ -10,6 +10,13 @@
   box-sizing: border-box;
 }
 
+/* The public page's shortcuts glide to their section */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   font-family: var(--font-heebo), sans-serif;
   direction: rtl;

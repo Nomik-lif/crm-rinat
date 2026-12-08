@@ -116,7 +116,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
               <path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z" />
             </svg>
           </span>
-          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>❓</Link>}
+          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title={about?.tooltip} aria-label={about?.tooltip} aria-expanded={chatOpen}>❓</Link>}
           {!archived && (
             <EditButton href={`/admin/clients/${client.id}/edit`} />
           )}
@@ -175,7 +175,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-gray-100 bg-white px-4 py-3">
-          <p className="text-xs text-gray-500">ביקור צפוי הבא (תחזית)</p>
+          <p className="text-xs text-gray-500">{forecast && !archived ? '💡 ' : ''}ביקור צפוי הבא (תחזית)</p>
           <p className="text-sm text-gray-900">
             {forecast && !archived ? `${formatDate(`${forecast.expected}T12:00:00Z`)}${lateDays > 0 ? ` (לפני ${lateDays} ימים)` : ''}` : 'בקרוב...'}
           </p>

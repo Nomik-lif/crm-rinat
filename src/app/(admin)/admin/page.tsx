@@ -128,7 +128,7 @@ export default async function DashboardPage() {
             }
           />
           <AlertCard
-            title="צפויות לחזור"
+            title="💡 צפויות לחזור"
             count={returning.length}
             items={returningItems}
           />

@@ -1,7 +1,7 @@
 import Link from '@/components/ui/AppLink'
 import { withFrom } from '@/lib/nav/from'
 import type { VoucherListRow } from '@/lib/vouchers/list'
-import { effectiveStatus, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { effectiveStatus, showsExpiry, statusColors, statusLabels } from '@/lib/vouchers/status'
 
 const day = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(`${iso}T12:00:00Z`)) : '—'
@@ -32,7 +32,7 @@ export default function OtherVouchers({ title, rows, show, source }: {
                     {show === 'receiver' ? `למי: ${v.receiver_name ?? '—'}` : `ממי: ${v.payer_name ?? '—'}`}
                   </span>
                   <span className={`rounded-full px-2 py-0.5 text-xs ${statusColors[status]}`}>{statusLabels[status]}</span>
-                  {status !== 'used' && <span className="text-xs text-gray-600">תוקף: {day(v.expiry_date)}</span>}
+                  {showsExpiry(status) && <span className="text-xs text-gray-600">תוקף: {day(v.expiry_date)}</span>}
                   {v.deleted_at && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
                 </Link>
               </li>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effectiveStatus, statusLabels } from './status'
+import { effectiveStatus, showsExpiry, statusLabels } from './status'
 
 // 2026-12-06 12:00 in Jerusalem (10:00 UTC)
 const now = new Date('2026-12-06T10:00:00Z')
@@ -30,5 +30,15 @@ describe('statusLabels', () => {
     expect(statusLabels).toEqual({
       new: 'זמין', used: 'נוצל', cancelled: 'בוטל', duplicate: 'כפול', outdated: 'פג תוקף',
     })
+  })
+})
+
+describe('showsExpiry', () => {
+  it('is for vouchers that can still be, or could have been, redeemed', () => {
+    expect([showsExpiry('new'), showsExpiry('outdated')]).toEqual([true, true])
+  })
+
+  it('is not for used, cancelled or duplicate vouchers', () => {
+    expect([showsExpiry('used'), showsExpiry('cancelled'), showsExpiry('duplicate')]).toEqual([false, false, false])
   })
 })
