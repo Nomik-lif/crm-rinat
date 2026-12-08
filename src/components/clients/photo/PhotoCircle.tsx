@@ -1,7 +1,7 @@
 /** A round thumbnail, or a grey silhouette when there is no picture (yet). */
 export default function PhotoCircle({ url, className }: { url: string | undefined; className: string }) {
   return (
-    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${url ? '' : 'border border-dashed border-gray-300 text-gray-300'} ${className}`}>
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${url ? '' : 'border border-dashed border-gray-300 bg-white text-gray-300'} ${className}`}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- private, short-lived link; no server image processing
         <img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />

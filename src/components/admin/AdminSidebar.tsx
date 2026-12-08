@@ -11,8 +11,8 @@ const navItems = [
   { href: '/admin', label: 'לוח בקרה', icon: '📊' },
   { href: '/admin/clients', label: 'לקוחות', icon: '👥' },
   { href: '/admin/treatments', label: 'היסטוריית טיפולים', icon: '💆' },
-  { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
   { href: '/admin/vouchers', label: 'שוברים', icon: '🎟️' },
+  { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
 ]
 
 const comingSoon = ['📦 חבילות', '📈 דוחות', '📅 יומן']

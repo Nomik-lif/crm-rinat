@@ -1,3 +1,4 @@
+import ClientPhoto from '@/components/clients/photo/ClientPhoto'
 import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import EditButton from '@/components/ui/EditButton'
@@ -58,14 +59,21 @@ export default async function VoucherCardPage({ params, searchParams }: { params
   const redeemedIn = voucher.redeemed_client_id && voucher.treatment_id
     ? await getTreatment(voucher.redeemed_client_id, voucher.treatment_id)
     : null
-  const sameParty = (role: 'payer' | 'receiver') => otherVouchers(allVouchers, voucher.id, role, {
+  const sameParty = (role: 'payer' | 'receiver') => otherVouchers(allVouchers, voucher.id, {
     name: role === 'payer' ? shown.payer_name : shown.receiver_name,
     clientId: role === 'payer' ? shown.payer_client_id : shown.receiver_client_id,
   }, clients)
 
   const party = (name: string | null, clientId: string | null) => {
     const id = partyClientId(name, clientId, clients)
-    return name ? (id ? <Link2 href={withFrom(`/admin/clients/${id}`, here)}>{name}</Link2> : name) : '—'
+    if (!name) return '—'
+    if (!id) return name
+    return (
+      <span className="flex items-center gap-2">
+        <Link2 href={withFrom(`/admin/clients/${id}`, here)}>{name}</Link2>
+        <ClientPhoto clientId={id} token={clients.find((c) => c.id === id)?.photo_token} name={name} />
+      </span>
+    )
   }
 
   const details: [string, React.ReactNode, boolean?][] = [
@@ -146,8 +154,8 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         </p>
       )}
 
-      <OtherVouchers title="שוברים נוספים שהזמינה" rows={sameParty('payer')} show="receiver" source={here} />
-      <OtherVouchers title="שוברים נוספים שקיבלה" rows={sameParty('receiver')} show="payer" source={here} />
+      <OtherVouchers title="שוברים נוספים של המזמינה" rows={sameParty('payer')} source={here} />
+      <OtherVouchers title="שוברים נוספים של המקבלת" rows={sameParty('receiver')} source={here} />
     </div>
   )
 }
