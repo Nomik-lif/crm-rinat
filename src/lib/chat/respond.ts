@@ -47,6 +47,9 @@ const reply = (text: string, extra: Partial<Reply> = {}): Reply =>
   ({ text, lines: [], links: [], suggestions: [], choices: [], focus: null, ...extra })
 
 const SHOWN = 8
+/** Visits needed before the bot talks about a client's habits. */
+const MIN_VISITS = 3
+const PHONE_WORDS = /טלפון|מספר|נייד|פלאפון|פלפון|להתקשר|מתקשר/
 const DAY = 86_400_000
 const dmy = (iso: string) => iso.slice(0, 10).split('-').reverse().map(Number).join('/')
 const dayOf = (iso: string) => jerusalemToday(new Date(iso))
@@ -100,12 +103,21 @@ function resolveClient({ focus, mentions, data }: Request): Resolved {
 }
 
 /** One line per voucher: number, receiver and where it stands. */
-function voucherLine(v: ChatVoucher, now: Date) {
+function voucherLine(v: ChatVoucher, now: Date, about?: { id: string; clients: ChatClient[] }) {
   const status = effectiveStatus(v.status, v.expiry_date, now)
-  const detail = status === 'used' && v.used_at ? `נוצל ב-${date(v.used_at)}`
+  const detail = status === 'used' ? (v.used_at ? `נוצל ב-${date(v.used_at)}` : 'נוצל (תאריך לא ידוע)')
     : status === 'new' && v.expiry_date ? `טרם נוצל, בתוקף עד ${dmy(v.expiry_date)}`
     : statusLabels[status]
-  return { text: `שובר ${v.voucher_number} · ${v.receiver_name ?? '—'} · ${detail}`, href: voucherHref(v) }
+  // In a list about one client, say who is on the other side of each voucher
+  let other: string | null = v.receiver_name ?? '—'
+  if (about) {
+    const isPayer = partyClientId(v.payer_name, v.payer_client_id, about.clients) === about.id
+    const isReceiver = partyClientId(v.receiver_name, v.receiver_client_id, about.clients) === about.id
+    other = isPayer && !isReceiver ? `עבור ${v.receiver_name ?? '—'}`
+      : !isPayer && v.payer_name ? `מאת ${v.payer_name}`
+      : null
+  }
+  return { text: [`שובר ${v.voucher_number}`, detail, other].filter(Boolean).join(' · '), href: voucherHref(v) }
 }
 
 function vouchersOf(client: ChatClient, { data }: Request): ChatVoucher[] {
@@ -121,7 +133,7 @@ function voucherAnswer(req: Request, intent: 'voucher_parties' | 'voucher_redeem
   const wanted = mentions.vouchers[0]
   const voucher = wanted
     ? data.vouchers.find((v) => v.voucher_number === wanted && !v.deleted_at)
-    : focus?.type === 'voucher' ? data.vouchers.find((v) => v.id === focus.id) : undefined
+    : focus?.type === 'voucher' && !mentions.mentions.length ? data.vouchers.find((v) => v.id === focus.id) : undefined
   if (wanted && !voucher) return reply(`לא מצאתי שובר ${wanted}.`, { suggestions: ['כמה שוברים פעילים יש?', 'אילו שוברים פגים בקרוב?'] })
 
   if (voucher && intent !== 'client_vouchers') {
@@ -149,8 +161,12 @@ function voucherAnswer(req: Request, intent: 'voucher_parties' | 'voucher_redeem
   if (stop) return stop
   if (!client) return reply('על איזה שובר או איזו לקוחה? אפשר לכתוב מספר שובר או שם.')
   const mine = vouchersOf(client, req)
-  return reply(mine.length ? `${mine.length === 1 ? 'שובר אחד קשור' : `${mine.length} שוברים קשורים`} ל${fullName(client)}:` : `לא מצאתי שוברים של ${fullName(client)}.`, {
-    lines: mine.slice(0, SHOWN).map((v) => voucherLine(v, now)),
+  // A yes/no question ("is there a voucher?") gets a yes or a no first
+  const asksIf = /(^|\s)(יש|האם)\s/.test(req.question)
+  const found = `${mine.length === 1 ? 'שובר אחד קשור' : `${mine.length} שוברים קשורים`} ל${fullName(client)}:`
+  const answer = mine.length ? `${asksIf ? 'כן, ' : ''}${found}` : `${asksIf ? 'לא, ' : ''}לא מצאתי שוברים של ${fullName(client)}.`
+  return reply(answer, {
+    lines: mine.slice(0, SHOWN).map((v) => voucherLine(v, now, { id: client.id, clients: data.clients })),
     links: [{ label: 'כרטיס הלקוחה', href: clientHref(client.id) }],
     suggestions: [`מתי ${fullName(client)} הייתה בפעם האחרונה?`],
     focus: { type: 'client', id: client.id },
@@ -201,7 +217,7 @@ function clientAnswer(req: Request, intent: Intent, client: ChatClient): Reply {
       })
     }
     case 'visit_frequency': {
-      if (days.length < 2) return reply(`אין מספיק ביקורים כדי לחשב תדירות ל${name} (יש ביקור אחד).`, base)
+      if (days.length < MIN_VISITS) return reply(`אין מספיק ביקורים כדי לחשב תדירות ל${name} (צריך לפחות ${MIN_VISITS}, יש ${days.length}).`, base)
       const average = Math.round((Date.parse(days[days.length - 1]) - Date.parse(days[0])) / DAY / (days.length - 1))
       return reply(`${name} מגיעה בממוצע כל ${average} ימים (${days.length} ביקורים מאז ${dmy(days[0])}).`,
         { ...base, suggestions: [`מתי ${name} צפוייה לחזור שוב?`] })
@@ -283,7 +299,7 @@ function clinicAnswer(req: Request, intent: Intent): Reply {
         found.map((c) => clientLine(c, c.birth_daymonth ?? '')), ['מי לא הגיעה הרבה זמן?'])
     }
     case 'clients_lapsed': {
-      const found = lapsedClients(data.treatments, data.clients, now)
+      const found = lapsedClients(data.treatments, data.clients, now, MIN_VISITS)
       return list(`${found.length} לקוחות לא הגיעו בין 3 ל-6 חודשים:`, 'אין לקוחות שלא הגיעו בין 3 ל-6 חודשים.',
         found.map((r) => clientLine(r.client, `ביקור אחרון ${dmy(r.lastVisit)}`)), ['מי הייתה אמורה לחזור כבר?'])
     }
@@ -339,8 +355,15 @@ function clinicAnswer(req: Request, intent: Intent): Reply {
   }
 }
 
+/** Safety net for a wrong pick by the model: the answer must match words the question actually uses. */
+function checked({ intent, question }: Request): Intent | null {
+  if (intent && /שובר/.test(question) && (NEEDS_CLIENT.includes(intent) || intent === 'previous_treatment')) return 'client_vouchers'
+  if (intent === 'client_phone' && !PHONE_WORDS.test(question)) return null
+  return intent
+}
+
 export function respond(req: Request): Reply {
-  const { intent } = req
+  const intent = checked(req)
   if (!intent || !(intent in INTENTS)) {
     return reply('לא הבנתי את השאלה. אפשר לנסח אחרת, או לשאול על לקוחה, טיפולים, שוברים או הכנסות.', { suggestions: NOT_UNDERSTOOD })
   }

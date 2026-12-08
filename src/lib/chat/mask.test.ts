@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import cases from './hebrew-cases.json'
+import { INTENTS } from './intents'
 import { mask } from './mask'
 
 const c = (id: string, first_name: string, last_name: string, alternative_names: string[] = []) =>
@@ -37,6 +39,17 @@ describe('mask', () => {
     const shelly = [c('9', 'שלי', 'אדר')]
     expect(mask('מה ההכנסות שלי?', shelly, [], []).mentions).toEqual([])
     expect(mask('מתי שלי אדר הגיעה?', shelly, [], []).masked).toBe('מתי {לקוחה} הגיעה?')
+  })
+  it('does not find a short name inside an everyday word', () => {
+    // Real short names: "שובר" used to be read as the prefix "שו" and the client "בר"
+    const short = ['בר', 'טל', 'שי', 'לב', 'שר', 'רם', 'כץ', 'פן', 'קפ', 'בל'].map((n, i) => c(`s${i}`, n, 'אלמוני'))
+    const questions = [...cases.map((x) => x.q), ...Object.values(INTENTS).map((i) => i.example), 'יש שובר?', 'כל השוברים והשובר', 'לשובר שלי']
+    for (const q of questions) {
+      const plain = q.replace(/\{[^}]*\}/g, '')
+      expect(mask(plain, short, [], []).masked, plain).toBe(plain)
+    }
+    expect(mask('יש לשמרית בן ארי שובר?', [...short, c('m', 'שמרית', 'בן ארי')], [], []).masked).toBe('יש ל{לקוחה} שובר?')
+    expect(mask('כמה שילמה לבר?', short, [], []).masked).toBe('כמה שילמה ל{לקוחה}?')
   })
   it('hides long digit strings such as phone numbers', () => expect(run('של מי 050-1234567?').masked).toBe('של מי {מספר}?'))
 })

@@ -71,13 +71,14 @@ export function overdueClients(rows: DashTreatment[], clients: DashClient[], now
 }
 
 /** Active clients whose last treatment was 3 to 6 months ago: a "bring back" list. */
-export function lapsedClients(rows: DashTreatment[], clients: DashClient[], now: Date) {
+export function lapsedClients(rows: DashTreatment[], clients: DashClient[], now: Date, minVisits = 1) {
   const today = jerusalemToday(now)
   const live = liveById(clients)
   const out: { client: DashClient; lastVisit: string; daysSince: number }[] = []
   datesByClient(rows).forEach((dates, id) => {
     const client = live.get(id)
-    if (!client) return
+    // Two treatments on one day are one visit
+    if (!client || new Set(dates).size < minVisits) return
     const lastVisit = dates[dates.length - 1]
     const daysSince = daysBetween(lastVisit, today)
     if (daysSince >= 90 && daysSince <= 180) out.push({ client, lastVisit, daysSince })
