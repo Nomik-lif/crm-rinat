@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import ComingSoon from '@/components/admin/ComingSoon'
 import AlertCard, { type AlertItem } from '@/components/dashboard/AlertCard'
 import BarList from '@/components/dashboard/BarList'

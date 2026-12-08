@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'

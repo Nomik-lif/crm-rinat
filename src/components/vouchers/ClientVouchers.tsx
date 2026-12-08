@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import type { VoucherListRow } from '@/lib/vouchers/list'
 import { effectiveStatus, statusColors, statusLabels } from '@/lib/vouchers/status'
 

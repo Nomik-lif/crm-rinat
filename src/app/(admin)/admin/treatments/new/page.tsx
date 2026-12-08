@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import ClientPicker from '@/components/treatments/ClientPicker'
 import { listClients } from '@/lib/clients/queries'
 

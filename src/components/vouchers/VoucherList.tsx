@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
 import {
   emptyVoucherFilter, filterVouchers, PAGE_SIZE, type VoucherFilter, type VoucherListRow,

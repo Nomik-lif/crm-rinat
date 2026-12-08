@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
 import {
   emptyTreatmentFilter, filterTreatments, PAGE_SIZE, type DateRange, type TreatmentFilter, type TreatmentListRow,

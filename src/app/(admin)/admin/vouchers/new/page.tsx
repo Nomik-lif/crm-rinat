@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/AppLink'
 import VoucherForm from '@/components/vouchers/VoucherForm'
 import { listClients } from '@/lib/clients/queries'
 import { listTreatmentTypes } from '@/lib/treatments/queries'
