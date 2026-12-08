@@ -2,10 +2,9 @@
 
 import type { ActionResult } from '@/lib/actions/clients'
 import type { CropArea } from '@/lib/photos/geometry'
-import { filesToRemove, isPathFor, type PhotoRef } from '@/lib/photos/paths'
+import { filesToRemove, isPathFor, PHOTO_BUCKET, type PhotoRef } from '@/lib/photos/paths'
 import { createClient } from '@/lib/supabase/server'
 
-const BUCKET = 'client-photos'
 const failed: ActionResult = { ok: false, message: 'שמירת התמונה לא הצליחה. נסי שוב בעוד רגע.' }
 const notRemoved: ActionResult = { ok: false, message: 'הסרת התמונה לא הצליחה. נסי שוב בעוד רגע.' }
 const gone: ActionResult = { ok: false, message: 'הלקוחה לא נמצאה או שהועברה לארכיון' }
@@ -53,7 +52,7 @@ export async function setClientPhoto(clientId: string, ref: PhotoRef, crop: Crop
 
   const old = filesToRemove(clientId, photo, ref)
   if (old.length) {
-    const { error: cleanup } = await supabase.storage.from(BUCKET).remove(old)
+    const { error: cleanup } = await supabase.storage.from(PHOTO_BUCKET).remove(old)
     // The new picture is saved; a leftover file is not worth an error on screen
     if (cleanup) console.error('old picture files not removed', cleanup)
   }
@@ -68,7 +67,7 @@ export async function removeClientPhoto(clientId: string): Promise<ActionResult>
 
   if (photo) {
     const files = filesToRemove(clientId, photo, null)
-    const bucket = supabase.storage.from(BUCKET)
+    const bucket = supabase.storage.from(PHOTO_BUCKET)
     const { error } = await bucket.remove(files)
     // A refused delete reports no error, so check that nothing is left
     const { data: left, error: listError } = await bucket.list(clientId)

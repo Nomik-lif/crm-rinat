@@ -1,6 +1,9 @@
 /** Where one client's picture is stored: the uncropped file, and the token naming the two cropped ones. */
 export type PhotoRef = { originalPath: string; token: string }
 
+/** The private storage folder created by the client_photos migration. */
+export const PHOTO_BUCKET = 'client-photos'
+
 const TOKEN = /^[0-9a-f]{3,32}$/
 
 /** A new name for every save, so an old copy is never shown from the browser's memory. */
