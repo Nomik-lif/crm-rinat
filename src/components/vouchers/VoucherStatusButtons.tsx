@@ -50,7 +50,6 @@ export default function VoucherStatusButtons({ id, status, archived }: { id: str
         }
         setKind(null)
         router.push(`/admin/vouchers/${id}?toast=${copy[k].toast}`)
-        router.refresh()
       } catch (error) {
         console.error(error)
         setMessage('אין תקשורת עם השרת. נסי שוב.')

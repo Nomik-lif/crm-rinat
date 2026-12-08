@@ -24,7 +24,6 @@ export default function ArchiveTreatmentButtons({ clientId, id, archived }: { cl
         }
         setOpen(false)
         router.push(`/admin/clients/${clientId}?toast=${archived ? 'treatment_restored' : 'treatment_archived'}`)
-        router.refresh()
       } catch (error) {
         console.error(error)
         setMessage('אין תקשורת עם השרת. נסי שוב.')

@@ -19,7 +19,7 @@ const failed: VoucherActionResult = { ok: false, message: 'השמירה לא ה�
 const invalid = 'יש לתקן את השדות המסומנים'
 const UNIQUE_VIOLATION = '23505'
 
-// No revalidatePath (500 on Cloudflare): the browser calls router.refresh().
+// No revalidatePath (500 on Cloudflare): the browser navigates and reads fresh (see next.config.js).
 
 async function session() {
   const supabase = await createClient()

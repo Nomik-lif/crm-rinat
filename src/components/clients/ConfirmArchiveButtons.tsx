@@ -24,7 +24,6 @@ export default function ConfirmArchiveButtons({ id, archived }: { id: string; ar
         }
         setOpen(false)
         router.push(`/admin/clients/${id}?toast=${archived ? 'restored' : 'archived'}`)
-        router.refresh()
       } catch (error) {
         console.error(error)
         setMessage('אין תקשורת עם השרת. נסי שוב.')

@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 const messages: Record<string, string> = {
@@ -24,15 +24,15 @@ const messages: Record<string, string> = {
 export default function Toast() {
   const params = useSearchParams()
   const pathname = usePathname()
-  const router = useRouter()
   const [message, setMessage] = useState<string | null>(null)
 
   useEffect(() => {
     const next = messages[params.get('toast') ?? '']
     if (!next) return
     setMessage(next)
-    router.replace(pathname, { scroll: false })
-  }, [params, pathname, router])
+    // Only the address changes. A router navigation here would load the whole page again.
+    window.history.replaceState(null, '', pathname)
+  }, [params, pathname])
 
   useEffect(() => {
     if (!message) return

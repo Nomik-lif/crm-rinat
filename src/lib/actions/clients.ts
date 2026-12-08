@@ -21,7 +21,7 @@ async function session() {
 }
 
 // No revalidatePath here: on Cloudflare the re-render it triggers fails with a 500 after the write
-// has succeeded. The browser calls router.refresh() instead.
+// has succeeded. The browser navigates to the card, which is always read fresh (see next.config.js).
 const done = (id: string): ActionResult => ({ ok: true, id })
 
 export async function createClientRecord(values: ClientFormValues): Promise<ActionResult> {
