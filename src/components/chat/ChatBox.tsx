@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from '@/components/ui/AppLink'
 import { ask } from '@/lib/actions/chat'
+import { withFrom } from '@/lib/nav/from'
 import type { Focus, Reply } from '@/lib/chat/respond'
 
 type Turn = { question: string; reply: Reply | null }
@@ -12,9 +13,17 @@ const chip = 'rounded-full border border-gray-200 bg-white px-3 py-1 text-xs tex
 
 /**
  * The read-only question box. The conversation lives only in this page: nothing is saved.
- * `about` is the item whose card the user came from; "her" and "this voucher" refer to it.
+ * On a card, `about` is that card's item ("her" and "this voucher" refer to it) and `source` is its path,
+ * so a card opened from an answer can link back.
  */
-export default function ChatBox({ about }: { about: { focus: Focus; label: string; suggestions: string[] } | null }) {
+type Props = {
+  about?: { focus: Focus; label: string; suggestions: string[] } | null
+  title?: string
+  source?: string
+}
+
+export default function ChatBox({ about = null, title = 'שאלות על נתוני הקליניקה', source }: Props) {
+  const to = (href: string) => withFrom(href, source ?? null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [focus, setFocus] = useState<Focus | null>(about?.focus ?? null)
@@ -46,8 +55,8 @@ export default function ChatBox({ about }: { about: { focus: Focus; label: strin
 
   return (
     <section id="chat" className="scroll-mt-4 rounded-xl border border-gray-100 bg-white p-4">
-      <h2 className="text-lg font-bold text-gray-900">💬 שאלות על נתוני הקליניקה</h2>
-      <p className="text-xs text-gray-500">{about ? `בהקשר של ${about.label}` : 'קריאה בלבד: שום דבר לא משתנה. השיחה לא נשמרת.'}</p>
+      <h2 className="text-lg font-bold text-gray-900">💬 {title}</h2>
+      <p className="text-xs text-gray-500">קריאה בלבד: שום דבר לא משתנה. השיחה לא נשמרת.</p>
 
       {turns.length > 0 && (
         <div ref={log} className="mt-3 max-h-96 space-y-3 overflow-y-auto" aria-live="polite">
@@ -62,14 +71,14 @@ export default function ChatBox({ about }: { about: { focus: Focus; label: strin
                     <ul className="space-y-0.5">
                       {reply.lines.map((line, n) => (
                         <li key={n}>
-                          {line.href ? <Link href={line.href} className="text-blue-600 hover:underline">{line.text}</Link> : line.text}
+                          {line.href ? <Link href={to(line.href)} className="text-blue-600 hover:underline">{line.text}</Link> : line.text}
                         </li>
                       ))}
                     </ul>
                   )}
                   {reply.links.length > 0 && (
                     <div className="flex flex-wrap gap-3">
-                      {reply.links.map((l) => <Link key={l.href} href={l.href} className="font-medium text-blue-600 hover:underline">{l.label}</Link>)}
+                      {reply.links.map((l) => <Link key={l.href} href={to(l.href)} className="font-medium text-blue-600 hover:underline">{l.label}</Link>)}
                     </div>
                   )}
                   {(reply.choices.length > 0 || reply.suggestions.length > 0) && (

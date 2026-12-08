@@ -1,7 +1,6 @@
 import Link from '@/components/ui/AppLink'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ChatBox from '@/components/chat/ChatBox'
-import { aboutItem } from '@/lib/chat/about'
 import AlertCard, { type AlertItem } from '@/components/dashboard/AlertCard'
 import BarList from '@/components/dashboard/BarList'
 import { loadDashClients, loadDashTreatments } from '@/lib/dashboard/queries'
@@ -49,12 +48,11 @@ const change = (now: number | null, before: number | null) =>
   now === null || before === null ? 'אין נתון להשוואה' : `בחודש שעבר: ${before}`
 
 /** The home screen: quick actions, key numbers, reminders with links, and analytics. */
-export default async function DashboardPage({ searchParams }: { searchParams: { about?: string } }) {
+export default async function DashboardPage() {
   const now = new Date()
   const [clients, vouchers, types] = await Promise.all([loadDashClients(), listVoucherRows(), listTreatmentTypes()])
   const treatments = await loadDashTreatments(clients)
 
-  const about = aboutItem(searchParams.about, { clients, treatments, vouchers })
   const live = clients.filter((c) => !c.deleted_at && !isTestClient(c))
   const income = incomeByMonth(treatments, now, 6)
   const byType = treatmentsByType(treatments, now)
@@ -102,8 +100,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         </div>
       </div>
 
-      {/* Keyed so that arriving from another card starts a fresh conversation */}
-      <ChatBox key={searchParams.about ?? ''} about={about} />
+      <ChatBox />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={`הכנסות ${monthName(income[income.length - 1].month)}`} value={money(income[income.length - 1].income)} />

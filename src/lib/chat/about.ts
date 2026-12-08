@@ -1,8 +1,6 @@
 import type { Focus } from './respond'
 
-// The 💬 link on a card opens the Control Panel chat already talking about that item.
-
-export const chatHref = (type: Focus['type'], id: string) => `/admin?about=${type}:${id}#chat`
+// What the question section on a card is about: the item, its title and a few ready questions.
 
 type Rows = {
   clients: { id: string; first_name: string; last_name: string }[]

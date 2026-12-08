@@ -3,7 +3,10 @@ import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import ArchiveTreatmentButtons from '@/components/treatments/ArchiveTreatmentButtons'
-import { chatHref } from '@/lib/chat/about'
+import ChatBox from '@/components/chat/ChatBox'
+import BackToSource from '@/components/nav/BackToSource'
+import { aboutItem } from '@/lib/chat/about'
+import { cardChatHref, withFrom } from '@/lib/nav/from'
 import { getClient } from '@/lib/clients/queries'
 import { getTreatment, listTreatmentTypes } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
@@ -15,7 +18,7 @@ const when =(iso: string) =>
   new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** Read-only treatment card; edit and archive buttons appear only while the client is not archived. */
-export default async function TreatmentCardPage({ params }: { params: { id: string; treatmentId: string } }) {
+export default async function TreatmentCardPage({ params, searchParams }: { params: { id: string; treatmentId: string }; searchParams: { from?: string; chat?: string } }) {
   const [client, treatment] = await Promise.all([getClient(params.id), getTreatment(params.id, params.treatmentId)])
   if (!client || !treatment) notFound()
 
@@ -26,6 +29,10 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
   const typeName = types.find((t) => t.id === treatment.treatment_type_id)?.name ?? '—'
   const archived = treatment.deleted_at !== null
   const clientArchived = client.deleted_at !== null
+  const here = `/admin/clients/${client.id}/treatments/${treatment.id}`
+  const clientHref = `/admin/clients/${client.id}`
+  const chatOpen = !archived && !clientArchived && searchParams.chat === '1'
+  const about = aboutItem(`treatment:${treatment.id}`, { clients: [client], treatments: [treatment], vouchers: [] })
 
   const details: [string, string][] = [
     ['סוג טיפול', typeName],
@@ -48,20 +55,21 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap gap-4 text-sm">
-        <Link href={`/admin/clients/${client.id}`} className="text-blue-600">→ חזרה לכרטיס הלקוחה</Link>
+        <Link href={clientHref} className="text-blue-600">→ חזרה לכרטיס הלקוחה</Link>
+        <BackToSource from={searchParams.from} skip={[here, clientHref]} />
         <Link href="/admin/treatments" className="text-blue-600">לכל הטיפולים</Link>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
           💆 טיפול:{' '}
-          <Link href={`/admin/clients/${client.id}`} className="text-blue-600 hover:underline">
+          <Link href={withFrom(clientHref, here)} className="text-blue-600 hover:underline">
             {client.first_name} {client.last_name}
           </Link>
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>
         {!clientArchived && (
           <div className="flex gap-2">
-            {!archived && <Link href={chatHref('treatment', treatment.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
+            {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
             {!archived && (
               <Link href={`/admin/clients/${client.id}/treatments/${treatment.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
                 עריכה
@@ -71,6 +79,8 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
           </div>
         )}
       </div>
+
+      {chatOpen && about && <ChatBox about={about} title={`שאלות על ${about.label}`} source={here} />}
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
         {details.map(([label, value]) =>
@@ -88,7 +98,7 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
 
       {voucher && (
         <p className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
-          שולם בשובר <Link href={`/admin/vouchers/${voucher.id}`} dir="ltr" className="text-blue-600 underline">{voucher.voucher_number}</Link>
+          שולם בשובר <Link href={withFrom(`/admin/vouchers/${voucher.id}`, here)} dir="ltr" className="text-blue-600 underline">{voucher.voucher_number}</Link>
         </p>
       )}
 

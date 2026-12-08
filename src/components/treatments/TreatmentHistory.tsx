@@ -2,6 +2,7 @@
 
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
+import { withFrom } from '@/lib/nav/from'
 import type { TreatmentWithType } from '@/lib/treatments/queries'
 import { paymentLabel } from '@/lib/treatments/rules'
 
@@ -9,7 +10,7 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /** A client's treatments; rows are links unless the client is archived (read-only). */
-export default function TreatmentHistory({ treatments, readOnly }: { treatments: TreatmentWithType[]; readOnly: boolean }) {
+export default function TreatmentHistory({ treatments, readOnly, source }: { treatments: TreatmentWithType[]; readOnly: boolean; source: string }) {
   const [showArchived, setShowArchived] = useState(false)
   const visible = treatments.filter((t) => showArchived || !t.deleted_at)
 
@@ -40,7 +41,7 @@ export default function TreatmentHistory({ treatments, readOnly }: { treatments:
             return (
               <li key={t.id}>
                 {readOnly ? row : (
-                  <Link href={`/admin/clients/${t.client_id}/treatments/${t.id}`} className="block hover:bg-gray-50">
+                  <Link href={withFrom(`/admin/clients/${t.client_id}/treatments/${t.id}`, source)} className="block hover:bg-gray-50">
                     {row}
                   </Link>
                 )}

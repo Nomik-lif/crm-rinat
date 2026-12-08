@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aboutItem, chatHref } from './about'
+import { aboutItem } from './about'
 
 const data = {
   clients: [{ id: 'c1', first_name: 'דנה', last_name: 'לוי' }],
@@ -16,5 +16,4 @@ describe('aboutItem', () => {
   it('is null for nothing, an unknown id or a made-up type', () => {
     for (const value of [undefined, 'client:zz', 'receipt:c1', 'junk']) expect(aboutItem(value, data)).toBeNull()
   })
-  it('builds the card link', () => expect(chatHref('voucher', 'v1')).toBe('/admin?about=voucher:v1#chat'))
 })

@@ -7,7 +7,10 @@ import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
 import { formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
-import { chatHref } from '@/lib/chat/about'
+import ChatBox from '@/components/chat/ChatBox'
+import BackToSource from '@/components/nav/BackToSource'
+import { aboutItem } from '@/lib/chat/about'
+import { cardChatHref, withFrom } from '@/lib/nav/from'
 import { getClient, listClients } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
@@ -51,7 +54,7 @@ function PhoneValue({ phone }: { phone: string | null }) {
   )
 }
 
-export default async function ClientCardPage({ params }: { params: { id: string } }) {
+export default async function ClientCardPage({ params, searchParams }: { params: { id: string }; searchParams: { from?: string; chat?: string } }) {
   const client = await getClient(params.id)
   if (!client) notFound()
 
@@ -63,6 +66,9 @@ export default async function ClientCardPage({ params }: { params: { id: string 
   const today = jerusalemToday(new Date())
   const lateDays = forecast ? Math.round((Date.parse(today) - Date.parse(forecast.expected)) / 86_400_000) : 0
   const archived = client.deleted_at !== null
+  const here = `/admin/clients/${client.id}`
+  const chatOpen = !archived && searchParams.chat === '1'
+  const about = aboutItem(`client:${client.id}`, { clients: [client], treatments: [], vouchers: [] })
   const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
   const consent = client.allow_marketing
@@ -73,7 +79,10 @@ export default async function ClientCardPage({ params }: { params: { id: string 
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <Link href="/admin/clients" className="text-sm text-blue-600">→ חזרה לרשימה</Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/admin/clients" className="text-sm text-blue-600">→ חזרה לרשימה</Link>
+        <BackToSource from={searchParams.from} skip={[here]} />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +104,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
               <path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z" />
             </svg>
           </span>
-          {!archived && <Link href={chatHref('client', client.id)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50" title="שאלות על זה" aria-label="פתיחת הצ'אט">💬</Link>}
+          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
           {!archived && (
             <Link href={`/admin/clients/${client.id}/edit`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
               עריכה
@@ -104,6 +113,8 @@ export default async function ClientCardPage({ params }: { params: { id: string 
           <ConfirmArchiveButtons id={client.id} archived={archived} />
         </div>
       </div>
+
+      {chatOpen && about && <ChatBox about={about} title={`שאלות על ${about.label}`} source={here} />}
 
       <dl className="grid gap-4 rounded-xl border border-gray-100 bg-white p-5 sm:grid-cols-2">
         <Field label="שמות נוספים" value={client.alternative_names.join(', ') || null} />
@@ -146,10 +157,10 @@ export default async function ClientCardPage({ params }: { params: { id: string 
             </span>
           )}
         </div>
-        <TreatmentHistory treatments={treatments} readOnly={archived} />
+        <TreatmentHistory treatments={treatments} readOnly={archived} source={here} />
       </section>
 
-      <ClientVouchers rows={vouchers} />
+      <ClientVouchers rows={vouchers} source={here} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-gray-100 bg-white px-4 py-3">
