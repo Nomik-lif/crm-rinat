@@ -1,4 +1,5 @@
 import { normalizePhone } from '@/lib/clients/search'
+import { inScope, type Scope } from '@/lib/filters/scope'
 
 export type TreatmentListRow = {
   id: string
@@ -28,11 +29,11 @@ export type TreatmentFilter = {
   typeId: string
   payment: string
   range: DateRange
-  includeArchived: boolean
+  archived: Scope
 }
 
 export const emptyTreatmentFilter: TreatmentFilter = {
-  q: '', typeId: '', payment: '', range: 'all', includeArchived: false,
+  q: '', typeId: '', payment: '', range: 'all', archived: 'without',
 }
 
 /** How many rows the list shows at first, and how many each "show more" adds. */
@@ -67,7 +68,7 @@ function inRange(date: number, range: DateRange, now: number): boolean {
 
 /**
  * Applies search and filters in memory, so typed text never reaches a database query.
- * Archived treatments show only with the archive flag; a live treatment of an archived client always shows.
+ * Archived treatments show only when the archive filter asks; a live treatment of an archived client always shows.
  * Phone numbers typed with spaces ("050 123 4567") work because the query is split on spaces and
  * the pieces are re-joined for the phone comparison.
  */
@@ -77,7 +78,7 @@ export function filterTreatments(all: TreatmentListRow[], f: TreatmentFilter, no
   const phoneQuery = normalizePhone(query)
   const nowMs = now.getTime()
   return all
-    .filter((r) => (r.deleted_at ? f.includeArchived : true))
+    .filter((r) => inScope(r.deleted_at !== null, f.archived))
     .filter((r) => !f.typeId || r.treatment_type_id === f.typeId)
     .filter((r) => !f.payment || r.payment_method === f.payment)
     .filter((r) => inRange(Date.parse(r.treatment_date), f.range, nowMs))

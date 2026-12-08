@@ -8,9 +8,9 @@ import type { VoucherStatus } from '@/lib/vouchers/status'
 type Kind = 'cancel' | 'duplicate' | 'reopen' | 'archive' | 'restore'
 
 const copy: Record<Kind, { title: string; body: string; button: string; toast: string; danger: boolean }> = {
-  cancel: { title: 'ביטול שובר', body: 'השובר יסומן כמבוטל ולא יהיה אפשר לממש אותו. אפשר להחזיר אותו לחדש בהמשך.', button: 'ביטול שובר', toast: 'voucher_updated', danger: true },
+  cancel: { title: 'ביטול שובר', body: 'השובר יסומן כמבוטל ולא יהיה אפשר לממש אותו. אפשר להחזיר אותו לזמין בהמשך.', button: 'ביטול שובר', toast: 'voucher_updated', danger: true },
   duplicate: { title: 'סימון ככפול', body: 'השובר הזה הוא עותק של שובר אחר. כתבי את המספר של השובר שנשאר.', button: 'סימון ככפול', toast: 'voucher_updated', danger: true },
-  reopen: { title: 'החזרה לחדש', body: 'השובר יחזור להיות חדש וזמין למימוש. אם הוא נוצל בטיפול, הקשר בין השובר לטיפול יימחק (הטיפול עצמו לא משתנה).', button: 'החזרה לחדש', toast: 'voucher_updated', danger: false },
+  reopen: { title: 'החזרה לזמין', body: 'השובר יחזור להיות זמין למימוש. אם הוא נוצל בטיפול, הקשר בין השובר לטיפול יימחק (הטיפול עצמו לא משתנה).', button: 'החזרה לזמין', toast: 'voucher_updated', danger: false },
   archive: { title: 'העברה לארכיון', body: 'השובר וכל הגרסאות שלו יוסתרו מהרשימה. הכול נשמר ואפשר לשחזר בכל עת.', button: 'העברה לארכיון', toast: 'voucher_archived', danger: true },
   restore: { title: 'שחזור', body: 'להחזיר את השובר מהארכיון?', button: 'שחזור', toast: 'voucher_restored', danger: false },
 }

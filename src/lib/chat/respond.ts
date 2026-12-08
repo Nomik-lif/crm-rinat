@@ -215,7 +215,7 @@ function clientAnswer(req: Request, intent: Intent, client: ChatClient): Reply {
       if (!forecast) return reply(`אין מספיק היסטוריה כדי להעריך מתי ${name} תחזור (צריך לפחות 3 ביקורים).`, base)
       const late = Math.round((Date.parse(jerusalemToday(now)) - Date.parse(forecast.expected)) / DAY)
       return reply(
-        `${name} צפוייה לחזור בסביבות ${dmy(forecast.expected)}${late > 0 ? `, כלומר באיחור של ${late} ימים` : ''}. ביקור אחרון: ${dmy(forecast.lastVisit)}.`,
+        `${name} צפוייה לחזור בסביבות ${dmy(forecast.expected)}${late > 0 ? `, כלומר לפני ${late} ימים` : ''}. ביקור אחרון: ${dmy(forecast.lastVisit)}.`,
         { ...base, suggestions: [`מה התדירות הגעה ממוצעת של ${name}?`] })
     }
     case 'client_since':
@@ -293,8 +293,8 @@ function clinicAnswer(req: Request, intent: Intent): Reply {
     }
     case 'clients_due': {
       const found = overdueClients(data.treatments, data.clients, now)
-      return list(`${found.length} לקוחות היו אמורות לחזור כבר:`, 'אין כרגע לקוחות באיחור לפי ההרגלים שלהן.',
-        found.map((r) => clientLine(r.client, `צפוייה ${dmy(r.expected)}, איחור ${r.daysLate} ימים`)), ['מי לא הגיעה הרבה זמן?'])
+      return list(`${found.length} לקוחות היו אמורות לחזור כבר:`, 'לפי ההרגלים שלהן, אין כרגע לקוחות שמועד החזרה שלהן עבר.',
+        found.map((r) => clientLine(r.client, `צפוייה ${dmy(r.expected)}, לפני ${r.daysLate} ימים`)), ['מי לא הגיעה הרבה זמן?'])
     }
     case 'income': {
       const rows = inRange()

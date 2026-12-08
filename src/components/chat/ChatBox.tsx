@@ -55,7 +55,7 @@ export default function ChatBox({ about = null, title = 'שאלות על נתו�
 
   return (
     <section id="chat" className="scroll-mt-4 rounded-xl border border-gray-100 bg-white p-4">
-      <h2 className="text-lg font-bold text-gray-900">💬 {title}</h2>
+      <h2 className="text-lg font-bold text-gray-900">❓ {title}</h2>
       <p className="text-xs text-gray-500">קריאה בלבד: שום דבר לא משתנה. השיחה לא נשמרת.</p>
 
       {turns.length > 0 && (

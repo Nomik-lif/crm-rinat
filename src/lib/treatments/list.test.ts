@@ -58,7 +58,8 @@ describe('filterTreatments filters', () => {
   it('archive flag', () => {
     const archived = row({ id: 'x', deleted_at: '2026-12-05T08:00:00Z' })
     expect(run([archived])).toHaveLength(0)
-    expect(run([archived], { includeArchived: true })).toHaveLength(1)
+    expect(run([archived], { archived: 'with' })).toHaveLength(1)
+    expect(ids(run([archived, row({ id: 'live' })], { archived: 'only' }))).toEqual(['x'])
     expect(run([row({ client_deleted_at: '2026-12-05T08:00:00Z' })])).toHaveLength(1)
   })
   it('newest first', () => {

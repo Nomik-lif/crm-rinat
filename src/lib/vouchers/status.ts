@@ -2,7 +2,7 @@ export type VoucherStatus = 'new' | 'used' | 'cancelled' | 'duplicate'
 export type EffectiveStatus = VoucherStatus | 'outdated'
 
 export const statusLabels: Record<EffectiveStatus, string> = {
-  new: 'חדש',
+  new: 'זמין',
   used: 'נוצל',
   cancelled: 'בוטל',
   duplicate: 'כפול',

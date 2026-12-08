@@ -7,7 +7,7 @@ import { filterClients, type ClientSummary } from '@/lib/clients/search'
 /** Search among active clients to choose who a new treatment is for. */
 export default function ClientPicker({ clients }: { clients: ClientSummary[] }) {
   const [q, setQ] = useState('')
-  const shown = filterClients(clients, { q, includeArchived: false })
+  const shown = filterClients(clients, { q, archived: 'without' })
 
   return (
     <div className="space-y-4">

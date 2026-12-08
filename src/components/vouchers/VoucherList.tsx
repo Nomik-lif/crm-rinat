@@ -2,6 +2,8 @@
 
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
+import ScopeSelect from '@/components/ui/ScopeSelect'
+import { archiveLabels, expiredLabels, versionLabels } from '@/lib/filters/scope'
 import {
   emptyVoucherFilter, filterVouchers, PAGE_SIZE, type VoucherFilter, type VoucherListRow,
 } from '@/lib/vouchers/list'
@@ -42,18 +44,9 @@ export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={filter.includeOldVersions} onChange={(e) => set({ includeOldVersions: e.target.checked })} />
-          כולל גרסאות קודמות
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={filter.includeExpired} onChange={(e) => set({ includeExpired: e.target.checked })} />
-          כלול פגי-תוקף
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={filter.includeArchived} onChange={(e) => set({ includeArchived: e.target.checked })} />
-          כולל ארכיון
-        </label>
+        <ScopeSelect label="גרסאות קודמות" labels={versionLabels} value={filter.versions} onChange={(versions) => set({ versions })} />
+        <ScopeSelect label="פגי תוקף" labels={expiredLabels} value={filter.expired} onChange={(expired) => set({ expired })} />
+        <ScopeSelect label="ארכיון" labels={archiveLabels} value={filter.archived} onChange={(archived) => set({ archived })} />
       </div>
       <p className="text-sm text-gray-500">{found.length} שוברים</p>
 

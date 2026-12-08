@@ -2,7 +2,9 @@
 
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
+import ScopeSelect from '@/components/ui/ScopeSelect'
 import { filterClients, type ClientSummary } from '@/lib/clients/search'
+import { archiveLabels, type Scope } from '@/lib/filters/scope'
 import { clientSortLabels, sortClients, type ClientSort } from '@/lib/clients/sort'
 
 const badge = 'rounded-full px-2 py-0.5 text-xs'
@@ -12,8 +14,8 @@ const visitDate = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 
 export default function ClientList({ clients, lastVisits }: { clients: ClientSummary[]; lastVisits: Record<string, string> }) {
   const [sort, setSort] = useState<ClientSort>('first')
   const [q, setQ] = useState('')
-  const [includeArchived, setIncludeArchived] = useState(false)
-  const shown = sortClients(filterClients(clients, { q, includeArchived }), sort, lastVisits)
+  const [archived, setArchived] = useState<Scope>('without')
+  const shown = sortClients(filterClients(clients, { q, archived }), sort, lastVisits)
 
   return (
     <div className="space-y-4">
@@ -25,11 +27,8 @@ export default function ClientList({ clients, lastVisits }: { clients: ClientSum
         aria-label="חיפוש לקוחות"
         className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
-      <div className="flex flex-wrap gap-5 text-sm text-gray-600">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} />
-          כולל ארכיון
-        </label>
+      <div className="flex flex-wrap items-center gap-5 text-sm text-gray-600">
+        <ScopeSelect label="ארכיון" labels={archiveLabels} value={archived} onChange={setArchived} />
         <label className="flex items-center gap-2">
           מיון:
           <select value={sort} onChange={(e) => setSort(e.target.value as ClientSort)} className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm">

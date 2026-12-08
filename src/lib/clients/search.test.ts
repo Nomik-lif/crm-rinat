@@ -9,13 +9,14 @@ const c = (first_name: string, last_name: string, over: Partial<ClientSummary> =
 const dana = c('דנה', 'לוי', { phone: '050-123 4567' })
 const gone = c('מאיה', 'ברק', { deleted_at: '2026-01-01' })
 const all = [dana, gone]
-const ids = (q: string, includeArchived = false) =>
-  filterClients(all, { q, includeArchived }).map((x) => x.id).sort()
+const ids = (q: string, archived: 'without' | 'with' | 'only' = 'without') =>
+  filterClients(all, { q, archived }).map((x) => x.id).sort()
 
 describe('filterClients', () => {
   it('hides archived by default; the flag adds them', () => {
     expect(ids('')).toEqual([dana.id])
-    expect(ids('', true)).toEqual([dana.id, gone.id].sort())
+    expect(ids('', 'with')).toEqual([dana.id, gone.id].sort())
+    expect(ids('', 'only')).toEqual([gone.id])
   })
   it('matches name, full name, number and partial phone', () => {
     for (const q of ['דנה', 'לוי', 'דנה לוי', 'לוי דנה', String(dana.client_number), '1234'])
@@ -56,7 +57,7 @@ describe('findSimilar', () => {
 
 describe('alternative names', () => {
   const nick = c('XXX_שמואל', 'גלעד', { alternative_names: ['שי', 'שמוליק'] })
-  const search = (q: string) => filterClients([nick], { q, includeArchived: false })
+  const search = (q: string) => filterClients([nick], { q, archived: 'without' })
   it('are found alone or together with the last name', () => {
     expect(search('שמוליק')).toEqual([nick])
     expect(search('שי גלעד')).toEqual([nick])

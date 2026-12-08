@@ -28,7 +28,7 @@ describe('effectiveStatus', () => {
 describe('statusLabels', () => {
   it('has the Hebrew label for every status', () => {
     expect(statusLabels).toEqual({
-      new: 'חדש', used: 'נוצל', cancelled: 'בוטל', duplicate: 'כפול', outdated: 'פג תוקף',
+      new: 'זמין', used: 'נוצל', cancelled: 'בוטל', duplicate: 'כפול', outdated: 'פג תוקף',
     })
   })
 })

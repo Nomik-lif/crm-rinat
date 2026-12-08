@@ -25,7 +25,7 @@ export function parseFrom(value: string | undefined): Source | null {
 export const withFrom = (href: string, source: string | null) =>
   source && href !== source ? `${href}?from=${encodeURIComponent(source)}` : href
 
-/** The 💬 button of a card: opens or closes the question section on the same card. */
+/** The ❓ button of a card: opens or closes the question section on the same card. */
 export function cardChatHref(card: string, from: string | undefined, open: boolean): string {
   const query = [from && parseFrom(from) ? `from=${encodeURIComponent(from)}` : '', open ? '' : 'chat=1'].filter(Boolean).join('&')
   return `${card}${query ? `?${query}` : ''}${open ? '' : '#chat'}`
