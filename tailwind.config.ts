@@ -5,6 +5,8 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // Shared colour maps (status and gender balloons) live in src/lib
+    './src/lib/**/!(*.test).ts',
   ],
   theme: {
     extend: {

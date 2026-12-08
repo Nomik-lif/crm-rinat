@@ -35,10 +35,15 @@ export function statusChange(
   }
 }
 
+const shortDay = (iso: string) =>
+  new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(iso))
+
 /** The redemption day as shown in lists; imported used vouchers often have none. */
 export function redeemedText(usedAt: string | null): string {
-  const day = usedAt
-    ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(usedAt))
-    : '(חסר)'
-  return `מומש בתאריך: ${day}`
+  return `מומש בתאריך: ${usedAt ? shortDay(usedAt) : '(חסר)'}`
+}
+
+/** The voucher card's link to the treatment that redeemed it. */
+export function treatmentLinkText(treatmentDate: string | null): string {
+  return treatmentDate ? `לטיפול מתאריך ${shortDay(treatmentDate)}` : 'לטיפול'
 }

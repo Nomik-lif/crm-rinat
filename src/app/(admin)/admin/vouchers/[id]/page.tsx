@@ -10,8 +10,10 @@ import ChatBox from '@/components/chat/ChatBox'
 import BackToSource from '@/components/nav/BackToSource'
 import { aboutItem } from '@/lib/chat/about'
 import { cardChatHref, withFrom } from '@/lib/nav/from'
+import { getTreatment } from '@/lib/treatments/queries'
 import { partyClientId } from '@/lib/vouchers/party'
 import { getVoucher, listLinkedVouchers } from '@/lib/vouchers/queries'
+import { treatmentLinkText } from '@/lib/vouchers/redemption'
 import { otherVouchers } from '@/lib/vouchers/related'
 import { effectiveStatus, statusColors, statusLabels, type VoucherStatus } from '@/lib/vouchers/status'
 import { isHttpUrl } from '@/lib/vouchers/warnings'
@@ -52,6 +54,9 @@ export default async function VoucherCardPage({ params, searchParams }: { params
     listClients(),
     listLinkedVouchers(),
   ])
+  const redeemedIn = voucher.redeemed_client_id && voucher.treatment_id
+    ? await getTreatment(voucher.redeemed_client_id, voucher.treatment_id)
+    : null
   const sameParty = (role: 'payer' | 'receiver') => otherVouchers(allVouchers, voucher.id, role, {
     name: role === 'payer' ? shown.payer_name : shown.receiver_name,
     clientId: role === 'payer' ? shown.payer_client_id : shown.receiver_client_id,
@@ -69,7 +74,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
     ['סכום (₪)', shown.amount?.toString() ?? '—'],
     ['תאריך הזמנה', day(voucher.date_ordered)],
     ['תוקף עד', day(shown.expiry_date)],
-    ['סטטוס', statusLabels[status]],
+    ['סטטוס', <span key="status" className={`inline-block rounded-full px-2 py-0.5 text-xs ${statusColors[status]}`}>{statusLabels[status]}</span>],
     ['תאריך מימוש', voucher.used_at ? when(voucher.used_at).split(',')[0] : '—'],
     ['תוכן השובר (הקדשה וברכה)', shown.content ?? '—', true],
     ['הערות', shown.notes ?? '—', true],
@@ -98,7 +103,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         <div className="flex flex-wrap gap-2">
           {/* Sharing is a later-version feature; the greyed icons show where it will live */}
           <ShareIcons />
-          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>❓</Link>}
+          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title={about?.tooltip} aria-label={about?.tooltip} aria-expanded={chatOpen}>❓</Link>}
           {!archived && (
             <EditButton href={`/admin/vouchers/${voucher.id}/new-version`} label="עדכון השובר" />
           )}
@@ -128,7 +133,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         <section className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
           <h2 className="mb-2 font-medium">מימוש</h2>
           <p>
-            <Link2 href={withFrom(`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`, here)}>לטיפול</Link2>
+            <Link2 href={withFrom(`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`, here)}>{treatmentLinkText(redeemedIn?.treatment_date ?? null)}</Link2>
             {' · '}
             <Link2 href={withFrom(`/admin/clients/${redeemedClient.id}`, here)}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
           </p>

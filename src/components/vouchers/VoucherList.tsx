@@ -7,7 +7,7 @@ import { archiveLabels, expiredLabels, versionLabels } from '@/lib/filters/scope
 import {
   emptyVoucherFilter, filterVouchers, PAGE_SIZE, type VoucherFilter, type VoucherListRow,
 } from '@/lib/vouchers/list'
-import { effectiveStatus, statusColors, statusLabels } from '@/lib/vouchers/status'
+import { effectiveStatus, showsExpiry, statusColors, statusLabels } from '@/lib/vouchers/status'
 
 const selectClass = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm'
 const badge = 'rounded-full px-2 py-0.5 text-xs'
@@ -73,7 +73,7 @@ export default function VoucherList({ rows }: { rows: VoucherListRow[] }) {
                     <span>{v.amount !== null ? `₪${v.amount}` : '—'}</span>
                   </div>
                   <p className={`text-xs ${older ? 'text-gray-400' : 'text-gray-500'}`}>
-                    {v.receiver_name ?? '—'}{v.payer_name ? ` · משלם/ת: ${v.payer_name}` : ''} · תוקף: {day(v.expiry_date)}
+                    {v.receiver_name ?? '—'}{v.payer_name ? ` · משלם/ת: ${v.payer_name}` : ''} {showsExpiry(status) ? ` · תוקף: ${day(v.expiry_date)}` : ''}
                   </p>
                 </Link>
               </li>

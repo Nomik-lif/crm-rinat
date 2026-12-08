@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { statusChange } from './redemption'
+import { statusChange, treatmentLinkText } from './redemption'
 import { emptyVoucherForm, parseVoucherForm } from './validation'
 
 describe('status in the voucher form', () => {
@@ -39,5 +39,15 @@ describe('statusChange', () => {
   it('forgets the kept voucher when it stops being a duplicate', () => {
     expect(statusChange({ status: 'duplicate', used_at: null }, { status: 'new', used_on: null })?.patch)
       .toEqual({ status: 'new', used_at: null, duplicate_of: null })
+  })
+})
+
+describe('treatmentLinkText', () => {
+  it('names the treatment date in clinic time', () => {
+    expect(treatmentLinkText('2026-03-04T22:30:00Z')).toBe('לטיפול מתאריך 5.3.2026')
+  })
+
+  it('stays short when there is no date', () => {
+    expect(treatmentLinkText(null)).toBe('לטיפול')
   })
 })

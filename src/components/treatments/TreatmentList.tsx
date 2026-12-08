@@ -15,7 +15,7 @@ const when = (iso: string) =>
 const selectClass = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm'
 const badge = 'rounded-full px-2 py-0.5 text-xs'
 const ranges: [DateRange, string][] = [
-  ['all', 'הכל'], ['7d', '7 ימים אחרונים'], ['30d', '30 ימים אחרונים'], ['31-90d', '31–90 ימים אחורה'],
+  ['all', '📅 הכל'], ['7d', '7 ימים אחרונים'], ['30d', '30 ימים אחרונים'], ['31-90d', '31–90 ימים אחורה'],
 ]
 
 /** Live search and filters over every treatment, all applied in the browser on each change. */

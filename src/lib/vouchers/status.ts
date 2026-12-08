@@ -31,3 +31,8 @@ export function effectiveStatus(status: VoucherStatus, expiry: string | null, no
   if (status === 'new' && expiry && expiry < jerusalemToday(now)) return 'outdated'
   return status
 }
+
+/** An expiry date only matters while a voucher is waiting to be redeemed, or has just missed it. */
+export function showsExpiry(status: EffectiveStatus): boolean {
+  return status === 'new' || status === 'outdated'
+}
