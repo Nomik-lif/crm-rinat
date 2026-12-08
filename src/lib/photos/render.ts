@@ -13,9 +13,25 @@ function blank(width: number, height: number): [HTMLCanvasElement, CanvasRenderi
   return [canvas, context]
 }
 
+/** Gives a canvas's memory back at once. */
+export function release(canvas: HTMLCanvasElement) {
+  canvas.width = 0
+  canvas.height = 0
+}
+
+/** Decodes with the phone's rotation data; browsers that reject the option apply the rotation by default. */
+async function decode(source: Blob): Promise<ImageBitmap> {
+  try {
+    return await createImageBitmap(source, { imageOrientation: 'from-image' })
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error
+    return createImageBitmap(source)
+  }
+}
+
 /** The picture the right way up (phone rotation data included), turned as asked, capped at the working size. */
 export async function loadWorking(source: Blob, rotation: Rotation): Promise<HTMLCanvasElement> {
-  const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' })
+  const bitmap = await decode(source)
   const size = fitWithin(bitmap.width, bitmap.height, PHOTO.working)
   const turned = rotation === 90 || rotation === 270
   const [canvas, context] = blank(turned ? size.height : size.width, turned ? size.width : size.height)
@@ -33,6 +49,10 @@ export function toJpeg(source: HTMLCanvasElement, region: { x: number; y: number
   const [canvas, context] = blank(size.width, size.height)
   context.drawImage(source, from.x, from.y, from.width, from.height, 0, 0, size.width, size.height)
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no jpeg'))), 'image/jpeg', PHOTO.quality),
+    canvas.toBlob((blob) => {
+      release(canvas)
+      if (blob) resolve(blob)
+      else reject(new Error('no jpeg'))
+    }, 'image/jpeg', PHOTO.quality),
   )
 }

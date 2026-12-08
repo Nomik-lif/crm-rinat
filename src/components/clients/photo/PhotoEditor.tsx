@@ -7,7 +7,8 @@ import { setClientPhoto } from '@/lib/actions/client-photos'
 import { cropPixels, PHOTO, type CropArea, type Rotation } from '@/lib/photos/geometry'
 import { fileProblem, googleImagesUrl } from '@/lib/photos/input'
 import { largePath, newToken, originalPath, PHOTO_BUCKET, thumbPath, type PhotoRef } from '@/lib/photos/paths'
-import { loadWorking, toJpeg } from '@/lib/photos/render'
+import { loadWorking, release, toJpeg } from '@/lib/photos/render'
+import { uploadThenRecord } from '@/lib/photos/save'
 import { createClient } from '@/lib/supabase/client'
 
 type Props = {
@@ -62,7 +63,7 @@ export default function PhotoEditor({ clientId, firstName, lastName, recrop, onC
     loadWorking(source, rotation)
       .then(async (canvas) => {
         const blob = await toJpeg(canvas, null, PHOTO.working)
-        if (stale) return
+        if (stale) return release(canvas)
         url = URL.createObjectURL(blob)
         setPosition({ x: 0, y: 0 })
         setZoom(1)
@@ -80,6 +81,9 @@ export default function PhotoEditor({ clientId, firstName, lastName, recrop, onC
       if (url) URL.revokeObjectURL(url)
     }
   }, [source, rotation])
+
+  // Phones run out of canvas memory unless replaced canvases are released
+  useEffect(() => () => { if (view) release(view.canvas) }, [view])
 
   // Paste works while no picture is chosen yet
   useEffect(() => {
@@ -100,9 +104,6 @@ export default function PhotoEditor({ clientId, firstName, lastName, recrop, onC
     setSaving(true)
     setMessage(null)
     const bucket = createClient().storage.from(PHOTO_BUCKET)
-    const uploaded: string[] = []
-    // The action may have saved even when its answer never arrived: then the new files must stay
-    let sent = false
     try {
       const token = newToken()
       const crop: CropArea = { x: area.x, y: area.y, width: area.width, height: area.height, rotation }
@@ -112,17 +113,21 @@ export default function PhotoEditor({ clientId, firstName, lastName, recrop, onC
         [thumbPath(clientId, token), await toJpeg(view.canvas, region, PHOTO.thumb)],
         [largePath(clientId, token), await toJpeg(view.canvas, region, PHOTO.large)],
       ]
-      if (!recrop) files.push([ref.originalPath, await toJpeg(await loadWorking(source, 0), null, PHOTO.original)])
-
-      for (const [path, blob] of files) {
-        const { error } = await bucket.upload(path, blob, { contentType: 'image/jpeg' })
-        if (error) throw error
-        uploaded.push(path)
+      if (!recrop) {
+        const whole = await loadWorking(source, 0)
+        files.push([ref.originalPath, await toJpeg(whole, null, PHOTO.original)])
+        release(whole)
       }
-      sent = true
-      const result = await setClientPhoto(clientId, ref, crop)
+
+      const result = await uploadThenRecord(files, {
+        upload: async (path, blob) => {
+          const { error } = await bucket.upload(path, blob, { contentType: 'image/jpeg' })
+          if (error) throw error
+        },
+        remove: (paths) => bucket.remove(paths),
+        record: () => setClientPhoto(clientId, ref, crop),
+      })
       if (!result.ok) {
-        await bucket.remove(uploaded)
         setMessage(result.message)
         return
       }
@@ -130,7 +135,6 @@ export default function PhotoEditor({ clientId, firstName, lastName, recrop, onC
       router.push(`/admin/clients/${clientId}?toast=photo_saved`)
     } catch (error) {
       console.error(error)
-      if (!sent && uploaded.length) await bucket.remove(uploaded)
       setMessage(notSaved)
     } finally {
       setSaving(false)
