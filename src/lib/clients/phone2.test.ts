@@ -18,7 +18,7 @@ describe('second phone', () => {
     expect(empty.ok && empty.data.phone2).toBeNull()
   })
   it('is found by search, in any spelling', () => {
-    expect(filterClients([client], { q: '+972527654321', includeArchived: false })).toHaveLength(1)
+    expect(filterClients([client], { q: '+972527654321', archived: 'without' })).toHaveLength(1)
   })
   it('counts as the same phone for duplicate warnings, from either field', () => {
     expect(samePhone([client], '0527654321')).toBe(true)

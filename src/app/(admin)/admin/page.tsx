@@ -81,7 +81,7 @@ export default async function DashboardPage() {
     key: `${v.id}`, href: `/admin/vouchers/${v.id}`, label: `${v.voucher_number} · ${v.receiver_name ?? '—'}`, detail: `תוקף: ${day(v.expiry_date as string)}`,
   })
   const returningItems = returning.map((r) =>
-    clientItem(r.client, r.daysLate > 0 ? `איחור ${r.daysLate} ימים` : r.daysLate === 0 ? 'צפויה היום' : `צפויה בעוד ${-r.daysLate} ימים`))
+    clientItem(r.client, r.daysLate > 0 ? `לפני ${r.daysLate} ימים` : r.daysLate === 0 ? 'צפויה היום' : `צפויה בעוד ${-r.daysLate} ימים`))
   const treatmentItem = (t: (typeof recent)[number]): AlertItem => ({
     key: t.id, href: `/admin/clients/${t.client_id}/treatments/${t.id}`, label: t.client_name, detail: day(t.treatment_date),
   })

@@ -21,7 +21,7 @@ describe('filterVouchers versions and archive', () => {
     expect(filterVouchers(rows, emptyVoucherFilter, now).map((r) => r.version)).toEqual([2])
   })
   it('shows every version when asked', () => {
-    expect(filterVouchers(rows, f({ includeOldVersions: true }), now)).toHaveLength(2)
+    expect(filterVouchers(rows, f({ versions: 'with' }), now)).toHaveLength(2)
   })
   it('keeps old revisions directly under their latest version, newest first', () => {
     const mixed = [
@@ -29,12 +29,17 @@ describe('filterVouchers versions and archive', () => {
       row({ id: 'b', voucher_number: 'N.410', version: 1, version_count: 1, date_ordered: '2026-11-01' }),
       row({ id: 'a', voucher_number: 'N.303', version: 2, version_count: 2, date_ordered: '2026-11-01' }),
     ]
-    expect(filterVouchers(mixed, f({ includeOldVersions: true }), now).map((r) => `${r.id}${r.version}`)).toEqual(['b1', 'a2', 'a1'])
+    expect(filterVouchers(mixed, f({ versions: 'with' }), now).map((r) => `${r.id}${r.version}`)).toEqual(['b1', 'a2', 'a1'])
+  })
+  it('can keep only the vouchers that have older versions, with all their versions', () => {
+    const mixed = [...rows, row({ id: 'single', version: 1, version_count: 1 })]
+    expect(filterVouchers(mixed, f({ versions: 'only' }), now).map((r) => `${r.id}${r.version}`)).toEqual(['v12', 'v11'])
   })
   it('hides archived vouchers unless asked', () => {
     const archived = [row({ id: 'v2', deleted_at: '2026-12-01T00:00:00Z' })]
     expect(filterVouchers(archived, emptyVoucherFilter, now)).toHaveLength(0)
-    expect(filterVouchers(archived, f({ includeArchived: true }), now)).toHaveLength(1)
+    expect(filterVouchers(archived, f({ archived: 'with' }), now)).toHaveLength(1)
+    expect(filterVouchers([...archived, row({})], f({ archived: 'only' }), now).map((r) => r.id)).toEqual(['v2'])
   })
 })
 
@@ -45,8 +50,9 @@ describe('filterVouchers expired', () => {
   it('hides expired vouchers by default', () => {
     expect(ids({})).toEqual(['ok'])
   })
-  it('shows them with the checkbox', () => {
-    expect(ids({ includeExpired: true }).sort()).toEqual(['ok', 'old'])
+  it('can include them, or show only them', () => {
+    expect(ids({ expired: 'with' }).sort()).toEqual(['ok', 'old'])
+    expect(ids({ expired: 'only' })).toEqual(['old'])
   })
   it('shows them when the status filter asks for expired', () => {
     expect(ids({ status: 'outdated' })).toEqual(['old'])

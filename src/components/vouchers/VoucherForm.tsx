@@ -123,7 +123,7 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
             onChange={(e) => setValues((v) => ({ ...v, status: e.target.value, used_on: e.target.value === 'used' ? v.used_on : '' }))}
             className={inputClass}
           >
-            <option value="">— ריק (חדש) —</option>
+            <option value="">— ריק (זמין) —</option>
             <option value="new">{statusLabels.new}</option>
             <option value="used">{statusLabels.used}</option>
             <option value="cancelled">{statusLabels.cancelled}</option>

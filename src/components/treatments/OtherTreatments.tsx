@@ -9,7 +9,7 @@ const day = (iso: string) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/
 export default function OtherTreatments({ treatments, source }: { treatments: TreatmentWithType[]; source: string }) {
   return (
     <section className="space-y-3 rounded-xl border border-gray-100 bg-white p-5">
-      <h2 className="text-lg font-bold text-gray-900">טיפולים קודמים</h2>
+      <h2 className="text-lg font-bold text-gray-900">טיפולים נוספים</h2>
       {treatments.length === 0 ? (
         <p className="text-sm text-gray-500">אין טיפולים נוספים</p>
       ) : (

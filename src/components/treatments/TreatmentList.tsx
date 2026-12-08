@@ -2,6 +2,8 @@
 
 import Link from '@/components/ui/AppLink'
 import { useState } from 'react'
+import ScopeSelect from '@/components/ui/ScopeSelect'
+import { archiveLabels } from '@/lib/filters/scope'
 import {
   emptyTreatmentFilter, filterTreatments, PAGE_SIZE, type DateRange, type TreatmentFilter, type TreatmentListRow,
 } from '@/lib/treatments/list'
@@ -55,10 +57,7 @@ export default function TreatmentList({ rows, types }: { rows: TreatmentListRow[
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={filter.includeArchived} onChange={(e) => set({ includeArchived: e.target.checked })} />
-          כולל ארכיון
-        </label>
+        <ScopeSelect label="ארכיון" labels={archiveLabels} value={filter.archived} onChange={(archived) => set({ archived })} />
       </div>
       <p className="text-sm text-gray-500">{found.length} טיפולים</p>
 

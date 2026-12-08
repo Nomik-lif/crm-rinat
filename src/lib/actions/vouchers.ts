@@ -162,7 +162,7 @@ export async function setVoucherStatus(id: string, status: 'cancelled' | 'new'):
   if (status === 'cancelled') {
     if (voucher.status !== 'new') return { ok: false, message: 'אפשר לבטל רק שובר חדש. אם השובר נוצל, החזירי אותו קודם לחדש.' }
   } else if (voucher.status === 'new') {
-    return { ok: false, message: 'השובר כבר חדש' }
+    return { ok: false, message: 'השובר כבר זמין' }
   }
 
   const patch = status === 'cancelled'

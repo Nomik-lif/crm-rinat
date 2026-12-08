@@ -1,3 +1,4 @@
+import { inScope, type Scope } from '../filters/scope'
 import { normalizeVoucherNumber } from './id'
 import { effectiveStatus, type EffectiveStatus, type VoucherStatus } from './status'
 
@@ -22,12 +23,13 @@ export type VoucherListRow = {
 export type VoucherFilter = {
   q: string
   status: '' | EffectiveStatus
-  includeOldVersions: boolean
-  includeArchived: boolean
-  includeExpired: boolean
+  /** "only" keeps the vouchers that have older versions, with all their versions */
+  versions: Scope
+  archived: Scope
+  expired: Scope
 }
 
-export const emptyVoucherFilter: VoucherFilter = { q: '', status: '', includeOldVersions: false, includeArchived: false, includeExpired: false }
+export const emptyVoucherFilter: VoucherFilter = { q: '', status: '', versions: 'without', archived: 'without', expired: 'without' }
 
 /** How many rows the list shows at first, and how many each "show more" adds. */
 export const PAGE_SIZE = 100
@@ -54,11 +56,11 @@ export function filterVouchers(all: VoucherListRow[], f: VoucherFilter, now: Dat
   for (const r of all) latest.set(r.id, Math.max(latest.get(r.id) ?? 0, r.version))
 
   return all
-    .filter((r) => (r.deleted_at ? f.includeArchived : true))
-    .filter((r) => f.includeOldVersions || r.version === latest.get(r.id))
+    .filter((r) => inScope(r.deleted_at !== null, f.archived))
+    .filter((r) => f.versions === 'with' || (f.versions === 'only' ? r.version_count > 1 : r.version === latest.get(r.id)))
     .filter((r) => !f.status || effectiveStatus(r.status, r.expiry_date, now) === f.status)
     // Expired vouchers are hidden unless asked for, or unless the status filter is explicitly "expired"
-    .filter((r) => f.includeExpired || f.status === 'outdated' || effectiveStatus(r.status, r.expiry_date, now) !== 'outdated')
+    .filter((r) => f.status === 'outdated' || inScope(effectiveStatus(r.status, r.expiry_date, now) === 'outdated', f.expired))
     .filter((r) => words.every((w) => wordMatches(r, w)))
     .sort((a, b) => {
       if (a.date_ordered !== b.date_ordered) {

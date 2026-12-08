@@ -63,9 +63,9 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     })
   }
 
-  function field(key: TextKey, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) {
+  function field(key: TextKey, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, place = '') {
     return (
-      <label className="block">
+      <label className={`block ${place}`}>
         <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
         <input value={values[key]} onChange={(e) => set(key, e.target.value)} className={duplicate(key) ? warnClass : inputClass} {...extra} />
         {errors[key] && <span className="mt-1 block text-xs text-red-600">{errors[key]}</span>}
@@ -75,7 +75,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-gray-100 bg-white p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-flow-row-dense sm:grid-cols-2">
         {field('first_name', 'שם פרטי *', { onBlur: checkDuplicates })}
         {field('last_name', 'שם משפחה *', { onBlur: checkDuplicates })}
         {field('alternative_names', 'שמות נוספים', { placeholder: 'כינויים, מופרדים בפסיק' })}
@@ -87,7 +87,8 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
           </select>
         </label>
         {field('phone', 'טלפון', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates })}
-        {field('phone2', 'טלפון נוסף', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates })}
+        {/* Under the first phone, in the same column */}
+        {field('phone2', 'טלפון נוסף', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates }, 'sm:col-start-1')}
         {field('email', 'דוא״ל', { type: 'email', dir: 'ltr' })}
         {field('birth_daymonth', 'יום הולדת (יום/חודש)', { placeholder: '03/05', dir: 'ltr' })}
         {field('birth_year', 'שנת לידה', { inputMode: 'numeric', dir: 'ltr' })}

@@ -211,6 +211,7 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 - **Login by email or username:** the login page accepts either. Supabase Auth only knows email, so this needs a username on each staff row and a server-side lookup that turns the username into the email before signing in, without revealing whether a username exists.
 - Client placeholders: referral source, profile photo, linked clients.
 - **Period selector on Control Panel charts (post-MVP):** for "treatments this month by type", "income in the last 6 months", "payment methods this month", "busiest days" and "busiest hours", a selector next to the title: W (this week, Sunday to Saturday), M (this month), Y (this calendar year), 90, 180 and 365 (the last that many days). Titles then follow the chosen period.
+- **Excel export choice (post-MVP):** each export button asks whether to export everything or only what the current search and filters show.
 - **Deep search (post-MVP):** one search across all clinic objects and all their fields, with optional filters by object, by created or updated date or period (today, yesterday, 7d, 30d, 90d, 180d, 1y), and exact, partial or fuzzy matching.
 - Client list: sort by last update or last treatment.
 - Audit trail on clients, vouchers and the other main tables (only treatments have it on dev).

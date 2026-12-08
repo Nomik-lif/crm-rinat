@@ -1,3 +1,5 @@
+import { inScope, type Scope } from '../filters/scope'
+
 export type ClientSummary = {
   id: string
   client_number: number
@@ -11,7 +13,7 @@ export type ClientSummary = {
   import_source: string | null
 }
 
-export type ClientFilter = { q: string; includeArchived: boolean }
+export type ClientFilter = { q: string; archived: Scope }
 
 /** Both numbers of a client, normalized, without empty ones. */
 const phonesOf = (c: ClientSummary) => [c.phone, c.phone2 ?? null].map(normalizePhone).filter(Boolean)
@@ -38,12 +40,12 @@ function matches(client: ClientSummary, query: string): boolean {
 
 /**
  * Applies search text and visibility flags in memory, so typed text never reaches a database query.
- * Archived clients are shown only when the archive flag is on.
+ * Archived clients are shown only when the archive filter asks.
  */
 export function filterClients(all: ClientSummary[], opts: ClientFilter): ClientSummary[] {
   const query = fold(opts.q)
   return all
-    .filter((c) => !c.deleted_at || opts.includeArchived)
+    .filter((c) => inScope(c.deleted_at !== null, opts.archived))
     .filter((c) => !query || matches(c, query))
     .sort((a, b) =>
       `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`, 'he')

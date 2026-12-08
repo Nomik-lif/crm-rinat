@@ -96,7 +96,9 @@ export default async function VoucherCardPage({ params, searchParams }: { params
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>
         <div className="flex flex-wrap gap-2">
-          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>💬</Link>}
+          {/* Sharing is a later-version feature; the greyed icons show where it will live */}
+          <ShareIcons />
+          {!archived && <Link href={cardChatHref(here, searchParams.from, chatOpen)} className={`rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 ${chatOpen ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white'}`} title="שאלות על זה" aria-label="שאלות על זה" aria-expanded={chatOpen}>❓</Link>}
           {!archived && (
             <EditButton href={`/admin/vouchers/${voucher.id}/new-version`} label="עדכון השובר" />
           )}
@@ -105,9 +107,6 @@ export default async function VoucherCardPage({ params, searchParams }: { params
       </div>
 
       {chatOpen && about && <ChatBox about={about} title={`שאלות על ${about.label}`} source={here} />}
-
-      {/* Sharing is a later-version feature; the placeholders show where it will live */}
-      <ShareIcons />
 
       <VoucherVersions voucherId={voucher.id} versions={versions} selected={shown.version} />
       {shown.version !== latest.version && (
