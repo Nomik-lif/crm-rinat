@@ -55,6 +55,8 @@ export default async function VoucherCardPage({ params, searchParams }: { params
     ['סכום (₪)', shown.amount?.toString() ?? '—'],
     ['תאריך הזמנה', day(voucher.date_ordered)],
     ['תוקף עד', day(shown.expiry_date)],
+    ['מצב', statusLabels[status]],
+    ['תאריך מימוש', voucher.used_at ? when(voucher.used_at).split(',')[0] : '—'],
     ['תוכן השובר (הקדשה וברכה)', shown.content ?? '—', true],
     ['הערות', shown.notes ?? '—', true],
     ['PDF', <Linked key="pdf" url={shown.pdf_url} />],
@@ -109,17 +111,14 @@ export default async function VoucherCardPage({ params, searchParams }: { params
         ))}
       </dl>
 
-      {voucher.status === 'used' && (
+      {voucher.status === 'used' && redeemedClient && voucher.treatment_id && (
         <section className="rounded-xl border border-gray-100 bg-white p-5 text-sm text-gray-900">
           <h2 className="mb-2 font-medium">מימוש</h2>
-          <p>נוצל ב-{voucher.used_at ? when(voucher.used_at) : '—'}</p>
-          {redeemedClient && voucher.treatment_id && (
-            <p>
-              <Link2 href={`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`}>לטיפול</Link2>
-              {' · '}
-              <Link2 href={`/admin/clients/${redeemedClient.id}`}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
-            </p>
-          )}
+          <p>
+            <Link2 href={`/admin/clients/${redeemedClient.id}/treatments/${voucher.treatment_id}`}>לטיפול</Link2>
+            {' · '}
+            <Link2 href={`/admin/clients/${redeemedClient.id}`}>{redeemedClient.first_name} {redeemedClient.last_name}</Link2>
+          </p>
         </section>
       )}
       {voucher.status === 'duplicate' && kept && (

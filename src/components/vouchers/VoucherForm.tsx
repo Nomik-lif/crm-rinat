@@ -8,6 +8,7 @@ import { createVoucher, createVoucherVersion } from '@/lib/actions/vouchers'
 import type { ClientSummary } from '@/lib/clients/search'
 import TypeField from '@/components/vouchers/TypeField'
 import { defaultAmountForType, type VoucherTypeOption } from '@/lib/vouchers/type-price'
+import { statusLabels } from '@/lib/vouchers/status'
 import { emptyVoucherForm, type VoucherFormValues } from '@/lib/vouchers/validation'
 import { voucherWarnings } from '@/lib/vouchers/warnings'
 
@@ -56,7 +57,7 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
         const result = voucherId ? await createVoucherVersion(voucherId, values) : await createVoucher(values, initial.voucher_number || undefined)
         if (result.ok) {
           setSaved(true)
-          router.push(`/admin/vouchers/${result.id}?toast=${voucherId ? 'voucher_version_created' : 'voucher_created'}`)
+          router.push(`/admin/vouchers/${result.id}?toast=${voucherId ? 'voucher_updated' : 'voucher_created'}`)
           router.refresh()
         } else {
           setMessage(result.message)
@@ -110,6 +111,27 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
         </Labelled>
         <Labelled label="תוקף עד" error={errors.expiry_date} warning={warn.expiry_date}>
           <input type="date" dir="ltr" value={values.expiry_date} onChange={(e) => set('expiry_date', e.target.value)} className={inputClass} />
+        </Labelled>
+        <Labelled
+          label="מצב"
+          error={errors.status}
+          warning={initial.status === 'used' && values.status !== 'used' ? 'השובר לא יסומן כנוצל, והקשר לטיפול שבו מומש יוסר.' : null}
+        >
+          <select
+            value={values.status}
+            // A redemption date belongs only to a used voucher
+            onChange={(e) => setValues((v) => ({ ...v, status: e.target.value, used_on: e.target.value === 'used' ? v.used_on : '' }))}
+            className={inputClass}
+          >
+            <option value="">— ריק (חדש) —</option>
+            <option value="new">{statusLabels.new}</option>
+            <option value="used">{statusLabels.used}</option>
+            <option value="cancelled">{statusLabels.cancelled}</option>
+            {initial.status === 'duplicate' && <option value="duplicate">{statusLabels.duplicate}</option>}
+          </select>
+        </Labelled>
+        <Labelled label="תאריך מימוש" error={errors.used_on}>
+          <input type="date" dir="ltr" disabled={values.status !== 'used'} value={values.used_on} onChange={(e) => set('used_on', e.target.value)} className={inputClass} />
         </Labelled>
       </div>
 

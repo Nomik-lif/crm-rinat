@@ -4,9 +4,10 @@ import VoucherForm from '@/components/vouchers/VoucherForm'
 import { listClients } from '@/lib/clients/queries'
 import { listTreatmentTypes } from '@/lib/treatments/queries'
 import { getVoucher } from '@/lib/vouchers/queries'
+import { jerusalemToday } from '@/lib/vouchers/status'
 import type { VoucherFormValues } from '@/lib/vouchers/validation'
 
-/** A new version starts as a copy of the latest one, with the number and order date fixed. */
+/** The update form starts as a copy of the latest version and the current status, with the number and order date fixed. */
 export default async function NewVoucherVersionPage({ params }: { params: { id: string } }) {
   const [found, clients, types] = await Promise.all([getVoucher(params.id), listClients(), listTreatmentTypes()])
   if (!found) notFound()
@@ -28,12 +29,14 @@ export default async function NewVoucherVersionPage({ params }: { params: { id: 
     notes: latest?.notes ?? '',
     pdf_url: latest?.pdf_url ?? '',
     jpg_url: latest?.jpg_url ?? '',
+    status: voucher.status,
+    used_on: voucher.status === 'used' && voucher.used_at ? jerusalemToday(new Date(voucher.used_at)) : '',
   }
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
-          🎟️ גרסה חדשה לשובר <span dir="ltr">{voucher.voucher_number}</span>
+          🎟️ עדכון שובר <span dir="ltr">{voucher.voucher_number}</span>
         </h1>
         <Link href={`/admin/vouchers/${voucher.id}`} className="text-sm text-gray-600 hover:text-gray-900">חזרה לשובר</Link>
       </div>

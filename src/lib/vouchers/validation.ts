@@ -1,4 +1,5 @@
 import { normalizeVoucherNumber } from './id'
+import type { VoucherStatus } from './status'
 
 export type VoucherFormValues = {
   voucher_number: string
@@ -15,12 +16,14 @@ export type VoucherFormValues = {
   notes: string
   pdf_url: string
   jpg_url: string
+  status: string // '' means new
+  used_on: string // redemption day, YYYY-MM-DD
 }
 
 export const emptyVoucherForm: VoucherFormValues = {
   voucher_number: '', date_ordered: '', receiver_name: '', receiver_client_id: '', payer_name: '',
   payer_client_id: '', voucher_type: '', treatment_type_id: '', amount: '', expiry_date: '',
-  content: '', notes: '', pdf_url: '', jpg_url: '',
+  content: '', notes: '', pdf_url: '', jpg_url: '', status: '', used_on: '',
 }
 
 export type VoucherData = {
@@ -38,6 +41,8 @@ export type VoucherData = {
   notes: string | null
   pdf_url: string | null
   jpg_url: string | null
+  status: VoucherStatus
+  used_on: string | null
 }
 
 type Errors = Partial<Record<keyof VoucherFormValues, string>>
@@ -65,6 +70,11 @@ export function parseVoucherForm(v: VoucherFormValues): ParsedVoucher {
   if (amount && !/^\d{1,7}(\.\d{1,2})?$/.test(amount)) errors.amount = 'סכום בשקלים, מספר בלבד'
   if (ordered && !isRealDate(ordered)) errors.date_ordered = 'תאריך לא תקין'
   if (expiry && !isRealDate(expiry)) errors.expiry_date = 'תאריך לא תקין'
+  const status = v.status || 'new'
+  const usedOn = v.used_on.trim()
+  if (!['new', 'used', 'cancelled', 'duplicate'].includes(status)) errors.status = 'מצב לא מוכר'
+  if (usedOn && !isRealDate(usedOn)) errors.used_on = 'תאריך לא תקין'
+  else if (usedOn && status !== 'used') errors.used_on = 'תאריך מימוש מתאים רק לשובר שנוצל'
   if (Object.keys(errors).length) return { ok: false, errors }
 
   return {
@@ -84,6 +94,8 @@ export function parseVoucherForm(v: VoucherFormValues): ParsedVoucher {
       notes: text(v.notes),
       pdf_url: text(v.pdf_url),
       jpg_url: text(v.jpg_url),
+      status: status as VoucherStatus,
+      used_on: usedOn || null,
     },
   }
 }
