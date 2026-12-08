@@ -1,3 +1,5 @@
+import type { CropArea } from './geometry'
+
 /** Where one client's picture is stored: the uncropped file, and the token naming the two cropped ones. */
 export type PhotoRef = { originalPath: string; token: string }
 
@@ -29,4 +31,18 @@ export function filesToRemove(clientId: string, previous: PhotoRef | null, next:
   if (!previous) return []
   const kept = next ? filesOf(clientId, next) : []
   return filesOf(clientId, previous).filter((path) => !kept.includes(path))
+}
+
+const wholePicture: CropArea = { x: 0, y: 0, width: 100, height: 100, rotation: 0 }
+
+function isCrop(value: unknown): value is CropArea {
+  if (typeof value !== 'object' || value === null) return false
+  const crop = value as Record<string, unknown>
+  return ['x', 'y', 'width', 'height', 'rotation'].every((key) => typeof crop[key] === 'number')
+}
+
+/** The picture recorded on a client row, or null when there is none. */
+export function photoOf(row: { photo_original_path: string | null; photo_token: string | null; photo_crop: unknown }): { ref: PhotoRef; crop: CropArea } | null {
+  if (!row.photo_original_path || !row.photo_token) return null
+  return { ref: { originalPath: row.photo_original_path, token: row.photo_token }, crop: isCrop(row.photo_crop) ? row.photo_crop : wholePicture }
 }

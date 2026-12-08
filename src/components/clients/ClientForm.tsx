@@ -94,7 +94,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         {field('address', 'כתובת')}
         {field('special_price', 'מחיר אישי (₪)', { inputMode: 'numeric', dir: 'ltr' })}
         <ComingSoon label="מקור הפנייה" className="self-end" />
-        <ComingSoon label="תמונת פרופיל" />
+        <p className="self-end text-xs text-gray-500">תמונת פרופיל מוסיפים בכרטיס הלקוחה, אחרי השמירה.</p>
         <ComingSoon label="לקוחות מקושרות" />
       </div>
 
