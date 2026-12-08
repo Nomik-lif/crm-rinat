@@ -1,15 +1,16 @@
 # .github/workflows/keepalive.yml
 # ============================================================
-# מונע השהיית פרויקטי Supabase Free tier (מושהים אחרי 7 ימים)
-# שולח ping קל כל 3 ימים לשני הפרויקטים (Dev + Prod)
+# Keeps both Supabase free-tier projects (Dev + Prod) from being paused for inactivity.
+# Runs one tiny database read every 3 days. A failed ping fails the run, so GitHub emails about it.
+# The project addresses are not secrets and are written here; only the keys come from GitHub secrets.
 # ============================================================
 
 name: Supabase Keepalive
 
 on:
   schedule:
-    - cron: '0 6 */3 * *'   # כל 3 ימים ב-06:00 UTC
-  workflow_dispatch:         # הפעלה ידנית מה-GitHub Actions UI
+    - cron: '0 6 */3 * *'   # every 3 days at 06:00 UTC
+  workflow_dispatch:         # manual run from the GitHub Actions page
 
 jobs:
   keepalive:
@@ -18,28 +19,26 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Ping Dev project
+      - name: Ping Dev and Prod
+        env:
+          DEV_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_DEV_URL }}/rest/v1/" \
-            -H "apikey: ${{ secrets.SUPABASE_DEV_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_DEV_ANON_KEY }}")
-          echo "Dev ping status: $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "⚠️ Dev ping returned $STATUS"
-          else
-            echo "✅ Dev project is active"
-          fi
-
-      - name: Ping Prod project
-        run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_PROD_URL }}/rest/v1/" \
-            -H "apikey: ${{ secrets.SUPABASE_PROD_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_PROD_ANON_KEY }}")
-          echo "Prod ping status: $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "⚠️ Prod ping returned $STATUS"
-          else
-            echo "✅ Prod project is active"
-          fi
+          failed=0
+          ping_project() {
+            name=$1; ref=$2
+            # Stray spaces, quotes or line breaks pasted into a secret would break the request
+            key=$(printf '%s' "$3" | tr -d "[:space:]\"'")
+            status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 \
+              "https://$ref.supabase.co/rest/v1/treatment_types?select=id&limit=1" \
+              -H "apikey: $key") || status=000
+            if [ "$status" = "200" ]; then
+              echo "$name project is active"
+            else
+              echo "::error::$name ping returned $status"
+              failed=1
+            fi
+          }
+          ping_project Dev ggtdotmxseqoptnvwfpk "$DEV_KEY"
+          ping_project Prod qzyyofvgxiliuonutrao "$PROD_KEY"
+          exit $failed
