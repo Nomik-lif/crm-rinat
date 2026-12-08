@@ -11,6 +11,7 @@ export type ClientSummary = {
   deleted_at: string | null
   alternative_names: string[]
   import_source: string | null
+  photo_token?: string | null
 }
 
 export type ClientFilter = { q: string; archived: Scope }

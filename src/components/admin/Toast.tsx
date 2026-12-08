@@ -8,6 +8,8 @@ const messages: Record<string, string> = {
   updated: 'השינויים נשמרו',
   archived: 'הלקוחה הועברה לארכיון',
   restored: 'הלקוחה שוחזרה',
+  photo_saved: 'התמונה נשמרה',
+  photo_removed: 'התמונה הוסרה',
   treatment_created: 'הטיפול נשמר',
   treatment_updated: 'השינויים נשמרו',
   treatment_archived: 'הטיפול הועבר לארכיון',

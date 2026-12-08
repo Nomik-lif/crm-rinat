@@ -23,6 +23,8 @@ A custom CRM for Rinat's private shiatsu clinic in Binyamina.
 - **All client data: Soft Delete only.** No physical deletion of client records. Ever.
   - Pattern: `deleted_at TIMESTAMPTZ`, `deleted_by UUID`, `deletion_reason TEXT`
   - All reads: `WHERE deleted_at IS NULL`
+  - One exception, decided 2026-12-08: client profile picture **files** (storage bucket `client-photos`) are
+    physically deleted when replaced, re-cropped or removed. The client record itself is never deleted.
 - **Send instructions in English only** to avoid RTL/LTR display issues in this file and code comments.
 - **Schema changes via CLI migrations only** (`supabase/migrations/*.sql`). Never change schema via Supabase Dashboard UI.
 

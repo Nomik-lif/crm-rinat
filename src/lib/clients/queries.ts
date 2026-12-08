@@ -18,7 +18,7 @@ export async function listClients(): Promise<ClientSummary[]> {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('clients')
-      .select('id, client_number, first_name, last_name, phone, phone2, gender, deleted_at, alternative_names, import_source')
+      .select('id, client_number, first_name, last_name, phone, phone2, gender, deleted_at, alternative_names, import_source, photo_token')
       .order('client_number')
       .range(from, from + PAGE - 1)
     if (error) throw new Error(error.message)

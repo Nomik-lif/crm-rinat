@@ -187,6 +187,9 @@ export type Database = {
           notes: string | null
           phone: string | null
           phone2: string | null
+          photo_crop: Json | null
+          photo_original_path: string | null
+          photo_token: string | null
           referral_source: string | null
           related_client_ids: string[] | null
           special_price: number | null
@@ -218,6 +221,9 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           phone2?: string | null
+          photo_crop?: Json | null
+          photo_original_path?: string | null
+          photo_token?: string | null
           referral_source?: string | null
           related_client_ids?: string[] | null
           special_price?: number | null
@@ -248,6 +254,9 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           phone2?: string | null
+          photo_crop?: Json | null
+          photo_original_path?: string | null
+          photo_token?: string | null
           referral_source?: string | null
           related_client_ids?: string[] | null
           special_price?: number | null

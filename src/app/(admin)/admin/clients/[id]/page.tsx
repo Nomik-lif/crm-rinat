@@ -2,6 +2,7 @@ import Link from '@/components/ui/AppLink'
 import { notFound } from 'next/navigation'
 import ComingSoon from '@/components/admin/ComingSoon'
 import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
+import PhotoAvatar from '@/components/clients/photo/PhotoAvatar'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import EditButton from '@/components/ui/EditButton'
@@ -16,6 +17,7 @@ import { getClient, listClients } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
 import { forecastNextVisit } from '@/lib/dashboard/insights'
+import { photoOf } from '@/lib/photos/paths'
 import { clientVouchers } from '@/lib/vouchers/client-list'
 import { listLinkedVouchers } from '@/lib/vouchers/queries'
 import { jerusalemToday } from '@/lib/vouchers/status'
@@ -87,17 +89,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {/* Profile pictures are a later-version feature; this is where one will sit */}
-          <span
-            title="תמונת פרופיל — בקרוב"
-            aria-label="תמונת פרופיל (בקרוב)"
-            aria-disabled="true"
-            className="flex h-14 w-14 shrink-0 cursor-not-allowed select-none items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-300"
-          >
-            <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden="true">
-              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z" />
-            </svg>
-          </span>
+          <PhotoAvatar clientId={client.id} firstName={client.first_name} lastName={client.last_name} photo={photoOf(client)} readOnly={archived} />
           <h1 className="text-2xl font-bold text-gray-900">{client.first_name} {client.last_name}</h1>
           <span className="text-sm text-gray-400">#{client.client_number}</span>
           {archived && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">בארכיון</span>}
