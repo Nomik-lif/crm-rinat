@@ -136,7 +136,7 @@ export async function createVoucherVersion(voucherId: string, values: VoucherFor
   return failed
 }
 
-const gone: VoucherActionResult = { ok: false, message: 'השובר לא נמצא או שהמצב שלו השתנה. רענני את הדף.' }
+const gone: VoucherActionResult = { ok: false, message: 'השובר לא נמצא או שהסטטוס שלו השתנה. רענני את הדף.' }
 
 /** Reads the voucher a status action works on; null when it is missing, archived or the id is malformed. */
 async function liveVoucher(id: string) {

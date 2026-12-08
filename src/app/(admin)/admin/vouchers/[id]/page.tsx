@@ -61,7 +61,7 @@ export default async function VoucherCardPage({ params, searchParams }: { params
     ['סכום (₪)', shown.amount?.toString() ?? '—'],
     ['תאריך הזמנה', day(voucher.date_ordered)],
     ['תוקף עד', day(shown.expiry_date)],
-    ['מצב', statusLabels[status]],
+    ['סטטוס', statusLabels[status]],
     ['תאריך מימוש', voucher.used_at ? when(voucher.used_at).split(',')[0] : '—'],
     ['תוכן השובר (הקדשה וברכה)', shown.content ?? '—', true],
     ['הערות', shown.notes ?? '—', true],

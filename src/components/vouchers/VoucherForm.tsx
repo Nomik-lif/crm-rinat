@@ -113,7 +113,7 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
           <input type="date" dir="ltr" value={values.expiry_date} onChange={(e) => set('expiry_date', e.target.value)} className={inputClass} />
         </Labelled>
         <Labelled
-          label="מצב"
+          label="סטטוס"
           error={errors.status}
           warning={initial.status === 'used' && values.status !== 'used' ? 'השובר לא יסומן כנוצל, והקשר לטיפול שבו מומש יוסר.' : null}
         >
