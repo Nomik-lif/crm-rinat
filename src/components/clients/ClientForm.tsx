@@ -3,6 +3,7 @@
 import Link from '@/components/ui/AppLink'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { genderColors } from '@/lib/clients/labels'
 import ComingSoon from '@/components/admin/ComingSoon'
 import { ExpandableTextarea } from '@/components/ui/ExpandableText'
 import { createClientRecord, findSimilarClients, updateClientRecord } from '@/lib/actions/clients'
@@ -80,7 +81,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         {field('alternative_names', 'שמות נוספים', { placeholder: 'כינויים, מופרדים בפסיק' })}
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">מגדר *</span>
-          <select value={values.gender} onChange={(e) => set('gender', e.target.value)} className={inputClass}>
+          <select value={values.gender} onChange={(e) => set('gender', e.target.value)} className={`${inputClass} ${genderColors[values.gender] ?? ''}`}>
             <option value="female">אישה</option>
             <option value="male">גבר</option>
           </select>

@@ -39,9 +39,9 @@ const GONE_AFTER_DAYS = 548
  * Forecasts the next visit from the rhythm of past visits: needs at least 3 visits; the expected date
  * is the last visit plus the median of the (up to 6 most recent) gaps between visits.
  */
-export function forecastNextVisit(dates: string[]): { expected: string; medianGapDays: number; lastVisit: string } | null {
+export function forecastNextVisit(dates: string[], minVisits = MIN_VISITS): { expected: string; medianGapDays: number; lastVisit: string } | null {
   const sorted = [...dates].sort()
-  if (sorted.length < MIN_VISITS) return null
+  if (sorted.length < Math.max(minVisits, 2)) return null
   const recent = sorted.slice(-(RECENT_GAPS + 1))
   const gaps = recent.slice(1).map((d, i) => daysBetween(recent[i], d))
   const medianGapDays = median(gaps)

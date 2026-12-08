@@ -1,7 +1,7 @@
 import { forecastNextVisit, lapsedClients, overdueClients, voucherStats } from '../dashboard/insights'
 import { birthdaysThisWeek, counted, expiringVouchers, isTestClient, type DashClient, type DashTreatment } from '../dashboard/summary'
 import { paymentLabel, type PaymentMethod } from '../treatments/rules'
-import type { VoucherListRow } from '../vouchers/list'
+import { clientVouchers, type LinkedVoucher } from '../vouchers/client-list'
 import { partyClientId } from '../vouchers/party'
 import { effectiveStatus, jerusalemToday, statusLabels } from '../vouchers/status'
 import { INTENTS, type Intent } from './intents'
@@ -13,12 +13,7 @@ import { detectPeriod, periodRange } from './period'
 
 export type ChatClient = DashClient & Named
 export type ChatTreatment = DashTreatment & { type_name: string | null }
-/** The latest version of a voucher, with its client links. */
-export type ChatVoucher = VoucherListRow & {
-  receiver_client_id: string | null
-  payer_client_id: string | null
-  redeemed_client_id: string | null
-}
+export type ChatVoucher = LinkedVoucher
 export type ChatData = { clients: ChatClient[]; treatments: ChatTreatment[]; vouchers: ChatVoucher[] }
 
 /** What "her" or "this voucher" refers to. */
@@ -120,14 +115,6 @@ function voucherLine(v: ChatVoucher, now: Date, about?: { id: string; clients: C
   return { text: [`שובר ${v.voucher_number}`, detail, other].filter(Boolean).join(' · '), href: voucherHref(v) }
 }
 
-function vouchersOf(client: ChatClient, { data }: Request): ChatVoucher[] {
-  return data.vouchers.filter((v) => !v.deleted_at && (
-    v.redeemed_client_id === client.id ||
-    partyClientId(v.receiver_name, v.receiver_client_id, data.clients) === client.id ||
-    partyClientId(v.payer_name, v.payer_client_id, data.clients) === client.id
-  ))
-}
-
 function voucherAnswer(req: Request, intent: 'voucher_parties' | 'voucher_redeemed' | 'client_vouchers'): Reply {
   const { data, now, mentions, focus } = req
   const wanted = mentions.vouchers[0]
@@ -160,7 +147,7 @@ function voucherAnswer(req: Request, intent: 'voucher_parties' | 'voucher_redeem
   const { client, stop } = resolveClient(req)
   if (stop) return stop
   if (!client) return reply('על איזה שובר או איזו לקוחה? אפשר לכתוב מספר שובר או שם.')
-  const mine = vouchersOf(client, req)
+  const mine = clientVouchers(data.vouchers, client.id, data.clients)
   // A yes/no question ("is there a voucher?") gets a yes or a no first
   const asksIf = /(^|\s)(יש|האם)\s/.test(req.question)
   const found = `${mine.length === 1 ? 'שובר אחד קשור' : `${mine.length} שוברים קשורים`} ל${fullName(client)}:`

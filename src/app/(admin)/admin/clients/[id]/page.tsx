@@ -5,13 +5,16 @@ import ConfirmArchiveButtons from '@/components/clients/ConfirmArchiveButtons'
 import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
-import { formatDate, genderLabels } from '@/lib/clients/labels'
+import { formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
 import { chatHref } from '@/lib/chat/about'
-import { getClient } from '@/lib/clients/queries'
+import { getClient, listClients } from '@/lib/clients/queries'
 import { listTreatments } from '@/lib/treatments/queries'
 import { addBlockReason } from '@/lib/treatments/rules'
-import { listVouchersForClient } from '@/lib/vouchers/queries'
+import { forecastNextVisit } from '@/lib/dashboard/insights'
+import { clientVouchers } from '@/lib/vouchers/client-list'
+import { listLinkedVouchers } from '@/lib/vouchers/queries'
+import { jerusalemToday } from '@/lib/vouchers/status'
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -52,7 +55,13 @@ export default async function ClientCardPage({ params }: { params: { id: string 
   const client = await getClient(params.id)
   if (!client) notFound()
 
-  const [treatments, vouchers] = await Promise.all([listTreatments(client.id), listVouchersForClient(client.id)])
+  const [treatments, allVouchers, allClients] = await Promise.all([listTreatments(client.id), listLinkedVouchers(), listClients()])
+  const vouchers = clientVouchers(allVouchers, client.id, allClients)
+  // Two treatments on one day are one visit; two visits are enough for a first estimate
+  const visitDays = Array.from(new Set(treatments.filter((t) => !t.deleted_at).map((t) => jerusalemToday(new Date(t.treatment_date)))))
+  const forecast = forecastNextVisit(visitDays, 2)
+  const today = jerusalemToday(new Date())
+  const lateDays = forecast ? Math.round((Date.parse(today) - Date.parse(forecast.expected)) / 86_400_000) : 0
   const archived = client.deleted_at !== null
   const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
@@ -107,7 +116,7 @@ export default async function ClientCardPage({ params }: { params: { id: string 
             ) : null
           }
         />
-        <Field label="מגדר" value={genderLabels[client.gender] ?? client.gender} />
+        <Field label="מגדר" value={<span className={`inline-block rounded-md px-2 py-0.5 ${genderColors[client.gender] ?? ''}`}>{genderLabels[client.gender] ?? client.gender}</span>} />
         <Field label="תאריך לידה" value={birthday} />
         <Field label="כתובת" value={client.address} />
         <Field label="מחיר אישי (₪)" value={client.special_price} />
@@ -143,7 +152,13 @@ export default async function ClientCardPage({ params }: { params: { id: string 
       <ClientVouchers rows={vouchers} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {['ביקור צפוי הבא (תחזית)', 'מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
+        <div className="rounded-xl border border-gray-100 bg-white px-4 py-3">
+          <p className="text-xs text-gray-500">ביקור צפוי הבא (תחזית)</p>
+          <p className="text-sm text-gray-900">
+            {forecast && !archived ? `${formatDate(`${forecast.expected}T12:00:00Z`)}${lateDays > 0 ? ` (באיחור ${lateDays} ימים)` : ''}` : 'בקרוב...'}
+          </p>
+        </div>
+        {['מקור הפנייה', 'טלפון נוסף', 'תמונת פרופיל', 'לקוחות מקושרות', 'שאלון רפואי', 'תורים', 'חבילות טיפולים'].map((label) => (
           <ComingSoon key={label} label={label} className="bg-white py-4" />
         ))}
       </div>
