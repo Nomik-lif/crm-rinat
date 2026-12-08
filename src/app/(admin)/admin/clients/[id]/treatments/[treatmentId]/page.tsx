@@ -52,7 +52,10 @@ export default async function TreatmentCardPage({ params }: { params: { id: stri
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">
-          💆 טיפול: {client.first_name} {client.last_name}
+          💆 טיפול:{' '}
+          <Link href={`/admin/clients/${client.id}`} className="text-blue-600 hover:underline">
+            {client.first_name} {client.last_name}
+          </Link>
           {archived && <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-normal text-red-700">בארכיון</span>}
         </h1>
         {!clientArchived && (
