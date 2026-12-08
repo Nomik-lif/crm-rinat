@@ -7,7 +7,7 @@ import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import EditButton from '@/components/ui/EditButton'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
-import { formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
+import { consentLabel, formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
 import ChatBox from '@/components/chat/ChatBox'
 import BackToSource from '@/components/nav/BackToSource'
@@ -74,11 +74,6 @@ export default async function ClientCardPage({ params, searchParams }: { params:
   const about = aboutItem(`client:${client.id}`, { clients: [client], treatments: [], vouchers: [] })
   const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
-  const consent = client.allow_marketing
-    ? `אישרה${client.marketing_consent_at ? ` בתאריך ${formatDate(client.marketing_consent_at)}` : ''}`
-    : client.marketing_revoked_at
-      ? `ביטלה בתאריך ${formatDate(client.marketing_revoked_at)}`
-      : 'לא אישרה'
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -134,7 +129,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
         <Field label="תאריך לידה" value={birthday} />
         <Field label="כתובת" value={client.address} />
         <Field label="מחיר אישי (₪)" value={client.special_price} />
-        <Field label="דיוור שיווקי" value={consent} />
+        <Field label="דיוור שיווקי" value={consentLabel(client.allow_marketing)} />
         <ExpandableField label="הערות" text={client.notes} />
         <Field label="נוצר" value={formatDate(client.created_at)} />
         <Field label="עודכן" value={client.updated_at ? formatDate(client.updated_at) : null} />

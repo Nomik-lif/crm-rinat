@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Logo from '@/components/brand/Logo'
+import Link from '@/components/ui/AppLink'
 import { signIn } from '@/lib/actions/auth'
 
 export default function LoginPage() {
@@ -19,7 +20,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4 p-4" dir="rtl">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 w-full max-w-sm p-8">
         {/* Logo / Title */}
         {/* In RTL the first child sits on the right: the logo is right of the title */}
@@ -77,6 +78,14 @@ export default function LoginPage() {
           </button>
         </form>
       </div>
+
+      <p className="max-w-sm text-center text-sm text-gray-500">לשחזור פרטי משתמש, יש ליצור קשר עם האדמין</p>
+      <Link
+        href="/"
+        className="rounded-full border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-100"
+      >
+        בחזרה לאתר
+      </Link>
     </div>
   )
 }
