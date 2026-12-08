@@ -63,7 +63,7 @@ export async function updateClientRecord(id: string, values: ClientFormValues): 
 }
 
 export async function findSimilarClients(
-  input: { first_name: string; last_name: string; phone: string },
+  input: { first_name: string; last_name: string; phone: string; phone2?: string },
   excludeId?: string
 ): Promise<ClientSummary[]> {
   const { user } = await session()

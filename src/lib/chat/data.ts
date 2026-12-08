@@ -27,7 +27,7 @@ export async function loadChatData(): Promise<ChatData & { otherNames: string[] 
   const supabase = await createClient()
   const [clientRows, treatmentRows, voucherRows] = await Promise.all([
     pages((from, to) => supabase.from('clients')
-      .select('id, first_name, last_name, alternative_names, phone, birth_daymonth, deleted_at, created_at, import_source')
+      .select('id, first_name, last_name, alternative_names, phone, phone2, birth_daymonth, deleted_at, created_at, import_source')
       .order('client_number').range(from, to)),
     pages((from, to) => supabase.from('treatments')
       .select('id, client_id, treatment_date, price, payment_method, treatment_type_id, deleted_at, payer_name, treatment_types(name)')

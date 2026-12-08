@@ -14,6 +14,9 @@ export type TreatmentListRow = {
   client_last_name: string
   client_alternative_names: string[]
   client_phone: string | null
+  client_phone2?: string | null
+  /** True for rows brought in from the old records */
+  imported?: boolean
   client_number: number
   client_deleted_at: string | null
 }
@@ -38,6 +41,10 @@ export const PAGE_SIZE = 100
 const DAY = 24 * 3_600_000
 const fold = (value: string | null) => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 
+/** True when either of the client's numbers contains these digits. */
+const phoneMatches = (row: TreatmentListRow, digits: string) =>
+  [row.client_phone, row.client_phone2 ?? null].some((p) => normalizePhone(p).includes(digits))
+
 /** One search word matches a name, type, notes or (digits only, 3 or more) the phone. */
 function wordMatches(row: TreatmentListRow, word: string): boolean {
   const last = fold(row.client_last_name)
@@ -46,7 +53,7 @@ function wordMatches(row: TreatmentListRow, word: string): boolean {
   if (fold(row.type_name).includes(word) || fold(row.notes).includes(word)) return true
   if (!/^[\d+\-()]+$/.test(word)) return false
   const digits = normalizePhone(word)
-  return digits.length >= 3 && normalizePhone(row.client_phone).includes(digits)
+  return digits.length >= 3 && phoneMatches(row, digits)
 }
 
 function inRange(date: number, range: DateRange, now: number): boolean {
@@ -76,7 +83,7 @@ export function filterTreatments(all: TreatmentListRow[], f: TreatmentFilter, no
     .filter((r) => inRange(Date.parse(r.treatment_date), f.range, nowMs))
     .filter((r) => {
       if (!words.length) return true
-      if (/^[\d+\-() ]+$/.test(query) && phoneQuery.length >= 3 && normalizePhone(r.client_phone).includes(phoneQuery)) return true
+      if (/^[\d+\-() ]+$/.test(query) && phoneQuery.length >= 3 && phoneMatches(r, phoneQuery)) return true
       return words.every((w) => wordMatches(r, w))
     })
     .sort((a, b) => Date.parse(b.treatment_date) - Date.parse(a.treatment_date))

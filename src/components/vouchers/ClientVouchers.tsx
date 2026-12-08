@@ -1,6 +1,7 @@
 import Link from '@/components/ui/AppLink'
 import { withFrom } from '@/lib/nav/from'
 import type { VoucherListRow } from '@/lib/vouchers/list'
+import { redeemedText } from '@/lib/vouchers/redemption'
 import { effectiveStatus, statusColors, statusLabels } from '@/lib/vouchers/status'
 
 const day = (iso: string | null) =>
@@ -24,7 +25,7 @@ export default function ClientVouchers({ rows, source }: { rows: (VoucherListRow
                   <span dir="ltr" className="font-medium text-gray-900">{v.voucher_number}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs ${statusColors[status]}`}>{statusLabels[status]}</span>
                   {v.forName && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-800">עבור {v.forName}</span>}
-                  <span className="text-xs text-gray-600">תוקף: {day(v.expiry_date)}</span>
+                  <span className="text-xs text-gray-600">{status === 'used' ? redeemedText(v.used_at) : `תוקף: ${day(v.expiry_date)}`}</span>
                 </Link>
               </li>
             )

@@ -43,7 +43,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   )
 }
 
-const actionClass = 'rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+const actionClass = 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
 const change = (now: number | null, before: number | null) =>
   now === null || before === null ? 'אין נתון להשוואה' : `בחודש שעבר: ${before}`
 

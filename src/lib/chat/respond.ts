@@ -168,7 +168,8 @@ function clientAnswer(req: Request, intent: Intent, client: ChatClient): Reply {
   const base = { links: [card], focus: { type: 'client' as const, id: client.id } }
 
   if (intent === 'client_phone') {
-    return reply(client.phone ? `הטלפון של ${name}: ${client.phone}` : `אין טלפון בכרטיס של ${name}.`,
+    const phones = [client.phone, client.phone2].filter(Boolean).join(', ')
+    return reply(phones ? `הטלפון של ${name}: ${phones}` : `אין טלפון בכרטיס של ${name}.`,
       { ...base, suggestions: [`מתי ${name} הייתה בפעם האחרונה?`] })
   }
   if (!history.length) return reply(`אין טיפולים רשומים ל${name}.`, { ...base, suggestions: [`אילו שוברים קשורים ל${name}?`] })

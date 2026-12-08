@@ -148,14 +148,19 @@ export function paymentSplit(rows: DashTreatment[], now: Date): { method: string
   return Array.from(counts.entries()).map(([method, count]) => ({ method, count })).sort((a, b) => b.count - a.count)
 }
 
-/** Treatments per weekday (Sunday first) and the 5 busiest hours, over the loaded history. */
+/**
+ * Treatments per weekday (Sunday first) and the 5 busiest hours, over the loaded history.
+ * Imported records carry no real time (they were all stamped 12:00), so those are left out of the hours only.
+ */
 export function busiestTimes(rows: DashTreatment[]) {
   const weekdays = [0, 0, 0, 0, 0, 0, 0]
   const hours = new Map<number, number>()
   const hourFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false })
+  const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false })
   for (const t of counted(rows)) {
     weekdays[new Date(`${jerusalemDate(t.treatment_date)}T00:00:00Z`).getUTCDay()]++
     const hour = Number(hourFormat.format(new Date(t.treatment_date))) % 24
+    if (t.imported && timeFormat.format(new Date(t.treatment_date)) === '12:00') continue
     hours.set(hour, (hours.get(hour) ?? 0) + 1)
   }
   const topHours = Array.from(hours.entries())

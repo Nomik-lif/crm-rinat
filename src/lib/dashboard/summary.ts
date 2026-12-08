@@ -9,6 +9,7 @@ export type DashClient = {
   import_source: string | null
   last_name: string
   phone: string | null
+  phone2?: string | null
   birth_daymonth: string | null
   deleted_at: string | null
   has_questionnaire: boolean
@@ -26,6 +27,8 @@ export type DashTreatment = {
   treatment_type_id: string | null
   deleted_at: string | null
   client_is_test: boolean
+  /** True for rows brought in from the old records */
+  imported?: boolean
 }
 
 /** Test clients are named with the XXX_ prefix and stay out of every number and alert. */
@@ -61,7 +64,7 @@ export function birthdaysThisWeek(clients: DashClient[], now: Date): DashClient[
 
 /** Real clients with no phone number (the card cannot be reached or messaged). */
 export const missingPhone = (clients: DashClient[]): DashClient[] =>
-  clients.filter((c) => isLiveClient(c) && !c.import_source && !(c.phone ?? '').trim())
+  clients.filter((c) => isLiveClient(c) && !c.import_source && !(c.phone ?? '').trim() && !(c.phone2 ?? '').trim())
 
 /** Real clients with no medical questionnaire on file. */
 export const missingQuestionnaire = (clients: DashClient[]): DashClient[] =>

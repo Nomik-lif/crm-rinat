@@ -32,14 +32,14 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     setValues((v) => ({ ...v, [key]: value }))
 
   async function checkDuplicates() {
-    const { first_name, last_name, phone } = values
-    if (!phone.trim() && !(first_name.trim() && last_name.trim())) return setSimilar([])
+    const { first_name, last_name, phone, phone2 } = values
+    if (!phone.trim() && !phone2.trim() && !(first_name.trim() && last_name.trim())) return setSimilar([])
     // A failed lookup only means no suggestion; it must not get in the way of saving
-    setSimilar(await findSimilarClients({ first_name, last_name, phone }, id).catch(() => []))
+    setSimilar(await findSimilarClients({ first_name, last_name, phone, phone2 }, id).catch(() => []))
   }
 
   // Derived from what is typed now, so it clears as soon as the number changes
-  const duplicatePhone = samePhone(similar, values.phone)
+  const duplicate = (key: TextKey) => (key === 'phone' || key === 'phone2') && samePhone(similar, values[key])
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -67,7 +67,7 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     return (
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
-        <input value={values[key]} onChange={(e) => set(key, e.target.value)} className={key === 'phone' && duplicatePhone ? warnClass : inputClass} {...extra} />
+        <input value={values[key]} onChange={(e) => set(key, e.target.value)} className={duplicate(key) ? warnClass : inputClass} {...extra} />
         {errors[key] && <span className="mt-1 block text-xs text-red-600">{errors[key]}</span>}
       </label>
     )
@@ -87,13 +87,13 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
           </select>
         </label>
         {field('phone', 'טלפון', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates })}
+        {field('phone2', 'טלפון נוסף', { type: 'tel', dir: 'ltr', onBlur: checkDuplicates })}
         {field('email', 'דוא״ל', { type: 'email', dir: 'ltr' })}
         {field('birth_daymonth', 'יום הולדת (יום/חודש)', { placeholder: '03/05', dir: 'ltr' })}
         {field('birth_year', 'שנת לידה', { inputMode: 'numeric', dir: 'ltr' })}
         {field('address', 'כתובת')}
         {field('special_price', 'מחיר אישי (₪)', { inputMode: 'numeric', dir: 'ltr' })}
         <ComingSoon label="מקור הפנייה" className="self-end" />
-        <ComingSoon label="טלפון נוסף" />
         <ComingSoon label="תמונת פרופיל" />
         <ComingSoon label="לקוחות מקושרות" />
       </div>
@@ -130,10 +130,10 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
       )}
 
       <div className="flex gap-2">
-        <button type="submit" disabled={pending || saved} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white disabled:bg-blue-300">
+        <button type="submit" disabled={pending || saved} className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:bg-green-300">
           {pending || saved ? 'שומר...' : 'שמירה'}
         </button>
-        <Link href={id ? `/admin/clients/${id}` : '/admin/clients'} className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm text-gray-600">
+        <Link href={id ? `/admin/clients/${id}` : '/admin/clients'} className="rounded-lg border border-red-400 px-5 py-2.5 text-sm text-gray-600 hover:bg-red-50">
           ביטול
         </Link>
       </div>

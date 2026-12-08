@@ -111,10 +111,10 @@ export default function TreatmentTypes({ types }: { types: TypeOption[] }) {
           )}
           {message && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{message}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={pending} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white disabled:bg-blue-300">
+            <button type="submit" disabled={pending} className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:bg-green-300">
               {pending ? 'שומר...' : 'שמירה'}
             </button>
-            <button type="button" onClick={() => setEditing(null)} disabled={pending} className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm text-gray-600">
+            <button type="button" onClick={() => setEditing(null)} disabled={pending} className="rounded-lg border border-red-400 px-5 py-2.5 text-sm text-gray-600 hover:bg-red-50">
               ביטול
             </button>
           </div>

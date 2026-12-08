@@ -4,6 +4,7 @@ export type ClientSummary = {
   first_name: string
   last_name: string
   phone: string | null
+  phone2?: string | null
   gender: string
   deleted_at: string | null
   alternative_names: string[]
@@ -11,6 +12,9 @@ export type ClientSummary = {
 }
 
 export type ClientFilter = { q: string; includeArchived: boolean }
+
+/** Both numbers of a client, normalized, without empty ones. */
+const phonesOf = (c: ClientSummary) => [c.phone, c.phone2 ?? null].map(normalizePhone).filter(Boolean)
 
 /** Digits only, with the Israeli country code folded to a leading 0. */
 export function normalizePhone(phone: string | null): string {
@@ -29,7 +33,7 @@ function matches(client: ClientSummary, query: string): boolean {
   if (query === String(client.client_number)) return true
   const digits = normalizePhone(query)
   // Short digit strings would match almost every phone
-  return digits.length >= 3 && normalizePhone(client.phone).includes(digits)
+  return digits.length >= 3 && phonesOf(client).some((p) => p.includes(digits))
 }
 
 /**
@@ -71,22 +75,23 @@ function similarity(a: string, b: string): number {
 /** True when one of these clients has this phone; an empty phone never counts. */
 export function samePhone(clients: ClientSummary[], phone: string): boolean {
   const wanted = normalizePhone(phone)
-  return wanted !== '' && clients.some((c) => normalizePhone(c.phone) === wanted)
+  return wanted !== '' && clients.some((c) => phonesOf(c).includes(wanted))
 }
 
 /** Possible duplicates of a new client, across every state. Suggestions only. */
 export function findSimilar(
   all: ClientSummary[],
-  input: { first_name: string; last_name: string; phone: string },
+  input: { first_name: string; last_name: string; phone: string; phone2?: string },
   excludeId?: string
 ): ClientSummary[] {
-  const phone = normalizePhone(input.phone)
+  const phones = [input.phone, input.phone2 ?? ''].map(normalizePhone).filter(Boolean)
+  const sharesPhone = (c: ClientSummary) => phones.some((p) => phonesOf(c).includes(p))
   const first = fold(input.first_name)
   const last = fold(input.last_name)
   return all
     .filter((c) => {
       if (c.id === excludeId) return false
-      if (phone && normalizePhone(c.phone) === phone) return true
+      if (sharesPhone(c)) return true
       if (!first || !last) return false
       const names = [c.first_name, ...c.alternative_names].map((n) => fold(`${n} ${c.last_name}`))
       return names.some(
@@ -94,6 +99,6 @@ export function findSimilar(
       )
     })
     // Phone matches first, so the limit never drops them
-    .sort((a, b) => Number(samePhone([b], input.phone)) - Number(samePhone([a], input.phone)))
+    .sort((a, b) => Number(sharesPhone(b)) - Number(sharesPhone(a)))
     .slice(0, 5)
 }

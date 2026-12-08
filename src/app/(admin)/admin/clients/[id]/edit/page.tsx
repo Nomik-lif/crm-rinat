@@ -17,6 +17,7 @@ export default async function EditClientPage({ params }: { params: { id: string 
           last_name: client.last_name,
           gender: client.gender,
           phone: client.phone ?? '',
+          phone2: client.phone2 ?? '',
           email: client.email ?? '',
           birth_daymonth: client.birth_daymonth ?? '',
           birth_year: client.birth_year?.toString() ?? '',
