@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
-import { Assistant, Frank_Ruhl_Libre } from 'next/font/google'
 import EmailButton from '@/components/site/EmailButton'
 import Link from '@/components/ui/AppLink'
 import { giftWhatsappUrl, phoneDisplay, telUrl, wazeUrl, whatsappUrl } from '@/lib/site/contact'
 
 // The clinic's public home page. Warm earth tones, merged from the two approved mockups.
 
-const body = Assistant({ subsets: ['hebrew', 'latin'] })
-const heading = Frank_Ruhl_Libre({ subsets: ['hebrew', 'latin'], weight: ['500', '700'] })
+const body = { className: 'font-assistant' }
+const heading = { className: 'font-frank' }
 
 export const metadata: Metadata = {
   title: 'רינת ליפשיץ | טיפולי עיסוי לנשים בבנימינה',

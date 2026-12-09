@@ -11,7 +11,10 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        // The font files and faces are in src/app/fonts.css
         heebo: ['var(--font-heebo)', 'sans-serif'],
+        assistant: ['Assistant', '"Assistant Fallback"', 'sans-serif'],
+        frank: ['"Frank Ruhl Libre"', 'serif'],
       },
       colors: {
         brand: {
