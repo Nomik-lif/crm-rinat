@@ -62,7 +62,10 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
     })
   }
 
-  function field(key: TextKey, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, place = '') {
+  // On a new client the two mandatory name marks stand out in red
+  const required = (label: string) => (id ? `${label} *` : <>{label} <span className="text-red-600">*</span></>)
+
+  function field(key: TextKey, label: React.ReactNode, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, place = '') {
     return (
       <label className={`block ${place}`}>
         <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
@@ -75,8 +78,8 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
   return (
     <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-gray-100 bg-white p-5">
       <div className="grid gap-4 sm:grid-flow-row-dense sm:grid-cols-2">
-        {field('first_name', 'שם פרטי *', { onBlur: checkDuplicates })}
-        {field('last_name', 'שם משפחה *', { onBlur: checkDuplicates })}
+        {field('first_name', required('שם פרטי'), { onBlur: checkDuplicates })}
+        {field('last_name', required('שם משפחה'), { onBlur: checkDuplicates })}
         {field('alternative_names', 'שמות נוספים', { placeholder: 'כינויים, מופרדים בפסיק' })}
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-gray-700">מגדר *</span>
@@ -92,7 +95,8 @@ export default function ClientForm({ id, initial }: { id?: string; initial: Clie
         {field('birth_daymonth', 'יום הולדת (יום/חודש)', { placeholder: '03/05', dir: 'ltr' })}
         {field('birth_year', 'שנת לידה', { inputMode: 'numeric', dir: 'ltr' })}
         {field('address', 'כתובת')}
-        {field('special_price', 'מחיר אישי (₪)', { inputMode: 'numeric', dir: 'ltr' })}
+        {/* A personal price is set later, by editing the client */}
+        {id && field('special_price', 'מחיר אישי (₪)', { inputMode: 'numeric', dir: 'ltr' })}
         <ComingSoon label="מקור הפנייה" className="self-end" />
         <p className="self-end text-xs text-gray-500">תמונת פרופיל מוסיפים בכרטיס הלקוחה, אחרי השמירה.</p>
         <ComingSoon label="לקוחות מקושרות" />

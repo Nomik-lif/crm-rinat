@@ -7,7 +7,7 @@ import { ExpandableField } from '@/components/ui/ExpandableText'
 import TreatmentHistory from '@/components/treatments/TreatmentHistory'
 import EditButton from '@/components/ui/EditButton'
 import ClientVouchers from '@/components/vouchers/ClientVouchers'
-import { consentLabel, formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
+import { approximateAge, consentLabel, formatDate, genderColors, genderLabels } from '@/lib/clients/labels'
 import { mailHref, telHref, whatsappHref } from '@/lib/clients/contact'
 import ChatBox from '@/components/chat/ChatBox'
 import BackToSource from '@/components/nav/BackToSource'
@@ -22,7 +22,7 @@ import { clientVouchers } from '@/lib/vouchers/client-list'
 import { listLinkedVouchers } from '@/lib/vouchers/queries'
 import { jerusalemToday } from '@/lib/vouchers/status'
 
-function Field({ label, value, className }: { label: string; value: React.ReactNode; className?: string }) {
+function Field({ label, value, className }: { label: React.ReactNode; value: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
       <dt className="text-xs text-gray-500">{label}</dt>
@@ -74,6 +74,7 @@ export default async function ClientCardPage({ params, searchParams }: { params:
   const about = aboutItem(`client:${client.id}`, { clients: [client], treatments: [], vouchers: [] })
   const blocked = addBlockReason(client)
   const birthday = [client.birth_daymonth, client.birth_year].filter(Boolean).join('/') || null
+  const age = approximateAge(client.birth_year, today)
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -126,7 +127,10 @@ export default async function ClientCardPage({ params, searchParams }: { params:
           }
         />
         <Field label="מגדר" value={<span className={`inline-block rounded-md px-2 py-0.5 ${genderColors[client.gender] ?? ''}`}>{genderLabels[client.gender] ?? client.gender}</span>} />
-        <Field label="תאריך לידה" value={birthday} />
+        <Field
+          label={<>תאריך לידה{age !== null && <span> (גיל <span dir="ltr">~{age}</span>)</span>}</>}
+          value={birthday}
+        />
         <Field label="כתובת" value={client.address} />
         <Field label="מחיר אישי (₪)" value={client.special_price} />
         <Field label="דיוור שיווקי" value={consentLabel(client.allow_marketing)} />
