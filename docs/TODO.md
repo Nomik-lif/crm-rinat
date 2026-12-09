@@ -77,6 +77,7 @@ Last updated: 2026-12-06, with the treatments module (pull request 5).
 - [ ] The security migration's comment describes Noam as `admin`; both accounts are `owner`.
 
 ## 6. Roadmap items
+- [ ] Import legacy treatments from 2025 and earlier (added 2026-12-09; source files and version not set).
 Planned features moved to the roadmap backlog in `docs/PRD.md` (section 9): remaining MVP scope, purging old treatments (target 8 years), offering to archive a client's treatments together with the client, login by email or username, and the older "later" items.
 
 ## 7. Open questions
