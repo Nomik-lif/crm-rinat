@@ -182,7 +182,7 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 | Phase | Content |
 |---|---|
 | **MVP (v1.0)** | Auth, clients, treatments, manual vouchers, 4 alerts, minimal chatbot, static website |
-| v1.1 | Digital questionnaire, automated vouchers (Google Slides API), full chatbot, financial management, reports, print a client card, referral source and linked clients, Excel export of filtered results, deep search, Waze link on the client card, exact age on the client card |
+| v1.1 | Digital questionnaire, automated vouchers (Google Slides API), full chatbot, financial management, reports, print a client card, referral source and linked clients, Excel export of filtered results, deep search, Waze link on the client card, exact age on the client card, clearer birthday label on the client form |
 | v1.2 | Calendar + Google Calendar sync, reminders, SMS |
 | v2.0 | Self-booking, packages UI, questionnaire OCR |
 | v2.1 | Instinct + WhatsApp bridge, voice input |
@@ -206,6 +206,7 @@ Items collected during the clients and treatments work. Bugs, gaps and checks ar
 - **Next expected visit (forecast):** show the forecast date on the client card (grey placeholder in the MVP). Rule: at least 3 visits; last visit + median of the up to 6 most recent gaps; the dashboard reminds when a client is later than 7 days or 10% of the median gap (the larger).
 - **Waze link on the client card (v1.1):** a Waze icon next to the address (כתובת), linking to `https://waze.com/ul?q=` followed by the address, with each space replaced by `+` (other special characters URL-encoded). The icon is disabled when the address is empty. Icon reference: https://waze.en.uptodown.com/android (check Waze's own brand guidelines before copying an image).
 - **Exact age on the client card (v1.1):** when both the birth year and the birthday (day/month) are known, show the exact age (today minus the birth date) with one decimal place, for example 40.3. With only the birth year, keep the approximate age as today (current year minus birth year, shown with `~`).
+- **Birthday label on the client form (v1.1):** change "יום הולדת (יום/חודש)" to "יום הולדת (חודש/יום, למשל: 31/2)". Before building, confirm the example: 31/2 (31 February) is not a real date; 31/1 or 28/2 would be.
 - **Print a client card (v1.1):** a print button on the client card with a clean printable layout. The MVP shows a greyed-out placeholder only.
 - **Long notes, expanded view:** see the MVP item in `docs/TODO.md` (client card, treatment card and summary).
 - **Purge old treatments:** treatments older than 8 years (target) are removed or anonymized. Needs a policy first: what is deleted, whether a backup is kept, and how this fits the rule that client data is never physically deleted (PRD open issue 1).
