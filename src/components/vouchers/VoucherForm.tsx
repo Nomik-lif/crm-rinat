@@ -129,9 +129,12 @@ export default function VoucherForm({ voucherId, initial = emptyVoucherForm, cli
             {initial.status === 'duplicate' && <option value="duplicate">{statusLabels.duplicate}</option>}
           </select>
         </Labelled>
-        <Labelled label="תאריך מימוש" error={errors.used_on}>
-          <input type="date" dir="ltr" disabled={values.status !== 'used'} value={values.used_on} onChange={(e) => set('used_on', e.target.value)} className={inputClass} />
-        </Labelled>
+        {/* A new voucher has not been redeemed yet, so its form has no redemption date */}
+        {voucherId && (
+          <Labelled label="תאריך מימוש" error={errors.used_on}>
+            <input type="date" dir="ltr" disabled={values.status !== 'used'} value={values.used_on} onChange={(e) => set('used_on', e.target.value)} className={inputClass} />
+          </Labelled>
+        )}
       </div>
 
       <Labelled label="תוכן השובר (הקדשה וברכה)">
