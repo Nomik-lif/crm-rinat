@@ -13,9 +13,10 @@ const navItems = [
   { href: '/admin/treatments', label: 'היסטוריית טיפולים', icon: '💆' },
   { href: '/admin/vouchers', label: 'שוברים', icon: '🎟️' },
   { href: '/admin/treatment-types', label: 'סוגי טיפולים', icon: '🌿' },
+  { href: '/admin/reports', label: 'דוחות', icon: '📈' },
 ]
 
-const comingSoon = ['📦 חבילות', '📈 דוחות', '📅 יומן']
+const comingSoon = ['📦 חבילות', '📅 יומן']
 
 export default function AdminSidebar() {
   const pathname = usePathname()
