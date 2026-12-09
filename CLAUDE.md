@@ -23,6 +23,8 @@ A custom CRM for Rinat's private shiatsu clinic in Binyamina.
 - **All client data: Soft Delete only.** No physical deletion of client records. Ever.
   - Pattern: `deleted_at TIMESTAMPTZ`, `deleted_by UUID`, `deletion_reason TEXT`
   - All reads: `WHERE deleted_at IS NULL`
+  - One exception, decided 2026-12-08: client profile picture **files** (storage bucket `client-photos`) are
+    physically deleted when replaced, re-cropped or removed. The client record itself is never deleted.
 - **Send instructions in English only** to avoid RTL/LTR display issues in this file and code comments.
 - **Schema changes via CLI migrations only** (`supabase/migrations/*.sql`). Never change schema via Supabase Dashboard UI.
 
@@ -47,7 +49,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 | URL | `rinat.lifshits.cc` | `dev.rinat.lifshits.cc` |
 | Supabase project ID | `qzyyofvgxiliuonutrao` | `ggtdotmxseqoptnvwfpk` |
 | Cloudflare deploy from | branch `main` | branch `develop` |
-| Data | Real client data | Test data only |
+| Data | Real client data | Imported legacy data (real names) + test data. Only records named `XXX_` are safe to change or delete freely |
 | Env vars | Cloudflare Pages Production vars | Cloudflare Pages Preview vars |
 
 ---
@@ -75,7 +77,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
   2. Birthdays this week
   3. Missing medical questionnaire
   4. Incomplete client card (mandatory fields missing)
-- Query Chatbot — **minimal**: 4 pre-defined query types against pre-defined Views only
+- Query Chatbot — read only, on the Control Panel: the fixed question types in `src/lib/chat/intents.ts`
 - Basic reports: income by month, treatments by type, active vouchers count
 
 ### 🔲 DB ONLY — tables in Supabase, no UI in MVP
@@ -98,6 +100,12 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 - **`treatments.is_locked`** = financial lock only. Price/payment fields immutable when true; therapist notes remain editable.
 - **Tax status**: currently `osek_patur`. System must support both `osek_patur` and `osek_murshe`. See `clinic_settings.tax_status`.
 - **Timestamps**: always `TIMESTAMPTZ` stored UTC, displayed in `Asia/Jerusalem`.
+- **Imported records**: importable tables carry `import_source` (NULL = created in the CRM), `imported_at` and `legacy_ref`. No separate boolean. Imported clients raise no missing-detail reminders, but required fields (first and last name) still apply to them. `treatment_types` has no mark. Add the same columns when a new table gets an import.
+- **Client state**: archiving (soft delete) is the only way to take a client out of use. `clients.is_active` is retired and unused (treatment types still use their own `is_active`).
+- **Links**: use `@/components/ui/AppLink`, never `next/link` directly (pre-loading trips the sign-in rate limit; a test enforces this).
+- **Imported treatments** may have no price or payment method (unknown in the source). They stay editable that way and are never filled with guesses.
+- **Client names**: `clients.alternative_names` (TEXT[]) holds informal names; every client search must include them.
+- **Legacy name lists and other real data** go in `.local/` only, never in git.
 - **Fuzzy name matching**: use `pg_trgm` (Postgres) or `Fuse.js` (client). Show suggestions, never block.
 - **All validations on treatment entry** are warnings only (not blocking). User can override.
 - **`medical_questionnaires`**: one record per client (`UNIQUE(client_id)`), updated in-place.
@@ -140,7 +148,7 @@ This project uses `@cloudflare/next-on-pages` (OpenNext adapter). **Do NOT migra
 
 ## 10. AI Agent Rules (for when agents are built)
 
-- Query Chatbot (MVP): reads pre-defined Views only — `v_client_summary`, `v_monthly_income`, `v_active_vouchers`, `v_birthdays_this_week`. No free SQL, no direct table access.
+- Query Chatbot (MVP): the model only picks a question type; fixed code reads the data and writes the answer. Names and voucher numbers are masked before the model call. No free SQL, no writes, never treatment summaries/notes or medical data. Design: `docs/superpowers/specs/2026-12-08-chatbot-design.md`. Before changing the model or prompt, re-run the questions in `src/lib/chat/hebrew-cases.json` (pass: 90%).
 - Data entry agents: always two-stage — preview card → physical button click. Never act on conversational "yes".
 - Idempotency key on every agent write request.
 - `agent_conversations` table: written async after conversation ends. Failure does not block agent actions.

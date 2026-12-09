@@ -2,3 +2,7 @@ name = "crm-4-rinat"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".vercel/output/static"
+
+# Workers AI, used by the read-only chatbot (src/lib/chat/model.ts)
+[ai]
+binding = "AI"

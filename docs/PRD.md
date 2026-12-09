@@ -94,7 +94,10 @@ All reads filter: `WHERE deleted_at IS NULL`.
 `id, client_id, payer_name, payer_phone, treatment_type_id, treatment_date, duration_minutes, price, payment_method (TEXT: cash/credit/bit/paybox/transfer/voucher/package), payment_status, voucher_id, notes_therapist, is_locked (financial lock only), appointment_id, external_doc_id, doc_type, vat_amount, vat_rate, created_at, updated_at, deleted_at, deleted_by, deletion_reason`
 
 ### vouchers
-`id, voucher_number (VOC-YYYY-NNNN), recipient_client_id, orderer_name, orderer_phone, treatment_type_id, amount_paid, valid_until, status (active/used/partial/cancelled/expired), pdf_url, image_url, sent_at, notes, date_used, scheduled_send, archived, created_at, deleted_at, deleted_by, deletion_reason`
+One row per voucher ID, with immutable revisions in `voucher_versions`. Implemented design: `docs/superpowers/specs/2026-12-06-vouchers-design.md`.
+`vouchers`: `id, voucher_number (canonical N.<digits>, unique; CRM numbers start at N.401), status (new/used/cancelled/duplicate), duplicate_of, date_ordered, is_compensation, used_at, treatment_id, redeemed_client_id, source (crm/legacy_import/legacy_sync), legacy_ref, last_synced_at, created_by, created_at, updated_at, deleted_at, deleted_by, deletion_reason`. "Outdated" is not stored: it is a new voucher whose expiry date has passed (Asia/Jerusalem).
+`voucher_versions`: `id, voucher_id, version, receiver_name, receiver_client_id, payer_name, payer_client_id, voucher_type (free text), treatment_type_id, amount, expiry_date, content, notes, pdf_url, jpg_url, legacy_ref, created_at, created_by`. Receiver and payer may be any person, not only a client.
+Redemption runs through `claim_voucher()` (locked, only a `new` voucher); archiving a treatment never changes a used voucher.
 
 ### medical_questionnaires
 `id, client_id (UNIQUE), filled_by, pregnancy, pregnancy_recorded_at, estimated_due_date, medical_conditions (TEXT[]), medications, allergies, surgeries, pain_areas, previous_treatments, consent_signed, consent_signed_at, signature_image_url, notes, created_at, updated_at`
@@ -136,10 +139,10 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 
 ### Flow G: Voucher Redemption (MVP)
 1. Rinat selects "Voucher" as payment in treatment form
-2. System shows active vouchers for this client
-3. Select → system shows expiry, type, match check
-4. Warnings if expired or type mismatch (not blocking)
-5. Save → update `vouchers` (status: used) + `treatments` + `audit_log`
+2. System shows a searchable picker of all vouchers (receiver, payer or number); vouchers that are not `new` are greyed out
+3. Select → system shows expiry, type, amount
+4. Warnings if expired (not blocking)
+5. Save → the treatment is saved first, then `claim_voucher()` marks the voucher used; if the claim fails (someone else used it first) the treatment stays saved and a notice is shown
 
 ### Flow H: AI Chatbot Query — Minimal MVP
 1. Rinat selects one of 4 supported query types
@@ -179,10 +182,43 @@ Written by Postgres trigger with `SET LOCAL app.user_id/medium/is_agent`.
 | Phase | Content |
 |---|---|
 | **MVP (v1.0)** | Auth, clients, treatments, manual vouchers, 4 alerts, minimal chatbot, static website |
-| v1.1 | Digital questionnaire, automated vouchers (Google Slides API), full chatbot, financial management, reports |
+| v1.1 | Digital questionnaire, automated vouchers (Google Slides API), full chatbot, financial management, reports, print a client card, referral source and linked clients, Excel export of filtered results, deep search |
 | v1.2 | Calendar + Google Calendar sync, reminders, SMS |
 | v2.0 | Self-booking, packages UI, questionnaire OCR |
 | v2.1 | Instinct + WhatsApp bridge, voice input |
+
+**Client search:** sort by first name (default), last name or last treatment (built); later, if possible, by last update.
+
+### Roadmap backlog
+Items collected during the clients and treatments work. Bugs, gaps and checks are tracked in `docs/TODO.md`.
+
+**Remaining MVP (v1.0)**
+- Treatments search page and treatment card (designed: `docs/superpowers/specs/2026-12-06-treatments-search-and-card-design.md`).
+- Vouchers: manual entry, and redemption from the treatment form (flow G).
+- Dashboard: KPIs and four alerts.
+- Basic reports: income by month, treatments by type, active vouchers.
+- Query chatbot: four fixed queries on views.
+- Public website (built 2026-12-08): one page with shortcuts, treatments, about, location, gift voucher and contact; the admin login button is in its header. The email address is shown only after a tap, against harvesting bots.
+- Exclude `XXX_` test clients from reports, alerts and statistics.
+
+**Next versions**
+- **Share a voucher:** the voucher card gets share buttons (email and WhatsApp) that send the voucher PDF or image. The MVP shows greyed-out placeholders only.
+- **Next expected visit (forecast):** show the forecast date on the client card (grey placeholder in the MVP). Rule: at least 3 visits; last visit + median of the up to 6 most recent gaps; the dashboard reminds when a client is later than 7 days or 10% of the median gap (the larger).
+- **Print a client card (v1.1):** a print button on the client card with a clean printable layout. The MVP shows a greyed-out placeholder only.
+- **Long notes, expanded view:** see the MVP item in `docs/TODO.md` (client card, treatment card and summary).
+- **Purge old treatments:** treatments older than 8 years (target) are removed or anonymized. Needs a policy first: what is deleted, whether a backup is kept, and how this fits the rule that client data is never physically deleted (PRD open issue 1).
+- **Archiving a client also offers to archive their treatments:** when a client is archived, the confirmation window asks whether to archive her treatments too, and restoring the client offers to restore them.
+- **Login by email or username:** the login page accepts either. Supabase Auth only knows email, so this needs a username on each staff row and a server-side lookup that turns the username into the email before signing in, without revealing whether a username exists.
+- Client placeholders (v1.1): referral source, linked clients.
+- Client profile pictures: built 2026-12-08 (`docs/superpowers/specs/2026-12-08-profile-pictures-design.md`).
+- **Period selector on the reports page charts (post-MVP):** for "treatments this month by type", "income in the last 6 months", "payment methods this month", "busiest days" and "busiest hours", a selector next to the title: W (this week, Sunday to Saturday), M (this month), Y (this calendar year), 90, 180 and 365 (the last that many days). Titles then follow the chosen period.
+- **Excel export choice (v1.1):** each export button asks whether to export everything or only what the current search and filters show.
+- **Deep search (v1.1):** one search across all clinic objects and all their fields, with optional filters by object, by created or updated date or period (today, yesterday, 7d, 30d, 90d, 180d, 1y), and exact, partial or fuzzy matching.
+- **Lazy loading (performance):** screens show their main content first and load secondary parts (control panel charts, related voucher lists, long histories) afterwards. Background: Cloudflare error 1102, the processing-time limit; the control panel, client card and voucher card are the heaviest pages.
+- **Data caching in the browser (performance):** the browser keeps loaded data in memory (never saved on the device) and draws the screens itself. Change counters per object type (clients, treatments, vouchers, treatment types), raised by database triggers on every change, tell it when to reload, so several devices and users stay in sync. Needs its own design, including a check at save time so one edit does not silently overwrite another.
+- Client list: sort by last update (sorting by last treatment is built).
+- **Import legacy treatments from 2025 and earlier** (no version set).
+- Audit trail on clients, vouchers and the other main tables (only treatments have it on dev).
 
 ---
 
